@@ -136,7 +136,7 @@ export function street(W, lanes, seed = 7) {
   K.add(capsule([.45, .55, 1.0], [.45, .55, 1.5], .22, '#ffffff'), mesh(new THREE.SphereGeometry(.2, 16, 12), '#b9764a', .42, .55, 1.92), mesh(new THREE.CylinderGeometry(.2, .18, .22, 16), '#ffffff', .42, .55, 2.14).rotateX(Math.PI / 2));
   for (const q of [.07, -.07]) { K.add(mesh(new THREE.SphereGeometry(.045, 12, 10), '#ffffff', .245, .55 + q, 1.96), mesh(new THREE.SphereGeometry(.022, 10, 8), '#111111', .205, .55 + q, 1.96)); } K.add(capsule([.225, .47, 1.86], [.225, .63, 1.86], .026, DARK), capsule([.4, .36, 1.4], [.0, .2, 1.25], .05, '#b9764a'), capsule([.4, .74, 1.4], [.0, .9, 1.25], .05, '#b9764a'));
   K.position.set(X, 0, 0); K.name = 'shop'; g.add(K);
-  for (const [x, y, r, h] of [[-34, -190, 62, 80], [38, -215, 48, 62], [92, -240, 36, 46]]) { const p = mesh(new THREE.ConeGeometry(r, h, 4), new THREE.MeshStandardMaterial({ color: '#d8b77f', roughness: 1, fog: true }), x, y, h / 2 - 1); p.rotation.set(Math.PI / 2, Math.PI / 4, 0); p.castShadow = false; g.add(p); }
+  for (const [x, y, r, h] of [[-14, -180, 30, 34], [22, -200, 25, 28], [50, -215, 17, 19]]) { const p = mesh(new THREE.ConeGeometry(r, h, 4), new THREE.MeshStandardMaterial({ color: '#cfa96c', roughness: 1, fog: false }), x, y, h / 2 - 1); p.rotation.set(Math.PI / 2, Math.PI / 4, 0); p.castShadow = false; g.add(p); }
   for (let y = -68; y < 72; y += 15) { if (y > -10 && y < 14) continue; for (const [x, d] of [[-.55, 1], [W + .55, -1]]) { g.add(capsule([x, y, 0], [x, y, 6.2], .055, '#4b4f52'), capsule([x, y, 6.2], [x + d * 1.4, y, 6.5], .04, '#4b4f52')); } }
   return g;
 }

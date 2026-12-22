@@ -27,6 +27,7 @@ python sim/walk.py runs/walk 9                               # minutes of traini
 python sim/cross.py runs/final final 5                       # also: fear, careful, nopave
 python sim/record.py runs/final last runs/walk/last.pt --n 24 --seed 22 --save out/data/g_22.json
 python render/cairo.py && node render/render.mjs out/cairo.json out/seg && python render/sound.py out/cairo.json out/sound.wav
+render/build.sh out/cairo.json out/seg out/sound.wav out/final.mp4
 ```
 
 `render.mjs` needs Playwright with Chromium. Add `--still 1,2.5` to render single frames instead of video.
