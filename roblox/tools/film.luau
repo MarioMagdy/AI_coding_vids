@@ -51,7 +51,7 @@ for _ = 1, math.floor((shot.warm or 0) / World.TICK) do advance() end
 local names, Build = {}, require("./Build")
 for _, q in shot.stand or {} do
 	local S = Build.S
-	Build.freeze(Build.hamada(place, q[1]), roblox.CFrame.new(q[2] * S, 0.4, -q[3] * S) * roblox.CFrame.Angles(0, q[4] - math.pi / 2, 0), { armL = q[5] or 0, armR = q[5] or 0 })
+	Build.freeze(Build.hamada(place, q[1]), roblox.CFrame.new(q[2] * S, 0.45, -q[3] * S) * roblox.CFrame.Angles(0, q[4] - math.pi / 2, 0), { armL = q[5] or 0, armR = q[5] or 0 })
 	table.insert(names, { name = q[1], fixed = { q[2] * S, 7, -q[3] * S } })
 end
 

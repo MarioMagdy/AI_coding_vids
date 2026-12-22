@@ -1,7 +1,7 @@
 # Hamada crosses the street, in Roblox
 
 The same experiment as the video, playable and trainable inside Roblox: a Cairo street, 20 blocky Hamadas who share one brain,
-and a chat window where they complain. The street is built from about 2,000 plain parts: no meshes, no uploads, nothing from the Toolbox.
+and a chat window where they complain. The street is built from about 2,500 plain parts: no meshes, no uploads, nothing from the Toolbox.
 
 ## Open it
 
@@ -37,6 +37,17 @@ rojo build -o raw.rbxl && python3 tools/lune.py /tmp/work place raw.rbxl hamada_
 
 `tools/film.luau` films a brain and `../render/roblox.mjs` draws the film, which is how `../episodes/roblox_reel.py` makes its reel.
 That picture shows the same parts in the same places, but not Roblox's own lighting.
+
+## How good is he?
+
+First attempts on 60 new five-lane streets he never practised on (`tools/exam.luau`):
+
+| Batch | 1 | 10 | 20 | 40 | 60 | 90 | 120 | 160 | 200 | 240 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Made it across | 2% | 26% | 49% | 61% | 64% | 67% | 71% | 68% | 67% | 69% |
+
+A brain trained with the smaller settings used by TRAIN LIVE reached 64% after 60 batches.
+With only "Rule 1" (getting hit costs 12 points) nobody crosses: around batch 20 they all walk away from the street, and by batch 40 they stand still until time runs out.
 
 ## Differences from the first video
 

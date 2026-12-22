@@ -16,6 +16,7 @@ local S = Build.S
 local GRAVITY = 196.2 -- studs per second squared, what Roblox itself uses
 local AWAY = CFrame.new(0, -500, 0)
 local SPARES = 26
+local KERB = 0.45 -- the pavement is this much higher than the road
 local sin, cos, clamp, abs, pi = math.sin, math.cos, math.clamp, math.abs, math.pi
 
 function Show.new(parent, world, rng, options)
@@ -67,7 +68,7 @@ end
 --- He made it. A copy of him stays on the far side for a moment to enjoy it.
 function Show:win(i: number)
 	local s, w = spare(self), self.world
-	s.mode, s.t, s.x, s.y = "win", 0, w.streets[1].W + self.rng:NextNumber(0.7, 1.4), w.py[i]
+	s.mode, s.t, s.x, s.y = "win", 0, w.streets[1].W + self.rng:NextNumber(0.5, 1.8), w.py[i] + self.rng:NextNumber(-1.5, 1.5)
 	self.wins[i] += 1
 	self.talk:crossed(self.who[i].name, self.oofs[i])
 end
@@ -134,7 +135,8 @@ function Show:render(u: number, dt: number, move)
 		a.look += (want - a.look) * clamp(dt * 9, 0, 1)
 		local swing, idle = sin(a.phase) * a.amp, sin(now * 2 + i) * 0.04
 		local pop = clamp((now - (a.born or -9)) * 6, 0, 1)
-		local root = CFrame.new(x * S, (1 - pop) * 3 + abs(cos(a.phase)) * a.amp * 0.18, -y * S) * CFrame.Angles(0, face - pi / 2, 0)
+		local ground = KERB * (clamp(-x * 5, 0, 1) + clamp((x - st.W) * 5, 0, 1))
+		local root = CFrame.new(x * S, ground + (1 - pop) * 3 + abs(cos(a.phase)) * a.amp * 0.18, -y * S) * CFrame.Angles(0, face - pi / 2, 0)
 		local J, armUp = Build.JOINT, a.panic * 2.9
 		move(P.torso, root * J.torso)
 		move(P.head, root * J.head * CFrame.Angles(0, a.look, 0))
@@ -153,7 +155,7 @@ function Show:render(u: number, dt: number, move)
 		if s.t > (if s.mode == "oof" then 2.2 else 1.6) then s.mode = nil; continue end
 		if s.mode == "win" then
 			local hop = abs(sin(s.t * 9)) * 1.6
-			local root = CFrame.new(s.x * S, 1.6 + hop, -s.y * S) * CFrame.Angles(0, pi / 2 + sin(s.t * 6) * 0.4, 0)
+			local root = CFrame.new(s.x * S, KERB + hop, -s.y * S) * CFrame.Angles(0, pi / 2 + sin(s.t * 6) * 0.4, 0)
 			for _, id in Build.PIECES do move(P[id], root * Build.JOINT[id] * CFrame.Angles(if id == "armL" or id == "armR" then 2.9 + sin(s.t * 24) * 0.2 else 0, 0, 0)) end
 		else
 			for _, id in Build.PIECES do
@@ -176,7 +178,7 @@ function Show:render(u: number, dt: number, move)
 	local cx = if u2 < 1 then lerp(-0.8, W + 0.8, u2) else W + 0.8
 	if not there then cx = W - cx end
 	local trot = if u2 < 1 then abs(sin(now * 14)) * 0.25 else 0
-	move(self.street.cat.parts, CFrame.new(cx * S, trot + (if u2 < 1 and cx > 0 and cx < W then 0 else 0.5), -9.2 * S) * CFrame.Angles(0, if there then -pi / 2 else pi / 2, 0))
+	move(self.street.cat.parts, CFrame.new(cx * S, trot + (if u2 < 1 and cx > 0 and cx < W then 0 else KERB), -9.2 * S) * CFrame.Angles(0, if there then -pi / 2 else pi / 2, 0))
 end
 
 return Show

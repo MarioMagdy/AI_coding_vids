@@ -9,7 +9,7 @@ local workspace = game:GetService("Workspace")
 local m = roblox.Instance.new("Model")
 m.Name = "StreetPreview"
 Build.street(m, 13, 5)
-for i = 1, 6 do Build.freeze(Build.hamada(m, "Hamada_0" .. i), roblox.CFrame.new(-1 * 5, 0, (i * 1.1 - 3.6) * -5) * roblox.CFrame.Angles(0, -math.pi / 2, 0)) end
+for i = 1, 6 do Build.freeze(Build.hamada(m, "Hamada_0" .. i), roblox.CFrame.new(-1 * 5, 0.45, (i * 1.1 - 3.6) * -5) * roblox.CFrame.Angles(0, -math.pi / 2, 0)) end
 for j, q in { { 3, 1.3, -9 }, { 2, 3.9, 3 }, { 1, 6.5, -4 }, { 4, 9.1, 8 }, { 5, 11.7, -14 } } do
 	for _, p in Build.vehicle(m, q[1], j).parts do p[1].CFrame = roblox.CFrame.new(q[2] * 5, 0, -q[3] * 5) * p[2] end
 end

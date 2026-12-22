@@ -8,6 +8,7 @@ from cutter import Edit, out_of_the_way
 from cairo_lines import LINES
 D = sys.argv[1]
 RED, YEL, GRN = "#ff5a45", "#ffd12b", "#5ee06a"
+# text that starts before zero is already there in the first frame, which apps like to use as the cover
 T = lambda t, s, **k: dict(t=round(t, 2), s=s, **{"y": 300, "size": 62, **k})
 tall = lambda fov, k=1.5: round(math.degrees(2 * math.atan(k * math.tan(math.radians(fov / 2)))), 1)      # a tall frame needs a wider lens
 
@@ -38,7 +39,7 @@ cards = lambda id, third: dict(cards=lambda e: [e.t(id, 0, plus=-.12), e.t(id, 1
 def loophole():
     E = Reel(); S = E.shot
     S("rule1", say=[("fear", 0, .1)], tail=.2, data="fear_8.bin", street=0, t0=.75, fov=40, clear=6.5, cam=dict(pos=[9.6, -6.5, 3.0], at=[.3, .9, .9], shake=.3), music="main", points=dict(hit=-12), pointsize=60, nobonk=1, crash=.45,
-      text=[T(0, "I TOLD AN AI:", y=250, size=66), T(0, "DON'T GET HIT\nBY A CAR", y=360, size=84, c=YEL)])
+      text=[T(-.3, "I TOLD AN AI:", y=250, size=66), T(-.3, "DON'T GET HIT\nBY A CAR", y=360, size=84, c=YEL)])
     S("kerb", say=[("fear", 1, .15), ("fear", 2, "+0.6"), ("fear", 3, "+0.6")], tail=.6, data="fear_42.bin", street=0, t0=1.2, fov=38, clear=5, cam=dict(keys=[[0, [1.7, -8.6, 1.9], [-.8, 1.5, .8]], [4, [1.7, -8.6, 1.9], [-.8, 1.5, .8]], [9.5, [1.5, -6.0, 1.3], [-.9, 1.5, .75]]]), music="lazy", hush=[[3.5, 99]], **B(42),
       text=lambda e: [T(e.t("fear", 1, "nobody"), "HIT: 0", y=300, size=74, c=GRN), T(e.t("fear", 2), "CROSSED: 0", y=390, size=74, c=RED)], sfx=lambda e: [["crickets", e.end("fear", 2), .45]])
     S("cat", 8.7, say=[("cat", 0, .3), ("cat", 1, "+0.5"), ("cat", 2, "+2.0")], data="fear_42.bin", street=0, t0=4.1, fov=27, wide=1.25, clear=6.5, stare="cat", cat=[-.8, 9.2, 13.7, 9.2, 5.0, 9.6], cam=dict(keys=[[0, [-2.7, -.6, 1.75], [.2, 9.2, .5]], [1.2, [-2.7, -.6, 1.75], [.6, 9.2, .5]], [5.6, [1.6, 2.6, 1.75], [12.8, 9.2, .5]]], sway=0), music="lazy", quiet=.6)
@@ -48,7 +49,7 @@ def loophole():
 def pavement():
     E = Reel(); S = E.shot
     S("prize", say=[("prize", 0, .1)], tail=.2, data="care_18.bin", street=0, only=[-1], t0=2, fov=32, wide=1.35, clear=9, cam=dict(keys=[[0, [11.2, -.6, 1.9], [16.2, .1, 1.95]], [4.2, [12.0, -.4, 1.8], [16.2, .1, 1.95]]]), music="main", quiet=.4,
-      text=[T(0, "I GAVE AN AI", y=250, size=66), T(0, "ONE GOAL: KOSHARY", y=335, size=70, c=YEL), T(1.3, "+12 POINTS", y=420, size=66, c=GRN)], sfx=[["coin", 1.3, .6], ["coin", 1.5, .5]])
+      text=[T(-.3, "I GAVE AN AI", y=250, size=66), T(-.3, "ONE GOAL: KOSHARY", y=335, size=70, c=YEL), T(1.3, "+12 POINTS", y=420, size=66, c=GRN)], sfx=[["coin", 1.3, .6], ["coin", 1.5, .5]])
     S("tea", say=[("prize", 2, 1.6)], tail=.5, **CARE, t0=.6, speed=[[99, 2.3]], fov=42, clear=7, cam=dict(pos=[3.4, -3.4, 1.6], at=[-3.6, .5, .9]), music="main", hush=[[1.5, 99]], sfx=[["scratch", 1.45, .5]], **B(18))
     S("rule3", say=[("rule3", 0, .1), ("rule3", 1, "+0.25")], tail=.2, **NOPA, t0=.0, speed=[[99, .22]], pop=0, fov=36, clear=8, cam=dict(pos=[5.0, -4.0, 1.8], at=[-1.0, .6, .8]), music="main", quiet=.4,
       text=[T(1.6, "PAVEMENT: LOSE POINTS\nEVERY SECOND", y=320, size=52, c=RED)])
@@ -60,7 +61,7 @@ def pavement():
 
 def walk():
     E = Reel(); S = E.shot; LEGS = {**ROOF, "data": "walk_0001.bin", "speed": [[99, .85]], "fov": 32}; W6 = {**ROOF, "data": "walk_0600.bin"}
-    S("legs", say=[("legs", 1, .1), ("legs", 2, "+0.1"), ("legs", 3, "+0.1")], tail=.3, **LEGS, only=[45], cam=dict(pos=[3.4, .9, .85], at=[.75, 1.85, .5], shake=0), text=[T(0, "AI LEARNS TO WALK", y=290, size=72, c=YEL)])
+    S("legs", say=[("legs", 1, .1), ("legs", 2, "+0.1"), ("legs", 3, "+0.1")], tail=.3, **LEGS, only=[45], cam=dict(pos=[3.4, .9, .85], at=[.75, 1.85, .5], shake=0), text=[T(-.3, "AI LEARNS TO WALK", y=290, size=72, c=YEL)])
     S("roof", say=[("roof", 0, .1), ("roof", 1, "+0.15"), ("roof", 2, "+0.9")], tail=.6, **ROOF, data="walk_0001.bin", t0=.0, speed=[[99, .6]], fov=42, cam=dict(keys=[[0, [-9.5, -12.5, 6.4], [.5, .5, .2]], [8, [-7.4, -10.8, 4.2], [.5, .5, .3]]]), live=1, **B(1))
     S("sheep", say=[("sheep", 0, .25), ("sheep", 1, "+0.4")], tail=.6, **ROOF, data="walk_0001.bin", t0=1, speed=[[99, .8]], fov=27, wide=1.4, cam=dict(pos=[5.9, 1.4, 1.4], at=[9.4, 4.2, .8]), sfx=lambda e: [["baa", e.end("sheep", 1, .1), .5]])
     S("still", say=[("still", 0, .2), ("still", 1, "+0.4")], tail=.5, **ROOF, data="walk_0042.bin", t0=0, speed=[[99, .5]], fov=42, cam=dict(keys=[[0, [-9, -11.5, 4.8], [.5, .5, .5]], [11, [-7.4, -9, 2.4], [.5, .5, .6]]]), live=1, hush=[[6.2, 99]], sfx=lambda e: [["crickets", e.t("still", 1, plus=.2), .5]], **B(42))
@@ -73,7 +74,7 @@ def walk():
 
 def story():
     E = Reel(); S = E.shot; FEAR = dict(data="fear_12.bin", street=1)
-    S("hamada", say=[("open", 0, .1), ("open", 1, "+0.15")], tail=.15, **FEAR, only=[39], t0=1.6, fov=25, wide=1.3, cam=dict(pos=[2.7, .2, 1.0], at=[-1.0, .08, .66]), music="lazy", quiet=.25, clear=7, pop=0, text=[T(0, "AI LEARNS TO", y=235, size=58), T(0, "CROSS THE STREET\nIN CAIRO", y=335, size=72, c=YEL)])
+    S("hamada", say=[("open", 0, .1), ("open", 1, "+0.15")], tail=.15, **FEAR, only=[39], t0=1.6, fov=25, wide=1.3, cam=dict(pos=[2.7, .2, 1.0], at=[-1.0, .08, .66]), music="lazy", quiet=.25, clear=7, pop=0, text=[T(-.3, "AI LEARNS TO", y=235, size=58), T(-.3, "CROSS THE STREET\nIN CAIRO", y=335, size=72, c=YEL)])
     S("problem", say=[("problem", 1, .1)], tail=.5, **B1, only=[-1], t0=2.6, fov=42, clear=4, cam=dict(keys=[[0, [-3.0, -9, 4.5], [10, 2, .8]], [4.6, [-3.0, -15, 8.5], [8.0, 3, .4]]]), music="lazy", hush=[[2.4, 99]], quiet=1)
     E.phrases("brain"); P = E.phrases("brain"); HIT = round(.1 + P[4]["b0"] - P[4]["a"] - .03, 2)
     S("bus", HIT + 1.9, say=[("brain", 4, .1)], **B1, t0=round(4.04 - .85 * HIT, 3), speed=[[HIT, .85], [1.9, .5], [9, 1]], fov=42, wide=1.3, clear=6.5, cam=dict(pos=[9.4, .9, 2.8], at=[0, .3, 1.1], shake=.3), music="main", hush=[[HIT, 99]], bonk=1.0, **B(1))
