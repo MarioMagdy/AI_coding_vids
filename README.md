@@ -52,6 +52,15 @@ Training is not exactly repeatable, so a new run gives new tapes, and the edit h
 - Added by hand: the scenery, the café, the judges, the sheep, the cat (and its walk), the eyes, the camera and the captions.
 - Also staged: standing at the koshary counter, turning back to the road, and the last steps of those who walk into the café.
 
+## Vertical reels
+
+`episodes/reels.py` films four vertical reels (1080x1920) from the same training, with a vertical camera and word-by-word captions:
+the loophole, the pavement, learning to walk, and the whole story in 45 seconds. `episodes/roblox_reel.py` makes one from the Roblox version.
+
+## Roblox
+
+`roblox/` is the same experiment as a Roblox game that trains live. See `roblox/README.md` and `episodes/roblox_plan.md`.
+
 ## Voice
 
 The narrator in episode 1 was made with elevenlabs.io on a free plan. That plan does not allow commercial use, so record the lines yourself

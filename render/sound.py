@@ -97,7 +97,17 @@ def tek(g=1.0):
     return (bp(rng.normal(0, 1, n), 1800, 7000) * env(n, .0005, .018) * .8 + np.sin(2 * np.pi * 640 * np.arange(n) / SR) * env(n, .0005, .015) * .4) * g
 
 
-NAMED = dict(ding=ding, tada=tada, pop=pop, whistle=whistle, thud=thud, microbus=microbus_horn, horn=horn, bonk=bonk)
+def oof():
+    """Our own surprised grunt, made from scratch: a falling voice through two mouth resonances."""
+    n = int(.24 * SR)
+    t = np.arange(n) / SR
+    f = 235 * float(rng.uniform(.85, 1.2)) * (1 - .45 * t / t[-1])
+    x = 2 * ((np.cumsum(f) / SR) % 1) - 1 + .05 * rng.normal(0, 1, n)
+    y = sum(sosfilt(butter(2, [c * .82, c * 1.2], "band", fs=SR, output="sos"), x) * g for c, g in ((480, 1), (870, .7), (2300, .12)))
+    return y / (np.abs(y).max() + 1e-6) * np.minimum(1, t / .012) * np.minimum(1, (t[-1] - t) / .1)
+
+
+NAMED = dict(oof=oof, ding=ding, tada=tada, pop=pop, whistle=whistle, thud=thud, microbus=microbus_horn, horn=horn, bonk=bonk)
 
 
 def mix(b, x, t, g=1.0, pan=0.0):

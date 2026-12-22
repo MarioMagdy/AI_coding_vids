@@ -1,31 +1,29 @@
-# Next: the same video in Roblox
+# The Roblox version
 
-Idea: remake "AI learns to cross the street in Cairo" inside Roblox, using what other people have already built.
-Checked on 2026-12-22 from the projects' own pages. Nothing here has been installed or tried yet.
+"AI learns to cross the street in Cairo", remade in Roblox with what other people have already built. The code is in `roblox/`.
 
-| Need | Use this | Licence / status | Notes |
-|---|---|---|---|
-| Training and brains inside Roblox | [NanoRBX](https://github.com/iscode0/NanoRBX) | MIT, young project (2 stars, version 4.0.0) | PPO, SAC and DQN included. Its docs cover training in PyTorch and loading the weights in Roblox, and running one brain on about 100 characters at 60 fps. |
-| Backup for training | [rl_framework](https://github.com/g0ofycat/rl_framework) | Apache-2.0, work in progress | DQN only. |
-| Not this one | [DataPredict](https://github.com/AqwamCreates/DataPredict) | Source-available with its own terms, **not open source** | The biggest library, but read its terms before using it. |
-| City, cars and pedestrians | [City People Cars](https://devforum.roblox.com/t/new-tech-demo-city-people-cars/1013509) | Free template released by Roblox in 2021 | Realistic look. Users reported memory leaks and glitchy pedestrians, so take the cars and roads and test early. |
-| Claude working in Studio | [Studio's built-in MCP server](https://github.com/Roblox/creator-docs) (Assistant > ... > Manage MCP Servers) | Official | Replaces the older open-source `studio-rust-mcp-server`, which is no longer developed. |
+## What is reused, what is new
 
-## What we keep from this version
+| Need | Used | Licence |
+|---|---|---|
+| Neural networks, PPO training, saving brains | [NanoRBX](https://github.com/iscode0/NanoRBX) 4.0.0, copied into `roblox/vendor/nano` | MIT |
+| Turning the code into a Roblox place file | [Rojo](https://github.com/rojo-rbx/rojo) | MPL-2.0 (a tool, not part of the game) |
+| Running Roblox code without Roblox | [Lune](https://github.com/lune-org/lune) | MPL-2.0 (a tool, not part of the game) |
+| Street, traffic, rules, animation, chat, filming | Written for this repo | |
 
-The script, the jokes, the rules, the edit and the sound. The trained crossing brain only decides a speed and a direction five times a second,
-so it could steer a Roblox character directly. The walking lesson has to change: Roblox characters already know how to walk.
+Looked at and left out: [rl_framework](https://github.com/g0ofycat/rl_framework) (only DQN), DataPredict (not open source, own terms),
+and Roblox's City People Cars template (realistic look, glitches reported, and it can only be opened in Studio).
 
-Loading our brain into NanoRBX (from its guide `guides/training-externally.md`): it is a small net (two layers of 128, ELU), so it fits easily.
-Weights must be transposed, parameters go in alphabetical order (`bias` before `weight`), and the input scaling (`mean`, `var` in `sim/ppo.py`) has to be copied too.
-Check: the same input must give the same output in Python and in Roblox before anything else is built.
+The first plan was to reuse the brain from the first video. It was easier to train a new one: a Roblox crowd learns this in minutes.
 
-## What it needs
+## Where it stands (2026-12-22)
 
-Roblox Studio runs on Windows and Mac, not on the Linux machine this video was made on. So that version has to be built on a computer with Studio installed.
+- Done: the street, 20 Hamadas on camera, three lessons trained in Roblox's language, live training in the game, saved batches, a place file, and a vertical reel.
+- Tested without Roblox: the real game scripts run against a stand-in that knows Roblox's class and property names.
+- **Not done: nobody has opened it in Roblox Studio yet.** How it looks, how fast live training runs, and whether the Arabic signs show correctly has to be checked there.
 
-## Order of work
+## Next
 
-1. Smallest test: one blocky Hamada, one road, NanoRBX, our existing brain. Does he cross?
-2. Train in Roblox with a crowd, film the batches.
-3. Cairo dressing: microbus, café, koshary, the judges, the cat.
+1. Open `hamada_cairo.rbxl` in Studio, press Play, and write down what looks wrong.
+2. Record batches 1, 20, 60, 120 and 240 plus the two "Rule 1" ones from Studio (`J` hides the screen, `1`-`6` change the camera).
+3. Full YouTube cut with the footage from Studio. New jokes that only Roblox has: "left the game", going AFK, the chat, name tags, "how do i get back".

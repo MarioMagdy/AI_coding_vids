@@ -1,0 +1,14 @@
+{
+  "name": "Hamada crosses the street",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Nano": { "$path": "vendor/nano" },
+      "Hamada": { "$path": "src/shared", "Wire": { "$className": "RemoteEvent" } }
+    },
+    "ServerScriptService": { "Train": { "$path": "src/server/Train.server.luau" } },
+    "StarterPlayer": { "StarterPlayerScripts": { "Game": { "$path": "src/client/Game.client.luau" } } },
+    "Players": { "$properties": { "CharacterAutoLoads": false } },
+    "Lighting": { "$properties": { "ClockTime": 14.2, "Brightness": 3, "GlobalShadows": true } }
+  }
+}
