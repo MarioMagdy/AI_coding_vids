@@ -159,7 +159,7 @@ def part5():
     E = Part(5); S = E.shot; G = dict(steps=.9, quiet=1)
     E.hook("THE FINAL EXAM")
     E.problem()
-    S("plan", say=[("brain", 1, 3.0)], tail=.3, data="fear_42.bin", street=1, t0=1, fov=30, clear=8, cam=dict(pos=[4.6, -3.2, 1.3], at=[-1.2, .2, .8]), music="main", fresh=1, quiet=.3,
+    S("plan", say=[("brain", 1, 3.0)], tail=.3, data="fear_42.bin", street=1, t0=2.6, fov=30, clear=8, cam=dict(pos=[4.6, -3.2, 1.3], at=[-1.2, .2, .8]), music="main", fresh=1, quiet=.3,
       text=[T(.1, "ALL THE RULES:", y=275, size=64, c=YEL), T(.6, "KOSHARY: +10", y=365, size=62, c=GRN), T(1.3, "GETTING HIT: -5", y=440, size=62, c=RED), T(2.1, "TAKING FOREVER:\nA TINY FINE", y=535, size=50)], sfx=[["coin", .6, .6], ["buzz", 1.3, .4], ["pop", 2.1, .4]])
     S("b30", 2.6, data="final_30.bin", street=0, t0=7.1, fov=42, clear=5.5, cam=dict(pos=[10.6, 5.6, 2.9], at=[1.0, .2, .9], shake=.3), music="fast", **B(30))
     S("heart", 7.0, crash=.8, say=[("prize", 1, 1.6)], data="final_45.bin", street=0, t0=9.3, speed=[[5.35, 1], [9, .5]], fov=38, clear=4, cam=dict(keys=[[0, [14.6, -9.0, 3.6], [7.6, 2.0, .6]], [5.2, [14.4, -7.0, 2.6], [10.9, 1.5, .7]]], shake=.35), music="tense", hush=[[5.4, 99]], bonk=1.0, live=1, **B(45))

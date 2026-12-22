@@ -31,7 +31,7 @@ elif SHOT == "want":                                                      # "Ham
     DUR = .92; [car(*c) for c in (("0_0", 1.5, -4, 7), ("1_0", 4.0, 7, -5), ("0_1", 6.6, 3, 9))]; view = lambda t: (mix((-2.75, -1.0, 1.62), (-2.45, -.85, 1.62), t / DUR), (-.7, .02, 1.5), 34); focus = (-.95, 0, 1.6); f = 2.8; fill((-3.4, -2.2, 2.8), (-.75, 0, 1.5), 170)
     def act(t): u = ease((t - .1) / .3); h.place(-.75, 0, turn=-90); h.pose(**ARM0, Head=(-4 * u, -6 * u, 34 * u), UpperTorso=(0, 0, 10 * u)); return MOODS[0] if t < .14 else MOODS[1]
 elif SHOT == "koshary":                                                   # "...koshary."
-    DUR = 1.25; view = lambda t: (mix((11.4, -1.1, 1.75), (13.3, -.75, 1.62), ease(t / DUR)), (16.2, .1, 1.55), 40); focus = (15.8, 0, 1.4); fill((12.6, -2.6, 3.4), (16, 0, 1.3), 240)
+    DUR = 1.25; view = lambda t: (mix((12.0, -1.0, 1.8), (13.7, -.6, 1.68), ease(t / DUR)), (16.2, .1, 1.5), 37); focus = (15.8, 0, 1.4); fill((12.6, -2.6, 3.4), (16, 0, 1.3), 240)
     man = Avatar(FBX, tmp=W + "/tmp", moods=[("happy", (-.3, .1))], look=Look(skin="#b9764a", shirt="#f7f5ef", shorts="#f7f5ef", dots="#f7f5ef", hair=None)); man.place(16.72, .1, turn=-80, z=.16)
     bpy.ops.mesh.primitive_cylinder_add(radius=.52, depth=.75, location=(0, 0, 3.45), vertices=40); hat = bpy.context.object; bpy.ops.mesh.primitive_uv_sphere_add(radius=.62, location=(0, 0, 3.85)); puff = bpy.context.object; puff.scale = (1, 1, .5); white = bpy.data.materials.new("white"); white.use_nodes = True; white.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.9, .9, .88, 1)
     for o in (hat, puff): o.data.materials.append(white); m0 = o.matrix_basis.copy(); man.stick(o, "Head", m0); [setattr(p, "use_smooth", True) for p in o.data.polygons]
