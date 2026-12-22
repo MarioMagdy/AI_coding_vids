@@ -116,13 +116,14 @@ local rng = Random.new()
 local world = World.new(rng, 1, EACH, "final", 1)
 world.limit = 60
 local show = Show.new(stage, world, Random.new(), { say = say })
+local tags = {}
 for _, a in show.who do -- a name over every head, like any Roblox game
 	local b = Instance.new("BillboardGui")
 	b.Size, b.StudsOffset, b.MaxDistance = UDim2.fromOffset(160, 22), Vector3.new(0, 2.4, 0), 120
 	local l = words(b, a.name, 15, UDim2.new(), UDim2.fromScale(1, 1), nil, Enum.TextXAlignment.Center)
 	l.TextStrokeTransparency = 0.4
-	b.Adornee = a.body.pieces.head[1][1]
-	b.Parent = gui
+	b.Parent = a.body.pieces.head[1][1]
+	table.insert(tags, b)
 end
 
 local brain, noise, raw = nil, { -1, -1 }, {}
@@ -169,7 +170,9 @@ Input.InputBegan:Connect(function(key, typed)
 	local n = key.KeyCode.Value - Enum.KeyCode.One.Value + 1
 	if SHOTS[n] then shotNow = SHOTS[n]; eye = nil
 	elseif key.KeyCode == Enum.KeyCode.H then bar.Visible = not bar.Visible
-	elseif key.KeyCode == Enum.KeyCode.J then gui.Enabled = not gui.Enabled
+	elseif key.KeyCode == Enum.KeyCode.J then
+		gui.Enabled = not gui.Enabled
+		for _, b in tags do b.Enabled = gui.Enabled end
 	elseif key.KeyCode == Enum.KeyCode.P then paused = not paused
 	elseif key.KeyCode == Enum.KeyCode.L then slow = if slow == 1 then 0.3 else 1
 	elseif key.KeyCode == Enum.KeyCode.T then train("final") end

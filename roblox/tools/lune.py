@@ -4,7 +4,7 @@ require(script.Parent.X) becomes a normal path, and Roblox's own types come from
 
 python3 tools/lune.py <work folder> <script in tools/> [arguments]        needs `lune` on the PATH or in $LUNE
 """
-import os, re, shutil, subprocess, sys
+import json, os, re, shutil, subprocess, sys
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); out = os.path.abspath(sys.argv[1]); os.makedirs(out, exist_ok=True)
 HEAD = 'local Random = require("{up}robloxish").Random; '
 TYPES = 'local roblox = require("@lune/roblox"); local Instance, Vector3, CFrame, Color3, Enum, UDim2, UDim, Vector2, Font = roblox.Instance, roblox.Vector3, roblox.CFrame, roblox.Color3, roblox.Enum, roblox.UDim2, roblox.UDim, roblox.Vector2, roblox.Font; '
@@ -20,7 +20,10 @@ for f in os.listdir(here + "/vendor/nano"):
 put(here + "/vendor/nano/init.lua", out + "/code/nano/main.luau", "../")
 for f in os.listdir(here + "/src/shared"):
     if f.endswith(".luau"): put(f"{here}/src/shared/{f}", f"{out}/code/{f}", "./")
-    elif f.endswith(".json"): shutil.copy(f"{here}/src/shared/{f}", out + "/code/")
+    elif f == "Brains":                                                       # the saved brains, as one file for tools/testgame.luau
+        lua = open(f"{here}/src/shared/Brains/init.luau").read(); all_ = {}
+        for rule, body in re.findall(r"\t(\w+) = \{ (.*) \},\n", lua): all_[rule] = dict(crossed={k: float(v) for k, v in re.findall(r'\["(\d+)"\] = ([\d.]+)', body)}, brains=[json.load(open(f"{here}/src/shared/Brains/{b}.json")) for b in re.findall(r"script\.(\w+)", body)])
+        json.dump(all_, open(out + "/code/Brains.json", "w"))
 for name in ("client/Game.client", "server/Train.server"):                      # the game's own scripts, for tools/testgame.luau
     s = open(f"{here}/src/{name}.luau").read(); s = s.replace('require(game:GetService("ReplicatedStorage"):WaitForChild("Nano"))', 'require("./nano/main")').replace('require(Shared:WaitForChild("Brains"))', "BRAINS"); s = re.sub(r'require\(Shared:WaitForChild\("(\w+)"\)\)', r'require("./\1")', s)
     open(f"{out}/code/{name.split('/')[1].replace('.', '_')}.luau", "w").write("return function(game, workspace, task, BRAINS, Random) local roblox = require('@lune/roblox'); local Instance, Vector3, CFrame, Color3, Enum, UDim2, UDim, Vector2, Font = roblox.Instance, roblox.Vector3, roblox.CFrame, roblox.Color3, roblox.Enum, roblox.UDim2, roblox.UDim, roblox.Vector2; " + s + "\nend\n")
