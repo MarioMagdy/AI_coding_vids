@@ -4,7 +4,19 @@ python film.py tape.npz out.bin            (from live.py; add --seconds 5 to kee
 """
 import sys, json, argparse, numpy as np, mujoco
 import hamada
-from record import BODIES, ragdoll_model
+
+BODIES = ["torso", "thigh_l", "foot_l", "thigh_r", "foot_r", "arm_l", "fore_l", "arm_r", "fore_r"]
+FLOPS = "".join(f'<body name="flop{i}" pos="0 0 {-5-i}"><freejoint/><geom type="box" size="0.135 0.07 0.018" mass="0.12" contype="1" conaffinity="1" friction="0.8 0.02 0.01" solref="0.02 0.5"/></body>' for i in range(2))
+
+
+def ragdoll_model():
+    x = hamada.xml(FLOPS).replace('kp="45"', 'kp="0.5"').replace('kp="25"', 'kp="0.3"')
+    m = mujoco.MjModel.from_xml_string(x)
+    for g in range(m.ngeom):
+        if m.geom_type[g] == mujoco.mjtGeom.mjGEOM_CAPSULE: m.geom_contype[g] = 0; m.geom_conaffinity[g] = 2
+    m.geom_contype[0] |= 2                                     # limbs touch the ground but not each other
+    m.geom_solref[:] = [0.02, 0.45]                            # bouncier than real life
+    return m
 
 
 class Reel:
@@ -53,6 +65,10 @@ def tape(path, out, seconds=None, lift=4.2, lie=110, grid=None):
             elif hit:
                 t = stop - 1; c = int(z["hits"][t, i]); C = z["cars"]; cx, cy = C[t, g[i], c]; cv = (cy - C[max(0, t - 2), g[i], c, 1]) * 25; cv = 0 if abs(cv) > 20 else cv; side = np.sign(Q[t, i, 0] - cx) or 1
                 B, F = throw(rm, m, d, ids, rids, Q[t, i], V[t, i], side, cv, lift, rng, lie); P = np.concatenate([P, np.asarray(B, np.float32)]); e.update(hit=hit, by=int(z["kind"][g[i], c]), car=c, foff=R.put(F), nf=len(F))
+            if code == 4 and Q[b - 1, i, 0] < -3.8 and len(P) > 60:       # he walked into the cafe. The lesson is over for him, but let him find a chair: his last two steps, repeated
+                L = P[-52:]; D = L[-1, 0, :3] - L[0, 0, :3]; D[2] = 0
+                for j in range(1, 5): N = L.copy(); N[:, :, :3] += D * j; P = np.concatenate([P, N])
+                e["tea"] = 1
             e.update(n=len(P), off=R.put(P)); R.eps.append(e); a = b
     head = dict(fps=50, T=T, meta=meta)
     if cars:

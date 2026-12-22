@@ -46,6 +46,7 @@ function drawYard(fr) {
 window.draw = tv => {
   const t = window.simTime(tv), fps = D?.fps ?? 50, fr = t * fps, pops = []; let shake = 0; const cars = [];
   if (yard) drawYard(fr); else if (S) C.forEach((c, j) => { const [x, y, vy, vx] = carAt(S, j, fr), dir = S.dir[j]; cars[j] = [x, y, vy]; c.position.set(x, y, Math.abs(vy) > .1 ? Math.sin(t * 23 + j) * .008 : Math.sin(t * 60) * .006); c.rotation.z = (dir < 0 ? Math.PI : 0) - vx / Math.max(Math.abs(vy), 1.5) * dir; c.userData.W.forEach(([w, r]) => w.rotation.x = -y * dir / r); c.userData.live.forEach(m => m.rotation.z = Math.sin(t * 9) * .12); });
+  let kit = shot.cat && [shot.cat[0], shot.cat[1], 0, 0]; if (shot.cat?.length > 2) { const [x0, y0, x1, y1, a, b] = shot.cat, u = clamp((t - a) / (b - a)); kit = [lerp(x0, x1, u), lerp(y0, y1, u), Math.atan2(y1 - y0, x1 - x0), u > 0 && u < 1]; }
   if (crowd) { crowd.begin(); let follow = null; const wave = shot.grid;
     (D?.eps ?? []).forEach((e, i) => {
       if (!yard && e.s !== (shot.street ?? 0)) return; if (shot.only && !shot.only.includes(e.who)) return; const l = fr - e.a; if (l < (e.late ?? 0) || (l >= e.n && !(shot.hold && e.a + e.n >= D.T - 1))) return; const f = pose(e.off, e.n, l, 63, tmp), dead = e.hit && l >= e.hit, o = { size: 1 };
@@ -54,10 +55,9 @@ window.draw = tv => {
       if (dx || dy) for (let p = 0; p < 63; p += 7) { f[p] += dx; f[p + 1] += dy; }
       const P = [f[0], f[1], f[2]]; if (shot.cam.follow === e.who) follow = P; let best = null, danger = 0; cars.forEach(([x, y, v]) => { const d = Math.hypot(x - P[0], (y - P[1]) * .8), s = clamp(1 - d / 9) * ((P[1] - y) * v > 0 ? 1 : .55); if (s > danger) { danger = s; best = [x, y, .9]; } });
       if (dead) { o.dead = (l - e.hit) / fps + .01; if (e.nf) o.flops = pose(e.foff, e.nf, l - e.hit, 14, tf); if (dx || dy) for (const h of [0, 7]) { tf[h] += dx; tf[h + 1] += dy; } }
-      o.danger = danger; o.look = best ?? [P[0] + 6, P[1] + Math.sin(t * .7 + e.who) * 3, 1]; const won = e.goal != null && l > e.goal; if (won) { o.danger = 0; o.look = [P[0] + 3, 0, 1.1]; o.happy = 1; o.bowl = shot.bowl; } if (shot.dread != null && tv > shot.dread) { const w = Math.sin(tv * 9 + (e.who % 3)); o.happy = 0; o.danger = 1; o.look = [P[0] + 1.2, P[1] + w * 2.4, .75]; } if (shot.stare) { o.look = shot.stare; o.danger = Math.max(danger, .2); } o.blink = ((t * .9 + e.who * .37) % 3.1) < .09 && !dead;
+      o.danger = danger; o.look = best ?? [P[0] + 6, P[1] + Math.sin(t * .7 + e.who) * 3, 1]; const won = e.goal != null && l > e.goal; if (won) { o.danger = 0; o.look = [P[0] + 3, 0, 1.1]; o.happy = 1; o.bowl = shot.bowl; } if (shot.dread != null && tv > shot.dread) { const w = Math.sin(tv * 9 + (e.who % 3)); o.happy = 0; o.danger = 1; o.look = [P[0] + 1.2, P[1] + w * 2.4, .75]; } if (shot.stare) { o.look = shot.stare === 'cat' ? [kit?.[0] ?? 0, kit?.[1] ?? 0, .3] : shot.stare; o.danger = Math.max(danger, .2); } o.blink = ((t * .9 + e.who * .37) % 3.1) < .09 && !dead;
       crowd.add(f, o); if (dead && !e.soft) { const k = (l - e.hit) / fps; if (k < .35) shake = Math.max(shake, (.35 - k)); pops.push(['hit', k, P, e, i]); } else if (e.end === 2 && e.n - l < 22 && !shot.hold) pops.push(['goal', (22 - (e.n - l)) / fps, P, e, i]); });
     crowd.end(); if (follow) { if (lastTv != null && Math.abs(tv - lastTv) > .1) smooth = null; lastTv = tv; const w = shot.cam.lock ?? [1, 1, .35], g = follow.map((v, i) => v * w[i]); smooth = smooth ? smooth.map((v, i) => v + (g[i] - v) * .12) : g; } }
-  let kit = shot.cat && [shot.cat[0], shot.cat[1], 0, 0]; if (shot.cat?.length > 2) { const [x0, y0, x1, y1, a, b] = shot.cat, u = clamp((t - a) / (b - a)); kit = [lerp(x0, x1, u), lerp(y0, y1, u), Math.atan2(y1 - y0, x1 - x0), u > 0 && u < 1]; }
   if (roof) animateRoof(roof.userData, t);
   if (det) animateDetails(det.userData, t, { cat: kit, cards: shot.cards, tv });
   // camera: either a list of [time, position, target] or one fixed / following position

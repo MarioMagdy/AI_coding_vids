@@ -12,4 +12,10 @@ LINES = dict(
     day="[tired] They did this... for a day and a half.",
     walks="[hopeful] And then, on day four... | [excited] he walks! | [casual] Day four for him, I mean. Nine minutes for me. There's a thousand of him.",
     yard="[confident] Right. Back to the traffic. | This is the real training. Seven hundred and sixty-eight Hamadas, on twenty-four streets, | [casual] all sharing one brain. | So when one of them gets hit by a bus... | [cheerful] they all learn something!",
+    fear="[confident] So. Rule one. Getting hit costs points. A lot of points. | [excited] And look! Batch forty-two, and nobody got hit! | [deadpan] Nobody went anywhere, either. | [dry] He's learned what every tourist learns.",
+    cat="[flat] Meanwhile... | [short pause] the cat. | [long pause] [deadpan] The cat is also not part of the experiment.",
+    prize="[confident] Rule two. Koshary is now worth a fortune. | [hopeful] Come on... come on... | [alarmed] No. No, no, no. Not the cafe!",
+    rule3="So I made a rule. | No standing on the pavement. | Yes! They're doing it! They're all doing i- | That was one microbus.",
+    judges2="[surprised] Ten. | [impressed] Ten! | [short pause] [deadpan] And a three. | [warm] Uncle Hassan is warming up.",
+    home="[deadpan] There's just one small problem. | [short pause] He lives on the other side.",
 )
