@@ -52,14 +52,18 @@ Training is not exactly repeatable, so a new run gives new tapes, and the edit h
 - Added by hand: the scenery, the café, the judges, the sheep, the cat (and its walk), the eyes, the camera and the captions.
 - Also staged: standing at the koshary counter, turning back to the road, and the last steps of those who walk into the café.
 
-## Vertical reels
+## Shorts
 
-`episodes/reels.py` films four vertical reels (1080x1920) from the same training, with a vertical camera and word-by-word captions:
-the loophole, the pavement, learning to walk, and the whole story in 45 seconds. `episodes/roblox_reel.py` makes one from the Roblox version.
+`episodes/parts.py` turns the episode into five numbered shorts (1080x1920, 37 to 50 seconds). Each one stands on its own: "Part 4. This is Hamada.
+Hamada wants koshary. And there is one small problem.", a few seconds on what has happened so far, one problem, one payoff, and a look at the next part.
+Set-up lines are spoken 25% faster than in the long video. Punchlines and the silence around them are left almost alone.
+
+`episodes/reels.py` holds an earlier attempt, cut from the long video without that structure. They were hard to follow on their own; `parts.py` still uses its camera setups.
 
 ## Roblox
 
-`roblox/` is the same experiment as a Roblox game that trains live. See `roblox/README.md` and `episodes/roblox_plan.md`.
+`roblox/` is the same experiment as a Roblox game that trains live. `blender/` makes the Roblox-style pictures: Roblox's official avatar, dressed as Hamada,
+in the same Cairo street with real textures and light. What the popular Roblox shorts do, and the stories planned next: `episodes/roblox_plan.md`.
 
 ## Voice
 
