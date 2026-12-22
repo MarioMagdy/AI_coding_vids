@@ -16,6 +16,10 @@ Checked on 2026-12-22 from the projects' own pages. Nothing here has been instal
 The script, the jokes, the rules, the edit and the sound. The trained crossing brain only decides a speed and a direction five times a second,
 so it could steer a Roblox character directly. The walking lesson has to change: Roblox characters already know how to walk.
 
+Loading our brain into NanoRBX (from its guide `guides/training-externally.md`): it is a small net (two layers of 128, ELU), so it fits easily.
+Weights must be transposed, parameters go in alphabetical order (`bias` before `weight`), and the input scaling (`mean`, `var` in `sim/ppo.py`) has to be copied too.
+Check: the same input must give the same output in Python and in Roblox before anything else is built.
+
 ## What it needs
 
 Roblox Studio runs on Windows and Mac, not on the Linux machine this video was made on. So that version has to be built on a computer with Studio installed.
