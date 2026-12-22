@@ -255,7 +255,7 @@ def sim_times(shot, T):
     return np.array(out)
 
 
-def score(edit, base):
+def score(edit, base, stems=False):
     total = sum(s["dur"] for s in edit)
     N = int((total + .1) * SR)
     fx, mu, vo = np.zeros((N, 2)), np.zeros((N, 2)), np.zeros(N)
@@ -323,6 +323,8 @@ def score(edit, base):
             mix(fx, x / (np.abs(x).max() + 1e-6) if "." in name else x, at + t, g[0] if g else .5)
         for v in s.get("voice", []):
             x = wav(v["file"])[int(v["a"] * SR):int(v["b"] * SR)]
+            lv = np.sqrt((x[np.abs(x) > .02] ** 2).mean()) if (np.abs(x) > .02).any() else .1
+            x = x * (.11 / lv) ** .75                                  # every line at nearly the same level; whispers stay a little softer
             k = min(len(x), int(.012 * SR))
             x[:k] *= np.linspace(0, 1, k)
             x[-k:] *= np.linspace(1, 0, k)
@@ -350,7 +352,10 @@ def score(edit, base):
     vo = vo * np.minimum(1.6, (.16 / np.maximum(lvl, .035)) ** .45)
     vo = vo / (np.abs(vo).max() + 1e-6) * .92
     talk = np.clip(sosfilt(butter(1, 2.2, "low", fs=SR, output="sos"), (lvl > .012).astype(float)) * 1.25, 0, 1)
-    out = fx * (1 - .38 * talk)[:, None] * .8 + mu * (1 - .62 * talk)[:, None] * .62 + vo[:, None] * 1.0
+    fx, mu = fx * (1 - .66 * talk)[:, None] * .8, mu * (1 - .5 * talk)[:, None] * .8
+    if stems:
+        return fx.mean(1), mu.mean(1), vo
+    out = fx + mu + vo[:, None]
     out = np.tanh(out * 1.05)
     return out / np.abs(out).max() * .89, total
 

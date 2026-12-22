@@ -34,7 +34,9 @@ export function bakeGeometry(o, want = () => true) {
     const c = m.material.color, n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[3 * i] = c.r; a[3 * i + 1] = c.g; a[3 * i + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); gs.push(g); });
   return gs.length ? mergeGeometries(gs) : null;
 }
-export function bake(o) {                                                                 // returns a light copy: merged colours + the textured/glowing leftovers
-  const out = new THREE.Group(); for (const cast of [true, false]) { const g = bakeGeometry(o, m => m.castShadow === cast); if (g) { const k = new THREE.Mesh(g, VC2); k.castShadow = cast; k.receiveShadow = true; out.add(k); } }
+export function bake(o, cell = 0) {                                                                 // returns a light copy: merged colours + the textured/glowing leftovers
+  const out = new THREE.Group(), p = new THREE.Vector3(), key = new Map(), keys = new Set(); o.updateMatrixWorld(true); const back = o.matrixWorld.clone().invert();
+  o.traverse(m => { if (!m.isMesh) return; m.geometry.boundingBox ?? m.geometry.computeBoundingBox(); m.geometry.boundingBox.getCenter(p).applyMatrix4(m.matrixWorld).applyMatrix4(back); const k = (cell ? Math.floor(p.x / cell) + ',' + Math.floor(p.y / cell) + ',' + Math.floor(p.z / cell) : '') + m.castShadow; key.set(m, k); keys.add(k); });   // blocks, so whatever is out of sight can be skipped
+  for (const q of keys) { const g = bakeGeometry(o, m => key.get(m) === q); if (g) { const k = new THREE.Mesh(g, VC2); k.castShadow = q.endsWith('true'); k.receiveShadow = true; out.add(k); } }
   o.updateMatrixWorld(true); const inv = o.matrixWorld.clone().invert(); o.traverse(m => { if (m.isMesh && (m.material.map || m.material.emissiveIntensity > 1.2)) { const k = new THREE.Mesh(m.geometry, m.material); k.applyMatrix4(inv.clone().multiply(m.matrixWorld)); k.receiveShadow = true; out.add(k); } if (m.isLight) { const l = m.clone(); l.position.setFromMatrixPosition(inv.clone().multiply(m.matrixWorld)); out.add(l); } }); return out;
 }

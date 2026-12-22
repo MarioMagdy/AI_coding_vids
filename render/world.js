@@ -129,7 +129,7 @@ export function details(W, lanes) {
   const pants = c => group(box(.4, .05, .2, 0, 0, -.1, c), box(.16, .05, .62, .11, 0, -.45, c), box(.16, .05, .62, -.11, 0, -.45, c)), shorts = c => group(box(.42, .05, .18, 0, 0, -.1, c), box(.18, .05, .16, .12, 0, -.24, c), box(.18, .05, .16, -.12, 0, -.24, c)), sock = c => group(box(.1, .04, .3, 0, 0, -.16, c), box(.18, .04, .09, .04, 0, -.32, c));
   const L0 = [TL[0], TL[1], 3.0], L1 = [W + 3.5, 4.4, 3.3], ang = Math.atan2(L1[1] - L0[1], L1[0] - L0[0]); s.add(capsule(L0, L1, .014, '#f2f2f2', 4)); [shirt('#f4f4f4'), shorts('#ff5a3c'), pants('#3b7dd8'), shirt('#f0c23c'), sock('#58b368'), sock('#58b368')].forEach((c, i) => { const u = [.16, .33, .48, .66, .8, .87][i]; s.add(at(c, L0[0] + (L1[0] - L0[0]) * u, L0[1] + (L1[1] - L0[1]) * u, 3.0 + .3 * u, ang)); });
   const bar = capsule([TL[0] - .26, TL[1] - .75, 3.02], [TL[0] - .26, TL[1] + .75, 3.02], .02, '#3c4144', 5); s.add(bar, at(shirt('#e8503a'), TL[0] - .26, TL[1] + .5, 3.0, Math.PI / 2), at(shorts('#8d3b72'), TL[0] - .26, TL[1] - .12, 3.0, Math.PI / 2), at(sock('#58b368'), TL[0] - .26, TL[1] - .46, 3.0, Math.PI / 2), at(sock('#f0c23c'), TL[0] - .26, TL[1] - .66, 3.0, Math.PI / 2));
-  g.add(bake(s)); const kitty = cat(); at(kitty, -.9, -6.4, 0, .4); g.add(kitty); const J = judges(-2.55, 5.6); g.add(J);
+  g.add(bake(s, 9)); const kitty = cat(); at(kitty, -.9, -6.4, 0, .4); g.add(kitty); const J = judges(-2.55, 5.6); g.add(J);
   g.userData = { basket: B, rope, lady: L, cop, cat: kitty, judges: J }; return g;
 }
 export function animateDetails(u, t, o = {}) {

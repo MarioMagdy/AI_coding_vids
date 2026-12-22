@@ -19,11 +19,12 @@ window.setup = async s => {
   root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root); cam = new THREE.PerspectiveCamera(s.fov ?? 38, Wd / Ht, .05, 700);
   if (s.data) { [D, F] = await load('/data/' + s.data); S = D.streets?.[s.street ?? 0]; }
   if (s.yard) buildYard(); else if (s.roof) { roof = rooftop(); root.add(roof); crowd = new Crowd(root, 90); } else {
-    const W = S?.W ?? 13, L = S?.lanes ?? 5, st = street(W, L); const shop = st.getObjectByName('shop'); if (s.noshop) st.remove(shop); root.add(bake(st)); det = details(W, L); root.add(det); if (S) S.kind.forEach((kd, j) => { const v = car(kd, S.id[j]); root.add(v); C[j] = v; }); crowd = new Crowd(root, 90);
+    const W = S?.W ?? 13, L = S?.lanes ?? 5, st = street(W, L); const shop = st.getObjectByName('shop'); if (s.noshop) st.remove(shop); root.add(bake(st, 9)); det = details(W, L); root.add(det); if (S) S.kind.forEach((kd, j) => { const v = car(kd, S.id[j]); root.add(v); C[j] = v; }); crowd = new Crowd(root, 90);
     if (s.scores) det.userData.judges.userData.score(s.scores); }
   over = document.getElementById('o'); over.width = Wd; over.height = Ht; og = over.getContext('2d'); vig = og.createRadialGradient(Wd / 2, Ht * .48, Ht * .45, Wd / 2, Ht * .5, Ht * 1.08); vig.addColorStop(0, 'rgba(40,20,0,0)'); vig.addColorStop(1, 'rgba(40,18,0,.42)'); return D?.eps?.length ?? 0;
 };
 
+window.INFO = () => ({ calls: R.info.render.calls, tris: R.info.render.triangles });
 window.simTime = tv => { let t = shot.t0 ?? 0, left = tv; for (const [d, sp] of shot.speed ?? [[1e9, 1]]) { const k = Math.min(left, d); t += k * sp; left -= k; if (left <= 0) break; } return t; };
 const carAt = (st, j, fr) => { const n = st.kind.length, a = Math.min(Math.floor(fr), D.T - 1), b = Math.min(a + 1, D.T - 1), u = fr - a, p = st.off + 2 * (a * n + j), q = st.off + 2 * (b * n + j); let y0 = F[p + 1], y1 = F[q + 1], x0 = F[p], x1 = F[q]; if (Math.abs(y1 - y0) > 5) { x1 = x0; y1 = y0; } return [lerp(x0, x1, clamp(u)), lerp(y0, y1, clamp(u)), (y1 - y0) * D.fps, (x1 - x0) * D.fps]; };
 const tmp = new Float32Array(63), tf = new Float32Array(14);

@@ -49,9 +49,9 @@ S("nine", say=[("walks", 2, .2)], tail=.5, **{**W6, "music": "fast"}, t0=0, spee
 # ---- lesson two: traffic
 CARE, NOPA = dict(data="care_18.bin", street=0), dict(data="nopave_24.bin", street=0)
 S("back", say=[("yard", 0, .25)], tail=.3, **B1, t0=8, fov=42, clear=4, cam=dict(pos=[-2.6, -13, 5.2], at=[6.5, 3, .6]), music="main", fresh=1)
-S("yard", say=[("yard", 1, .3), ("yard", 2, "+0.25")], tail=.4, data="yard_1.bin", yard=1, cols=6, t0=0, speed=[[99, .5]], fov=36, shadow=60, fog=120, cam=dict(keys=YARD, shake=0), music="main", count=[1, 1], label="BATCH", live=1, bonk=.34, bonkgap=1, crash=.8)
-S("learn", 5.9, say=[("yard", 3, .1), ("yard", 4, "+0.55")], data="nopave_18.bin", street=1, t0=2.95, speed=[[3.0, .85], [1.0, .5], [9, .8]], fov=36, clear=6, cam=dict(pos=[10.5, 6.5, 2.6], at=[1.2, .8, .8], shake=.3), music="main")
-S("rule1", say=[("fear", 0, .2)], tail=.3, data="fear_8.bin", street=0, t0=.3, fov=38, clear=6.5, cam=dict(pos=[10.6, -6.5, 3.2], at=[.5, .6, .7]), music="main", points=dict(hit=-12), pointsize=44, nobonk=1,
+S("yard", say=[("yard", 1, .3), ("yard", 2, "+0.25")], tail=.4, data="yard_1.bin", yard=1, cols=6, t0=0, speed=[[99, .5]], fov=36, shadow=60, fog=120, cam=dict(keys=YARD, shake=0), music="main", count=[1, 1], label="BATCH", bonk=.34, bonkgap=1, crash=.5)
+S("learn", 5.9, crash=.6, say=[("yard", 3, .1), ("yard", 4, "+0.55")], data="nopave_18.bin", street=1, t0=2.95, speed=[[3.0, .85], [1.0, .5], [9, .8]], fov=36, clear=6, cam=dict(pos=[10.5, 6.5, 2.6], at=[1.2, .8, .8], shake=.3), music="main")
+S("rule1", say=[("fear", 0, .2)], tail=.3, data="fear_8.bin", street=0, t0=.3, fov=38, clear=6.5, cam=dict(pos=[10.6, -6.5, 3.2], at=[.5, .6, .7]), music="main", points=dict(hit=-12), pointsize=44, nobonk=1, crash=.38,
   text=[T(.25, "RULE 1", y=74, size=58, c=YEL), T(.9, "GETTING HIT: -12 POINTS", y=136, size=44)])
 S("kerb", say=[("fear", 1, .2), ("fear", 2, "+0.75"), ("fear", 3, "+0.7")], tail=.9, data="fear_42.bin", street=0, t0=1.2, fov=36, clear=5, cam=dict(keys=[[0, [2.2, -9.5, 1.9], [-1.0, 1.5, .6]], [4, [2.2, -9.5, 1.9], [-1.0, 1.5, .6]], [11, [2.0, -6.6, 1.3], [-1.1, 1.5, .62]]]), music="lazy", hush=[[3.55, 99]], count=[42, 42], label="BATCH", live=1,
   text=lambda e: [T(e.t("fear", 1, "nobody"), "HIT: 0", x=1000, y=60, size=52, c=GRN), T(e.t("fear", 2), "CROSSED: 0", x=1000, y=124, size=52, c=RED)], sfx=lambda e: [["crickets", e.end("fear", 2), .45]])

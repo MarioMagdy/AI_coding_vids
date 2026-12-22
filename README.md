@@ -36,14 +36,25 @@ render/build.sh out/cairo.json out/seg out/sound.wav out/final.mp4
 ```
 
 `render.mjs` needs Playwright with Chromium. Add `--still 1,2.5` to render single frames instead of video.
+The trained brains of episode 1 are in `brains/`. `sim/exam.py` tests one on streets it has never seen.
 Training is not exactly repeatable, so a new run gives new tapes, and the edit has to be pointed at new moments.
+`sim/pack.py` stores the tapes, voice and edit of a finished episode in one archive, so it can be re-cut later.
 
 ## What is real and what is not
 
 - Real: every step, fall, hesitation and decision of every Hamada, the batch numbers, and the scores on screen.
 - Practice time is added up over all copies: walking took about nine minutes on the clock and 82 hours of practice.
+- The percentage on screen is for all 24 practice streets, from one lane to five. The five-lane street is much harder:
+  on 24 new five-lane streets the final brain finished 491 of 2,221 attempts, about 1 in 5. The finale shows the best of those streets, where 28 of 32 made it on their first try.
+- The overview of batch 1 was filmed separately with the same untrained brain.
 - A crowd shares one brain and one street, which is why it often moves as a pack.
 - Exaggerated on purpose: how high he flies when he is hit.
 - Added by hand: the scenery, the café, the judges, the sheep, the cat (and its walk), the eyes, the camera and the captions.
+- Also staged: standing at the koshary counter, turning back to the road, and the last steps of those who walk into the café.
+
+## Voice
+
+The narrator in episode 1 was made with elevenlabs.io on a free plan. That plan does not allow commercial use, so record the lines yourself
+or remake them on a paid plan before monetising. The audio files are not in this repo.
 
 Next up: [the same video in Roblox](episodes/roblox_plan.md).
