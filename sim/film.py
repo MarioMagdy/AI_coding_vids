@@ -41,11 +41,12 @@ def throw(rm, m, d, ids, rids, q, v, side, carv, lift, rng, frames):
     return B, F
 
 
-def tape(path, out, seconds=None, lift=4.2, lie=110, grid=None):
+def tape(path, out, seconds=None, lift=4.2, lie=110, street=None):
     z = np.load(path); meta = json.loads(str(z["meta"])); Q, V = z["q"], z["v"]; T = len(Q) if not seconds else min(len(Q), int(seconds * 50)); K = Q.shape[1]; cars = "cars" in z
     m = hamada.model(); d = mujoco.MjData(m); rm = ragdoll_model(); ids = [m.body(b).id for b in BODIES]; rids = [rm.body(b).id for b in BODIES] + [rm.body(f"flop{i}").id for i in range(2)]; rng = np.random.default_rng(1); R = Reel()
     at, end = z["at"], z["end"]; keep = at <= T; at, end = at[keep], end[keep]; g = z["group"] if cars else np.zeros(K, int)
     for i in range(K):
+        if street is not None and g[i] != street: continue
         a, last = 0, False; cuts = [(int(at[j]), int(end[j, i])) for j in range(len(at)) if end[j, i]] + [(T, 0)]
         for b, code in cuts:
             if b - a < 3: a = b; continue
@@ -57,7 +58,7 @@ def tape(path, out, seconds=None, lift=4.2, lie=110, grid=None):
             if soft: hit = stop - a
             P = np.empty((stop - a, 9, 7), np.float32)
             for t in range(a, stop): d.qpos[:] = Q[t, i]; mujoco.mj_kinematics(m, d); P[t - a, :, :3] = d.xpos[ids]; P[t - a, :, 3:] = d.xquat[ids]
-            e = dict(s=int(g[i]), who=i, a=a, end=code)
+            e = dict(s=int(g[i]) if street is None else 0, who=i, a=a, end=code)
             if a and not cars: e["late"] = 34 if last else 0
             last = soft
             if soft:
@@ -74,10 +75,11 @@ def tape(path, out, seconds=None, lift=4.2, lie=110, grid=None):
     if cars:
         S = []; C = z["cars"][:T]
         for s in range(C.shape[1]):
+            if street is not None and s != street: continue
             on = np.flatnonzero(z["active"][s]); S.append(dict(W=float(z["W"][s]), lanes=int(round(z["W"][s] / 2.6)), kind=z["kind"][s, on].tolist(), dir=z["dir"][s, on].tolist(), id=on.tolist(), off=R.put(C[:, s][:, on])))
         head["streets"] = S
     R.save(out, **head); n = lambda c: sum(e["end"] == c for e in R.eps); print(out, "attempts", len(R.eps), "hit", n(1), "crossed", n(2), "fell", n(3), "wandered", n(4), meta)
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("tape"); ap.add_argument("out"); ap.add_argument("--seconds", type=float); ap.add_argument("--lift", type=float, default=4.2); z = ap.parse_args(); tape(z.tape, z.out, z.seconds, z.lift)
+    ap = argparse.ArgumentParser(); ap.add_argument("tape"); ap.add_argument("out"); ap.add_argument("--seconds", type=float); ap.add_argument("--lift", type=float, default=4.2); ap.add_argument("--street", type=int); z = ap.parse_args(); tape(z.tape, z.out, z.seconds, z.lift, street=z.street)
