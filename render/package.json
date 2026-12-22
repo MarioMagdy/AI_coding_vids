@@ -1,0 +1,11 @@
+{
+  "name": "cairo-render",
+  "private": true,
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/lalezar": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}
