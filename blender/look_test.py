@@ -1,4 +1,4 @@
-"""A 7 second test of the Roblox look: Hamada, koshary, and the road.   python look_test.py <work folder> <shot> [scale %] [samples] [frames, e.g. 1,20]
+"""An 8 second test of the Roblox look: Hamada, koshary, and the road.   python look_test.py <work folder> <shot> [scale %] [samples] [frames, e.g. 1,20]
 
 Everything moves by formula: act(t) says where things are at a moment, and is written to the timeline frame by frame.
 """
@@ -26,7 +26,7 @@ if SHOT == "wave":                                                        # "Thi
     DUR = 1.42; [car(*c) for c in (("1_0", 1.5, -6.5, 5), ("2_0", 4.0, 7.0, -4), ("0_1", 6.6, -8, 9), ("3_0", 9.2, 1, 6), ("0_2", 4.0, 14, -4))]; view = lambda t: (mix((-5.3, -.9, 1.1), (-4.7, -.7, 1.15), t / DUR), (1.5, .3, 1.5), 45); focus = (-.9, 0, 1.4); fill((-4.2, -2.4, 3.0), (-.75, 0, 1.2))
     def act(t):
         u = back((t - .12) / .4); w = S(t * 13) * 16 * clamp((t - .4) * 5); b = S(t * 6.5)
-        h.place(-.75, 0, turn=-90, z=.05 * abs(S(t * 6.5)) * (t > .1)); h.pose(**{**ARM0, "LeftUpperArm": (0, 7 + 133 * u, 0), "LeftLowerArm": (0, w, 0)}, Head=(2 * b, 7 * b, 6), UpperTorso=(0, 3 * b, 3)); return MOODS[0]
+        h.place(-.75, 0, turn=-90, z=.05 * abs(S(t * 6.5)) * (t > .1)); h.pose(**{**ARM0, "LeftUpperArm": (0, 7 + 108 * u, 0), "LeftLowerArm": (0, 26 * u + w, 0)}, Head=(2 * b, 7 * b, 6), UpperTorso=(0, 3 * b, 3)); return MOODS[0]
 elif SHOT == "want":                                                      # "Hamada wants..."
     DUR = .92; [car(*c) for c in (("0_0", 1.5, -4, 7), ("1_0", 4.0, 7, -5), ("0_1", 6.6, 3, 9))]; view = lambda t: (mix((-2.75, -1.0, 1.62), (-2.45, -.85, 1.62), t / DUR), (-.7, .02, 1.5), 34); focus = (-.95, 0, 1.6); f = 2.8; fill((-3.4, -2.2, 2.8), (-.75, 0, 1.5), 170)
     def act(t): u = ease((t - .1) / .3); h.place(-.75, 0, turn=-90); h.pose(**ARM0, Head=(-4 * u, -6 * u, 34 * u), UpperTorso=(0, 0, 10 * u)); return MOODS[0] if t < .14 else MOODS[1]
@@ -59,5 +59,8 @@ for i in range(0, N + 2):
     for o, x, y, v in cars: o.location = (x, y + v * t, 0); o.keyframe_insert("location", frame=fr); o.rotation_euler[2] = math.pi if v < 0 else 0
     p, a, fov = view(t); cam.location = p; cam.rotation_euler = (Vector(a) - Vector(p)).to_track_quat("-Z", "Y").to_euler(); cam.keyframe_insert("location", frame=fr); cam.keyframe_insert("rotation_euler", frame=fr); bpy.context.preferences.edit.keyframe_new_interpolation_type = "CONSTANT"; h.show(m, fr); bpy.context.preferences.edit.keyframe_new_interpolation_type = "LINEAR"
 frames = [int(x) for x in sys.argv[5].split(",")] if len(sys.argv) > 5 else range(1, N + 1); os.makedirs(f"{W}/fr/{SHOT}", exist_ok=True); t0 = time.time()
-for fr in frames: sc.frame_set(fr); sc.render.filepath = f"{W}/fr/{SHOT}/{fr:03d}.png"; bpy.ops.render.render(write_still=True)
+for fr in frames:
+    sc.render.filepath = f"{W}/fr/{SHOT}/{fr:03d}.png"
+    if len(sys.argv) <= 5 and os.path.exists(sc.render.filepath): continue                       # carry on where it stopped
+    sc.frame_set(fr); bpy.ops.render.render(write_still=True)
 print(f"DONE {SHOT}: {N} frames, {(time.time() - t0) / len(list(frames)):.1f} s each")
