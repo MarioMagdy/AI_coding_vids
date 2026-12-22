@@ -37,7 +37,7 @@ def logp(mu, logstd, a):
 
 
 def train(env, out, iters, horizon=24, gamma=0.99, lam=0.95, lr=1e-3, epochs=4, minis=4, ent=0.003,
-          target_kl=0.012, save_at=(), init=None, init_std=0.8, log_every=20, max_minutes=1e9, stats=None):
+          target_kl=0.012, save_at=(), init=None, init_std=0.8, log_every=20, max_minutes=1e9, hook=None, keep=5):
     os.makedirs(out, exist_ok=True)
     N = env.n; net = Net(env.nobs, env.nact, init_std=init_std)
     if init: net.load_state_dict(torch.load(init))
@@ -45,6 +45,7 @@ def train(env, out, iters, horizon=24, gamma=0.99, lam=0.95, lr=1e-3, epochs=4, 
     obs = env.reset(); t0 = time.time(); log = open(f"{out}/log.jsonl", "a")
     torch.save(net.state_dict(), f"{out}/ckpt_00000.pt")
     for it in range(1, iters + 1):
+        if hook: hook(it, net)
         O, A, L, R, D, V = [], [], [], [], [], []
         for _ in range(horizon):
             o = torch.as_tensor(obs, dtype=torch.float32)
@@ -80,7 +81,7 @@ def train(env, out, iters, horizon=24, gamma=0.99, lam=0.95, lr=1e-3, epochs=4, 
         for gr in opt.param_groups:
             gr["lr"] = float(np.clip(gr["lr"] * (0.7 if kl > target_kl * 1.5 else 1.3 if kl < target_kl / 1.5 else 1), 5e-5, 2e-3))
         net.update_stats(O)
-        if it in save_at or it == iters: torch.save(net.state_dict(), f"{out}/ckpt_{it:05d}.pt")
+        if it in save_at or it == iters or it % 25 == 0: torch.save(net.state_dict(), f"{out}/ckpt_{it:05d}.pt")
         if it % log_every == 0 or it == iters:
             row = dict(it=it, steps=it * B, min=round((time.time() - t0) / 60, 2), kl=round(kl, 4),
                        std=round(net.logstd.exp().mean().item(), 3), **env.report())

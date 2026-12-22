@@ -56,15 +56,15 @@ class Traffic:
     @property
     def x(self): return self.x0 + self.amp * np.sin(self.w * self.t[:, None] + self.ph)
 
-    def hit(self, px, py):
-        h = HALF[self.kind]; return self.on & (np.abs(self.x - px[:, None]) < h[..., 0] + R_BODY * .8) & (np.abs(self.y - py[:, None]) < h[..., 1] + R_BODY * .8)
+    def hit(self, px, py, g=slice(None)):
+        h = HALF[self.kind][g]; return self.on[g] & (np.abs(self.x[g] - px[:, None]) < h[..., 0] + R_BODY * .8) & (np.abs(self.y[g] - py[:, None]) < h[..., 1] + R_BODY * .8)
 
-    def look(self, px, py):
+    def look(self, px, py, g=slice(None)):
         """For seven strips around him: how soon does something arrive, how fast, and is it there now?"""
-        h = HALF[self.kind]; dy = self.y - py[:, None]; v = self.speed(); x = self.x; out = []
+        h = HALF[self.kind][g]; dy = self.y[g] - py[:, None]; v = self.speed()[g]; x = self.x[g]; on = self.on[g]; out = []
         toward = np.sign(-dy) * v; dist = np.maximum(np.abs(dy) - h[..., 1] - R_BODY, 0)
         for s in STRIPS:
-            inn = self.on & (np.abs(x - (px[:, None] + s)) < h[..., 0] + .55)
+            inn = on & (np.abs(x - (px[:, None] + s)) < h[..., 0] + .55)
             block = inn & (dist <= .15); coming = inn & (toward > 0)
             tta = np.where(coming, dist / np.maximum(toward, .3), 6.); near = np.where(inn & (np.abs(v) < .1), dist, 6.)
             out += [np.minimum(tta.min(1), 6) / 3, block.any(1) * 1., np.minimum(near.min(1), 6) / 3]
@@ -89,7 +89,7 @@ class CrossEnv:
         self.tr = Traffic(n, self.rng, shared); self.fast = walker is None; self.shared = shared
         if not self.fast:
             self.b = Body(n, threads, seed); self.w = ppo.Net(NOBS, 6); self.w.load_state_dict(torch.load(walker))
-        self.p = np.zeros((n, 2)); self.yaw = np.zeros(n); self.vel = np.zeros(n); self.t = np.zeros(n); self.cmd = np.zeros((n, 2)); self.stats = []; self.frames = None
+        self.p = np.zeros((n, 2)); self.yaw = np.zeros(n); self.vel = np.zeros(n); self.t = np.zeros(n); self.cmd = np.zeros((n, 2)); self.stats = []; self.frames = None; self.g = np.arange(n)
 
     def _reset(self, idx):
         k = len(idx)
@@ -103,8 +103,8 @@ class CrossEnv:
     def reset(self): self._reset(np.arange(self.n)); return self.obs()
 
     def obs(self):
-        px, py = self.p.T; W = self.tr.W
-        return np.column_stack([self.tr.look(px, py), px / 5, (W - px) / 5, px < 0, px > W, py / 5, np.sin(self.yaw), np.cos(self.yaw), self.vel, self.cmd])
+        px, py = self.p.T; W = self.tr.W[self.g]
+        return np.column_stack([self.tr.look(px, py, self.g), px / 5, (W - px) / 5, px < 0, px > W, py / 5, np.sin(self.yaw), np.cos(self.yaw), self.vel, self.cmd])
 
     def move(self, a):
         """One decision (0.2 s). Returns who got hit and who fell over."""
@@ -115,18 +115,18 @@ class CrossEnv:
             for _ in range(4):
                 self.yaw += np.clip(wrap(hd - self.yaw), -.09, .09); self.vel += (sp - self.vel) * .12
                 self.p += .05 * self.vel[:, None] * np.column_stack([np.cos(self.yaw), np.sin(self.yaw)])
-                self.tr.step(.05); hit |= self.tr.hit(*self.p.T).any(1)
+                self.tr.step(.05); hit |= self.tr.hit(*self.p.T, self.g).any(1)
         else:
             for _ in range(SEC):
                 dh = wrap(hd - yaw_of(self.b.q[:, 3:7])); o, f = self.b.feel(sp, dh); self.b.step(self.w.act(o, 0)); self.tr.step(DT)
-                self.p = self.b.q[:, :2].copy(); hit |= self.tr.hit(*self.p.T).any(1); fell |= (self.b.q[:, 2] < .33)
+                self.p = self.b.q[:, :2].copy(); hit |= self.tr.hit(*self.p.T, self.g).any(1); fell |= (self.b.q[:, 2] < .33)
                 if self.frames is not None: self.frames(self)
             self.yaw = yaw_of(self.b.q[:, 3:7]); self.vel = f["vf"]
         return hit, fell
 
     def step(self, a):
-        x0 = np.clip(self.p[:, 0], -3, self.tr.W + .4); hit, fell = self.move(a); self.t += .2
-        px = np.clip(self.p[:, 0], -3, self.tr.W + .4); dx = px - x0; R = self.rule; goal = self.p[:, 0] > self.tr.W + .35
+        x0 = np.clip(self.p[:, 0], -3, self.tr.W[self.g] + .4); hit, fell = self.move(a); self.t += .2
+        px = np.clip(self.p[:, 0], -3, self.tr.W[self.g] + .4); dx = px - x0; R = self.rule; goal = self.p[:, 0] > self.tr.W[self.g] + .35
         r = R["progress"] * (dx if R["both_ways"] else np.maximum(dx, 0)) + R.get("time", 0) + R.get("pavement", 0) * (self.p[:, 0] < 0)
         r = r + R["hit"] * hit + R["goal"] * goal - 1.0 * (fell & ~hit); lost = (np.abs(self.p[:, 1]) > 14) | (self.p[:, 0] < -4); r = r - 1.0 * lost
         late = self.t >= self.limit; done = hit | goal | fell | lost | late; tr_ = np.flatnonzero(late & ~(hit | goal | fell | lost)); o = self.obs()

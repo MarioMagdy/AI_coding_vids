@@ -1,58 +1,83 @@
 import * as THREE from 'three';
-import { hamada, flop, vehicle, street } from './models.js';
+import { Crowd } from './hamada.js';
+import { box, group, bake, bakeGeometry, paint, label, sign, mesh } from './kit.js';
+import { vehicle, street, details, animateDetails } from './world.js';
+import { rooftop, animateRoof } from './roof.js';
 
-const Wd = 1280, Ht = 720; const T3 = (x, y, z) => new THREE.Vector3(x, z, -y);
-let camAt = null, R, scene, cam, root, sun, D, H = [], C = [], FL = [], shot, over, og, smooth = null, burst = [];
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = t => t * t * (3 - 2 * t);
+const T3 = (x, y, z) => new THREE.Vector3(x, z, -y), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = t => t * t * (3 - 2 * t), lerp = (a, b, u) => a + (b - a) * u;
+let Wd, Ht, U, R, scene, cam, root, sun, D, F, S, shot, og, over, crowd, C = [], det, roof, yard, smooth = null, lastTv = null, vig;
 
-window.setup = async (data, s) => {
-  await Promise.all(['90px Lalezar', '60px "Lilita One"'].map(f => document.fonts.load(f, 'كشريAa1')));
-  D = data; shot = s; const cv = document.createElement('canvas'); R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); R.setSize(Wd, Ht, false);
-  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.2;
-  scene = new THREE.Scene(); scene.background = new THREE.Color('#f3dfb6'); scene.fog = new THREE.Fog('#f0dcb4', 45, 260);
-  scene.add(new THREE.HemisphereLight('#fff3d9', '#c9ab7c', 2.3)); sun = new THREE.DirectionalLight('#ffe2ad', 3.1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const q = sun.shadow.camera; q.left = q.bottom = -17; q.right = q.top = 17; q.far = 90; sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; scene.add(sun, sun.target);
-  root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root); root.add(street(D.W, D.lanes));
-  if (shot.noshop) root.getObjectByName('shop').visible = false;
-  cam = new THREE.PerspectiveCamera(shot.fov ?? 38, Wd / Ht, .05, 600);
-  D.ham.forEach((h, i) => { const only = shot.only; if (only && !only.includes(i)) return; const m = hamada(); root.add(m.root); H[i] = m; FL[i] = [flop(), flop()]; FL[i].forEach(f => { f.visible = false; root.add(f); }); });
-  D.cars.kind.forEach((k, j) => { const v = vehicle(k, D.cars.id[j]); root.add(v); C[j] = v; });
-  over = document.getElementById('o'); over.width = Wd; over.height = Ht; og = over.getContext('2d');
-  return true;
+async function load(url) { const b = await (await fetch(url)).arrayBuffer(), n = new Uint32Array(b, 0, 1)[0]; const h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); return [h, new Float32Array(b, 4 + n)]; }
+function car(kind, id) { const v = vehicle(kind, id), spin = [], live = []; v.children.slice().forEach(c => { if (c.userData.wheel) { spin.push(c); v.remove(c); } }); const man = v.userData.man; if (man) { v.remove(man); man.scale.x = 1; }
+  const g = new THREE.Group(); g.add(bake(v)); const W = spin.map(w => { const o = new THREE.Group(); o.position.copy(w.position); w.position.set(0, 0, 0); o.add(bake(group(w))); g.add(o); return [o, w.userData.wheel]; }); if (man) { const m = new THREE.Group(); m.position.copy(man.position); man.position.set(0, 0, 0); m.scale.x = -1; const k = bake(group(man)); m.add(k); g.add(m); live.push(m); } g.userData = { W, live }; return g; }
+
+window.setup = async s => {
+  shot = s; [Wd, Ht] = s.size ?? [1920, 1080]; U = Ht / 720; await Promise.all(['90px Lalezar', '60px "Lilita One"'].map(f => document.fonts.load(f, 'كشريAa1')));
+  R = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true, preserveDrawingBuffer: true }); R.setSize(Wd, Ht, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.22;
+  scene = new THREE.Scene(); const sk = document.createElement('canvas'); sk.width = 4; sk.height = 512; const q = sk.getContext('2d'), gr = q.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#8fc3d8'); gr.addColorStop(.34, '#cfdcc9'); gr.addColorStop(.52, '#f6e2b4'); gr.addColorStop(1, '#f0d6a0'); q.fillStyle = gr; q.fillRect(0, 0, 4, 512); const sky = new THREE.CanvasTexture(sk); sky.colorSpace = THREE.SRGBColorSpace; scene.background = sky; scene.fog = new THREE.Fog('#f0dcb4', s.fog ?? 45, 270);
+  scene.add(new THREE.HemisphereLight('#fff3d9', '#c9ab7c', 2.15)); sun = new THREE.DirectionalLight('#ffe0a6', 3.3); sun.castShadow = true; const e = s.shadow ?? 15; sun.shadow.mapSize.set(e > 30 ? 4096 : 2560, e > 30 ? 4096 : 2560); const k = sun.shadow.camera; k.left = k.bottom = -e; k.right = k.top = e; k.far = 160; sun.shadow.bias = -.0005; sun.shadow.normalBias = .03; scene.add(sun, sun.target);
+  root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root); cam = new THREE.PerspectiveCamera(s.fov ?? 38, Wd / Ht, .05, 700);
+  if (s.data) { [D, F] = await load('/data/' + s.data); S = D.streets?.[s.street ?? 0]; }
+  if (s.yard) buildYard(); else if (s.roof) { roof = rooftop(); root.add(roof); crowd = new Crowd(root, 90); } else {
+    const W = S?.W ?? 13, L = S?.lanes ?? 5, st = street(W, L); const shop = st.getObjectByName('shop'); if (s.noshop) st.remove(shop); root.add(bake(st)); det = details(W, L); root.add(det); if (S) S.kind.forEach((kd, j) => { const v = car(kd, S.id[j]); root.add(v); C[j] = v; }); crowd = new Crowd(root, 90);
+    if (s.scores) det.userData.judges.userData.score(s.scores); }
+  over = document.getElementById('o'); over.width = Wd; over.height = Ht; og = over.getContext('2d'); vig = og.createRadialGradient(Wd / 2, Ht * .48, Ht * .45, Wd / 2, Ht * .5, Ht * 1.08); vig.addColorStop(0, 'rgba(40,20,0,0)'); vig.addColorStop(1, 'rgba(40,18,0,.42)'); return D?.eps?.length ?? 0;
 };
 
-const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
-function place(o, A, B, k, u) { o.position.set(A[k] + (B[k] - A[k]) * u, A[k + 1] + (B[k + 1] - A[k + 1]) * u, A[k + 2] + (B[k + 2] - A[k + 2]) * u); qa.set(A[k + 4], A[k + 5], A[k + 6], A[k + 3]); qb.set(B[k + 4], B[k + 5], B[k + 6], B[k + 3]); o.quaternion.slerpQuaternions(qa, qb, u); }
+window.simTime = tv => { let t = shot.t0 ?? 0, left = tv; for (const [d, sp] of shot.speed ?? [[1e9, 1]]) { const k = Math.min(left, d); t += k * sp; left -= k; if (left <= 0) break; } return t; };
+const carAt = (st, j, fr) => { const n = st.kind.length, a = Math.min(Math.floor(fr), D.T - 1), b = Math.min(a + 1, D.T - 1), u = fr - a, p = st.off + 2 * (a * n + j), q = st.off + 2 * (b * n + j); let y0 = F[p + 1], y1 = F[q + 1], x0 = F[p], x1 = F[q]; if (Math.abs(y1 - y0) > 5) { x1 = x0; y1 = y0; } return [lerp(x0, x1, clamp(u)), lerp(y0, y1, clamp(u)), (y1 - y0) * D.fps, (x1 - x0) * D.fps]; };
+const tmp = new Float32Array(63), tf = new Float32Array(14);
+function pose(off, n, i, k, out) { const a = clamp(Math.floor(i), 0, n - 1), b = Math.min(a + 1, n - 1), u = clamp(i - a); for (let p = 0; p < k; p++) { const A = off + a * k + p, B = off + b * k + p; out[p] = lerp(F[A], F[B], u); } for (let p = 0; p < k; p += 7) { let d = 0; for (let q = 3; q < 7; q++) d += F[off + a * k + p + q] * F[off + b * k + p + q]; if (d < 0) for (let q = 3; q < 7; q++) out[p + q] = F[off + a * k + p + q]; } return out; }
 
-window.simTime = tv => { let t = shot.t0, left = tv; for (const [d, sp] of shot.speed ?? [[1e9, 1]]) { const k = Math.min(left, d); t += k * sp; left -= k; if (left <= 0) break; } return t; };
+// the practice yard: every street of the training run at once, each on its own slab
+function buildYard() {
+  const g = new THREE.Group(), n = D.streets.length, cols = shot.cols ?? 6; yard = { at: [] }; const floor = mesh(new THREE.PlaneGeometry(700, 700), '#dcc592', 0, 0, -1.4); floor.castShadow = false; g.add(floor);
+  D.streets.forEach((s, i) => { const o = [(i % cols) * 23, Math.floor(i / cols) * -27]; yard.at.push(o); const [X, Y] = o, W = s.W, h = 11.5; g.add(box(W + 6.4, 2 * h, 1, X + W / 2, Y, -.52, '#b99b6a'), box(W, 2 * h, .05, X + W / 2, Y, -.02, '#5f5b57'), box(3.1, 2 * h, .1, X - 1.6, Y, .0, '#d3c7ad'), box(3.1, 2 * h, .1, X + W + 1.6, Y, .0, '#d3c7ad')); for (let y = -h + .5; y < h; y += 1) for (const x of [-.08, W + .08]) g.add(box(.2, .96, .13, X + x, Y + y, 0, Math.round(y + 40) % 2 ? '#1d1d1d' : '#f2efe6')); for (let L = 1; L < s.lanes; L++) for (let y = -h + 1.5; y < h; y += 4) g.add(box(.12, 1.9, .02, X + L * 2.6, Y + y, .01, '#d8d3c4'));
+    g.add(box(.9, 3, 1, X + W + 2.4, Y, .55, '#f4ead2'), box(1, 3.1, .1, X + W + 2.4, Y, 1.1, '#b3161a'), box(.15, 4.4, 1.3, X + W + 3, Y, 3, '#ffcf24'), box(.12, .12, 2.6, X + W + 3, Y - 2, 1.3, '#7c1f1a'), box(.12, .12, 2.6, X + W + 3, Y + 2, 1.3, '#7c1f1a')); });
+  root.add(bake(g)); D.streets.forEach((s, i) => root.add(sign(label('كشري', { bg: '#ffcf24', fg: '#b3161a', font: '100px Lalezar' }), 4.2, 1.15, yard.at[i][0] + s.W + 2.9, yard.at[i][1], 3, '-x')));
+  const G = {}; for (let k = 0; k < 6; k++) for (let v = 0; v < (k === 0 ? 5 : k === 5 ? 2 : 1); v++) { const o = vehicle(k, v); if (o.userData.man) o.userData.man.scale.x = 1; const im = new THREE.InstancedMesh(bakeGeometry(o), paint, 220); im.castShadow = true; im.count = 0; im.frustumCulled = false; root.add(im); G[k + '_' + v] = im; } yard.G = G; crowd = new Crowd(root, 1300, true);
+}
+function drawYard(fr) {
+  const G = yard.G, cnt = {}; for (const k in G) cnt[k] = 0; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1);
+  D.streets.forEach((s, i) => s.kind.forEach((kd, j) => { const [x, y] = carAt(s, j, fr), z = clamp((11.3 - Math.abs(y)) * .8); if (z <= .02) return; const k = kd + '_' + (s.id[j] % (kd === 0 ? 5 : kd === 5 ? 2 : 1)); G[k].setMatrixAt(cnt[k]++, m.compose(new THREE.Vector3(yard.at[i][0] + x, yard.at[i][1] + y, 0), q.setFromAxisAngle(Z, s.dir[j] < 0 ? Math.PI : 0), new THREE.Vector3(z, z, z))); }));
+  for (const k in G) { G[k].count = cnt[k]; G[k].instanceMatrix.needsUpdate = true; }
+}
 
 window.draw = tv => {
-  const t = window.simTime(tv), fr = t * D.fps, last = D.cars.xy.length - 1, a = Math.min(Math.floor(fr), last), b = Math.min(a + 1, last), u = clamp(fr - a);
-  const CA = D.cars.xy[a], CB = D.cars.xy[b], carp = [];
-  C.forEach((c, j) => { const x0 = CA[2 * j], y0 = CA[2 * j + 1]; let x1 = CB[2 * j], y1 = CB[2 * j + 1]; if (Math.abs(y1 - y0) > 5) { x1 = x0; y1 = y0; } const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u, vy = (y1 - y0) * D.fps, dir = D.cars.dir[j];
-    c.visible = !camAt || Math.hypot(x - camAt[0], y - camAt[1]) > (shot.clear ?? 4.2);
-    c.position.set(x, y, Math.abs(vy) > .1 ? Math.sin(t * 23 + j) * .008 : Math.sin(t * 60) * .006); c.rotation.z = (dir < 0 ? Math.PI : 0) - (x1 - x0) * D.fps / Math.max(Math.abs(vy), 1.5) * dir; c.children.forEach(w => { if (w.userData.wheel) w.rotation.x = -y * dir / w.userData.wheel; }); if (c.userData.man) c.userData.man.rotation.z = Math.sin(t * 9) * .12; carp[j] = [x, y, vy]; });
-  H.forEach((m, i) => {
-    const h = D.ham[i], n = h.f.length - 1, A = h.f[Math.min(a, n)], B = h.f[Math.min(b, n)]; D.bodies.forEach((nm, k) => place(m.parts[nm], A, B, k * 7, u));
-    const dead = h.hit !== null && fr > h.hit; m.parts.flop_l.visible = m.parts.flop_r.visible = !dead; FL[i].forEach((f, k) => { f.visible = dead; if (dead) { const z = h.fl.length - 1, p = Math.min(Math.max(a - h.hit - 1, 0), z); place(f, h.fl[p], h.fl[Math.min(p + 1, z)], k * 7, u); } });
-    // his eyes follow the most dangerous car
-    const P = m.parts.torso.position; let best = null, danger = 0; carp.forEach(([x, y, v]) => { const d = Math.hypot(x - P.x, (y - P.y) * .8), s = clamp(1 - d / 9) * ((P.y - y) * v > 0 ? 1 : .55); if (s > danger) { danger = s; best = [x, y, .9]; } });
-    if (h.goal !== null && fr > h.goal || !best) best = [D.W + 3, 0, 1.2]; const L = m.parts.torso.worldToLocal(root.localToWorld(new THREE.Vector3(...best))); if (h.goal !== null && fr > h.goal) danger = 0;
-    if (shot.dread !== undefined && tv > shot.dread) { danger = 1; L.set(.5, Math.sin(tv * 11) * .9, .22); }
-    m.eyes.forEach(({ e, p, brow, s }) => { const v = L.clone().sub(e.position).normalize(); if (v.x < .45) { v.x = .45; v.normalize(); } if (dead) { const w = t * 9 + s; v.set(.75, Math.cos(w) * .5, Math.sin(w) * .5).normalize(); } p.position.copy(v.multiplyScalar(.058)); const k = 1 + (dead ? .3 : danger * .32); e.scale.setScalar(k); brow.position.z = .25 + (k - 1) * .16; brow.rotation.x = -s * (dead ? .5 : danger * .45 + .1); });
-    m.mouth.scale.set(.02, .035 + danger * .012, dead ? .05 : .010 + danger * .036); m.mouth.position.z = -.035 - m.mouth.scale.z * .5;
-  });
-  // camera
-  const f = shot.cam, tp = clamp(tv / shot.dur), e2 = ease(tp); let pos = f.pos, at = f.at; if (f.pos2) { pos = pos.map((v, i) => v + (f.pos2[i] - v) * e2); at = at.map((v, i) => v + ((f.at2 ?? f.at)[i] - v) * e2); }
-  if (f.follow !== undefined) { const p = H[f.follow].parts.torso.position, w = f.lock ?? [1, 1, .35]; const g = [p.x * w[0], p.y * w[1], p.z * w[2]]; smooth = smooth ? smooth.map((v, i) => v + (g[i] - v) * .12) : g; pos = pos.map((v, i) => v + smooth[i]); at = at.map((v, i) => v + smooth[i]); }
-  let sh = 0; D.ham.forEach((h, i) => { if (H[i] && h.hit !== null) { const k = (fr - h.hit) / D.fps; if (k > 0 && k < .35) sh = Math.max(sh, (.35 - k) * (f.shake ?? .25)); } });
-  camAt = pos; cam.position.copy(T3(...pos)); cam.position.x += Math.sin(tv * 91) * sh; cam.position.y += Math.cos(tv * 113) * sh; cam.lookAt(T3(...at)); const c0 = T3(at[0], at[1], 0); sun.target.position.copy(c0); sun.position.copy(c0).add(new THREE.Vector3(13, 27, 17));
-  R.render(scene, cam); og.drawImage(R.domElement, 0, 0);
-  // words
-  let lastBonk = -1e9; D.ham.map((h, i) => [h, i]).filter(([h]) => h.hit !== null).sort((a, b) => a[0].hit - b[0].hit).forEach(([h, i]) => { if (!H[i] || shot.nobonk || h.hit - lastBonk < (shot.bonkgap ?? 14)) return; lastBonk = h.hit; const k = (fr - h.hit) / D.fps; if (k < 0 || k > .55) return; const p0 = h.f[h.hit], v = T3(p0[0], p0[1], 1.1).project(cam); if (v.z > 1) return; const X = (v.x + 1) * Wd / 2, Y = (1 - v.y) * Ht / 2, s = Math.min(1, k * 14) * (1 + Math.max(0, k - .4) * 2) * (shot.bonk ?? 1); og.save(); og.translate(X, Y); og.rotate(-.12); og.scale(s, s); og.beginPath(); for (let q = 0; q < 22; q++) { const r = q % 2 ? 62 : 104, w = q / 22 * 6.283; og.lineTo(Math.cos(w) * r * 1.35, Math.sin(w) * r * .85); } og.closePath(); og.fillStyle = '#ffd12b'; og.strokeStyle = '#1b1310'; og.lineWidth = 7; og.fill(); og.stroke(); text(['BONK!', 'BEEP!', 'SORRY!'][i % 3], 0, 0, 52, '#e5281e'); og.restore(); });
-  for (const w of shot.text ?? []) { const k = tv - w.t; if (k < 0 || tv > (w.end ?? 1e9)) continue; const s = 1 + Math.max(0, .14 - k) * 2.4; og.save(); og.globalAlpha = clamp(k * 9); og.translate(w.x ?? Wd / 2, w.y ?? Ht - 74); og.scale(s, s); if (w.pill) { og.font = `${w.size}px "Lilita One"`; const q = og.measureText(w.s).width / 2 + 26; og.fillStyle = 'rgba(20,14,10,.82)'; rr(-q, -w.size * .72, q * 2, w.size * 1.4, 16); } text(w.s, 0, 0, w.size ?? 50, w.c ?? '#fff', w.align); og.restore(); }
-  if (shot.count) { const [k0, k1, s0 = 0, s1 = shot.dur] = shot.count, v = Math.round(k0 + (k1 - k0) * clamp((tv - s0) / (s1 - s0))).toLocaleString('en'); og.save(); og.font = '30px "Lilita One"'; const l = shot.label ?? 'ATTEMPT', w1 = og.measureText(l).width + 28; og.font = '38px "Lilita One"'; const w2 = og.measureText(v).width + 34; og.fillStyle = '#1f64c8'; rr(28, 26, w1, 54, [12, 0, 0, 12]); og.fillStyle = '#fff'; rr(28 + w1, 26, w2, 54, [0, 12, 12, 0]); og.textBaseline = 'middle'; og.fillStyle = '#fff'; og.font = '30px "Lilita One"'; og.fillText(l, 42, 54); og.fillStyle = '#1b1310'; og.font = '38px "Lilita One"'; og.fillText(v, 28 + w1 + 17, 55); og.restore(); }
-  if (shot.fadein && tv < shot.fadein) { og.fillStyle = `rgba(0,0,0,${1 - tv / shot.fadein})`; og.fillRect(0, 0, Wd, Ht); }
-  return over.toDataURL('image/jpeg', .93);
+  const t = window.simTime(tv), fps = D?.fps ?? 50, fr = t * fps, pops = []; let shake = 0; const cars = [];
+  if (yard) drawYard(fr); else if (S) C.forEach((c, j) => { const [x, y, vy, vx] = carAt(S, j, fr), dir = S.dir[j]; cars[j] = [x, y, vy]; c.position.set(x, y, Math.abs(vy) > .1 ? Math.sin(t * 23 + j) * .008 : Math.sin(t * 60) * .006); c.rotation.z = (dir < 0 ? Math.PI : 0) - vx / Math.max(Math.abs(vy), 1.5) * dir; c.userData.W.forEach(([w, r]) => w.rotation.x = -y * dir / r); c.userData.live.forEach(m => m.rotation.z = Math.sin(t * 9) * .12); });
+  if (crowd) { crowd.begin(); let follow = null; const wave = shot.grid;
+    (D?.eps ?? []).forEach((e, i) => {
+      if (!yard && e.s !== (shot.street ?? 0)) return; if (shot.only && !shot.only.includes(e.who)) return; const l = fr - e.a; if (l < (e.late ?? 0) || (l >= e.n && !(shot.hold && e.a + e.n >= D.T - 1))) return; const f = pose(e.off, e.n, l, 63, tmp), dead = e.hit && l >= e.hit, o = { size: 1 };
+      let dx = 0, dy = 0; if (yard) [dx, dy] = yard.at[e.s]; if (wave) { const c = wave[0]; dx = (e.who % c) * wave[1] + (wave[3] ?? 0); dy = Math.floor(e.who / c) * wave[2] + (wave[4] ?? 0); if (shot.recenter) { dx -= F[e.off]; dy -= F[e.off + 1]; } }
+      if (shot.pop !== 0 && e.a > 0) o.size = clamp((l - (e.late ?? 0)) / 9, .05); if (e.end >= 2 && !shot.hold) o.size = Math.min(o.size, clamp((e.n - l) / 6, .02)); if (dead) o.size = clamp((e.n - l) / 10, .02);
+      if (dx || dy) for (let p = 0; p < 63; p += 7) { f[p] += dx; f[p + 1] += dy; }
+      const P = [f[0], f[1], f[2]]; if (shot.cam.follow === e.who) follow = P; let best = null, danger = 0; cars.forEach(([x, y, v]) => { const d = Math.hypot(x - P[0], (y - P[1]) * .8), s = clamp(1 - d / 9) * ((P[1] - y) * v > 0 ? 1 : .55); if (s > danger) { danger = s; best = [x, y, .9]; } });
+      if (dead) { o.dead = (l - e.hit) / fps + .01; if (e.nf) o.flops = pose(e.foff, e.nf, l - e.hit, 14, tf); if (dx || dy) for (const h of [0, 7]) { tf[h] += dx; tf[h + 1] += dy; } }
+      o.danger = danger; o.look = best ?? [P[0] + 6, P[1] + Math.sin(t * .7 + e.who) * 3, 1]; const won = e.goal != null && l > e.goal; if (won) { o.danger = 0; o.look = [P[0] + 3, 0, 1.1]; o.happy = 1; o.bowl = shot.bowl; } if (shot.dread != null && tv > shot.dread) { const w = Math.sin(tv * 9 + (e.who % 3)); o.happy = 0; o.danger = 1; o.look = [P[0] + 1.2, P[1] + w * 2.4, .75]; } if (shot.stare) { o.look = shot.stare; o.danger = Math.max(danger, .2); } o.blink = ((t * .9 + e.who * .37) % 3.1) < .09 && !dead;
+      crowd.add(f, o); if (dead && !e.soft) { const k = (l - e.hit) / fps; if (k < .35) shake = Math.max(shake, (.35 - k)); pops.push(['hit', k, P, e, i]); } else if (e.end === 2 && e.n - l < 22 && !shot.hold) pops.push(['goal', (22 - (e.n - l)) / fps, P, e, i]); });
+    crowd.end(); if (follow) { if (lastTv != null && Math.abs(tv - lastTv) > .1) smooth = null; lastTv = tv; const w = shot.cam.lock ?? [1, 1, .35], g = follow.map((v, i) => v * w[i]); smooth = smooth ? smooth.map((v, i) => v + (g[i] - v) * .12) : g; } }
+  let kit = shot.cat && [shot.cat[0], shot.cat[1], 0, 0]; if (shot.cat?.length > 2) { const [x0, y0, x1, y1, a, b] = shot.cat, u = clamp((t - a) / (b - a)); kit = [lerp(x0, x1, u), lerp(y0, y1, u), Math.atan2(y1 - y0, x1 - x0), u > 0 && u < 1]; }
+  if (roof) animateRoof(roof.userData, t);
+  if (det) animateDetails(det.userData, t, { cat: kit, cards: shot.cards, tv });
+  // camera: either a list of [time, position, target] or one fixed / following position
+  const c = shot.cam; let pos, look; if (c.keys) { let i = 0; while (i < c.keys.length - 2 && tv > c.keys[i + 1][0]) i++; const [a, b] = [c.keys[i], c.keys[Math.min(i + 1, c.keys.length - 1)]], u = ease(clamp((tv - a[0]) / Math.max(1e-6, b[0] - a[0]))); pos = a[1].map((v, k) => lerp(v, b[1][k], u)); look = a[2].map((v, k) => lerp(v, b[2][k], u)); } else { pos = c.pos.slice(); look = c.at.slice(); }
+  if (c.follow != null && smooth) { pos = pos.map((v, i) => v + smooth[i]); look = look.map((v, i) => v + smooth[i]); } const q = shake * (c.shake ?? .22);
+  C.forEach((v, j) => v.visible = Math.hypot(cars[j][0] - pos[0], cars[j][1] - pos[1]) > (shot.clear ?? 4.0)); cam.position.copy(T3(...pos)); cam.position.x += Math.sin(tv * 91) * q; cam.position.y += Math.cos(tv * 113) * q; if (c.sway !== 0) { cam.position.x += Math.sin(tv * .9) * .02; cam.position.y += Math.sin(tv * 1.3) * .015; } cam.lookAt(T3(...look)); const c0 = T3(look[0], look[1], 0); sun.target.position.copy(c0); sun.position.copy(c0).add(new THREE.Vector3(13, 27, 17).multiplyScalar(yard ? 2.4 : 1.3)); R.render(scene, cam);
+  og.setTransform(1, 0, 0, 1, 0, 0); og.drawImage(R.domElement, 0, 0); og.fillStyle = vig; og.fillRect(0, 0, Wd, Ht); og.setTransform(U, 0, 0, U, 0, 0); words(tv, t, pops); return over.toDataURL('image/jpeg', .92);
 };
+
+const proj = (x, y, z) => { const v = T3(x, y, z).project(cam); return v.z > 1 ? null : [(v.x + 1) * 640, (1 - v.y) * 360]; };
+function words(tv, t, pops) {
+  let last = -1e9; pops.filter(p => p[0] === 'hit').sort((a, b) => b[1] - a[1]).forEach(([, k, P, e, i]) => { const st = e.a + e.hit; if (k > .5 || shot.nobonk || st - last < (shot.bonkgap ?? 12)) return; last = st; const f = F, h = e.off + e.hit * 63, q = proj(f[h] + (yard ? yard.at[e.s][0] : 0), f[h + 1] + (yard ? yard.at[e.s][1] : 0), 1.15); if (!q) return; const s = Math.min(1, k * 14) * (1 + Math.max(0, k - .36) * 2) * (shot.bonk ?? .8); og.save(); og.translate(...q); og.rotate(-.12 + (i % 3) * .1); og.scale(s, s); og.beginPath(); for (let j = 0; j < 22; j++) { const r = j % 2 ? 62 : 104, w = j / 22 * 6.283; og.lineTo(Math.cos(w) * r * 1.35, Math.sin(w) * r * .85); } og.closePath(); og.fillStyle = '#ffd12b'; og.strokeStyle = '#1b1310'; og.lineWidth = 7; og.fill(); og.stroke(); say(['BONK!', 'BEEP!', 'SORRY!', 'HOP!'][i % 4], 0, 0, 50, '#e5281e'); og.restore(); });
+  if (shot.points) for (const [kind, k, P] of pops) { const v = shot.points[kind]; if (v == null || k > .9) continue; const q = proj(P[0], P[1], 1.0); if (!q) continue; og.save(); og.globalAlpha = clamp(2.2 - k * 2.4); say((v > 0 ? '+' : '') + v, q[0], q[1] - 20 - k * 70, shot.pointsize ?? 30, v > 0 ? '#5ee06a' : '#ff6a55'); og.restore(); }
+  for (const w of shot.text ?? []) { const k = tv - w.t; if (k < 0 || tv > (w.end ?? 1e9)) continue; const s = 1 + Math.max(0, .13 - k) * 2.6, z = w.size ?? 50; og.save(); og.globalAlpha = clamp(k * 10); og.translate(w.x ?? 640, w.y ?? 640); og.scale(s, s); if (w.rot) og.rotate(w.rot); if (w.pill) { og.font = `${z}px "Lilita One"`; const q = og.measureText(w.s).width / 2 + 26; og.fillStyle = 'rgba(20,14,10,.82)'; rr(-q, -z * .72, q * 2, z * 1.4, 16); } say(w.s, 0, 0, z, w.c ?? '#fff', w.align); og.restore(); }
+  if (shot.count) { const [k0, k1] = shot.count, v = Math.round(lerp(k0, k1, clamp(tv / shot.dur))).toLocaleString('en'); chip(28, 26, shot.label ?? 'ATTEMPT', v, '#1f64c8'); }
+  if (shot.live) { const p = .5 + .5 * Math.sin(tv * 5); og.fillStyle = 'rgba(20,14,10,.82)'; rr(28, 90, 236, 36, 10); og.fillStyle = `rgba(255,60,45,${.45 + .55 * p})`; og.beginPath(); og.arc(48, 108, 8, 0, 7); og.fill(); og.font = '20px "Lilita One"'; og.textAlign = 'left'; og.textBaseline = 'middle'; og.fillStyle = '#fff'; og.fillText('REAL TRAINING RUN', 66, 109); }
+  if (shot.chart) chart(tv); if (shot.fadein && tv < shot.fadein) { og.fillStyle = `rgba(0,0,0,${1 - tv / shot.fadein})`; og.fillRect(0, 0, 1280, 720); } if (shot.black != null && tv > shot.black) { og.fillStyle = '#000'; og.fillRect(0, 0, 1280, 720); for (const w of shot.after ?? []) if (tv > w.t) say(w.s, 640, w.y ?? 360, w.size ?? 54, w.c ?? '#fff'); }
+}
+function chart(tv) { // how many make it across, as the attempts go by
+  const { pts, from, to, max = 100 } = shot.chart, now = lerp(from, to, ease(clamp(tv / shot.dur))), X = 930, Y = 26, w = 322, h = 132, top = pts[pts.length - 1][0]; og.fillStyle = 'rgba(20,14,10,.82)'; rr(X, Y, w, h, 14); og.beginPath(); let p = pts[0], cur = pts[0][1]; const px = a => X + 16 + (w - 32) * a / top, py = v => Y + h - 14 - (h - 58) * v / max; og.moveTo(px(p[0]), py(p[1])); for (const q of pts) { if (q[0] > now) { const u = (now - p[0]) / Math.max(1, q[0] - p[0]); cur = lerp(p[1], q[1], u); og.lineTo(px(now), py(cur)); break; } og.lineTo(px(q[0]), py(q[1])); p = q; cur = q[1]; } og.strokeStyle = '#5ee06a'; og.lineWidth = 5; og.lineJoin = 'round'; og.stroke(); og.fillStyle = '#fff'; og.beginPath(); og.arc(px(Math.min(now, top)), py(cur), 6, 0, 7); og.fill(); og.font = '21px "Lilita One"'; og.textAlign = 'left'; og.textBaseline = 'middle'; og.fillText('MADE IT ACROSS', X + 16, Y + 25); og.textAlign = 'right'; og.font = '30px "Lilita One"'; og.fillStyle = '#5ee06a'; og.fillText(Math.round(cur) + '%', X + w - 16, Y + 26); }
+function chip(x, y, l, v, col) { og.font = '30px "Lilita One"'; const a = og.measureText(l).width + 28; og.font = '38px "Lilita One"'; const b = og.measureText(v).width + 34; og.textAlign = 'left'; og.fillStyle = col; rr(x, y, a, 54, [12, 0, 0, 12]); og.fillStyle = '#fff'; rr(x + a, y, b, 54, [0, 12, 12, 0]); og.textBaseline = 'middle'; og.font = '30px "Lilita One"'; og.fillText(l, x + 14, y + 28); og.fillStyle = '#1b1310'; og.font = '38px "Lilita One"'; og.fillText(v, x + a + 17, y + 29); }
 function rr(x, y, w, h, r) { og.beginPath(); og.roundRect(x, y, w, h, r); og.fill(); }
-function text(s, x, y, z, c, al = 'center') { og.font = `${z}px "Lilita One", Lalezar`; og.textAlign = al; og.textBaseline = 'middle'; og.lineJoin = 'round'; og.lineWidth = z * .22; og.strokeStyle = '#1b1310'; s.split('\n').forEach((l, i, q) => { const Y = y + (i - (q.length - 1) / 2) * z * 1.12; og.strokeText(l, x, Y); og.fillStyle = c; og.fillText(l, x, Y); }); }
+function say(s, x, y, z, c, al = 'center') { og.font = `${z}px "Lilita One", Lalezar`; og.textAlign = al; og.textBaseline = 'middle'; og.lineJoin = 'round'; og.lineWidth = z * .22; og.strokeStyle = '#1b1310'; s.split('\n').forEach((l, i, q) => { const Y = y + (i - (q.length - 1) / 2) * z * 1.12; og.strokeText(l, x, Y); og.fillStyle = c; og.fillText(l, x, Y); }); }

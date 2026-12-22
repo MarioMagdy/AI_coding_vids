@@ -27,11 +27,11 @@ def arm(side, y):
     s = 1 if y > 0 else -1
     return f"""
       <body name="arm_{side}" pos="0 {y} 0.10">
-        <joint name="sh_roll_{side}" axis="1 0 0" stiffness="0.6" damping="0.06" armature="0.002" springref="0"/>
-        <joint name="sh_pitch_{side}" axis="0 1 0" stiffness="0.35" damping="0.05" armature="0.002"/>
+        <joint name="sh_roll_{side}" axis="1 0 0" stiffness="0.22" damping="0.03" armature="0.002" springref="0"/>
+        <joint name="sh_pitch_{side}" axis="0 1 0" stiffness="0.10" damping="0.022" armature="0.002"/>
         <geom type="capsule" fromto="0 0 0 0 {0.07*s} -0.15" size="0.03" mass="0.12"/>
         <body name="fore_{side}" pos="0 {0.07*s} -0.15">
-          <joint name="elbow_{side}" axis="0 1 0" stiffness="0.3" damping="0.03" armature="0.002"/>
+          <joint name="elbow_{side}" axis="0 1 0" stiffness="0.12" damping="0.014" armature="0.002"/>
           <geom type="capsule" fromto="0 0 0 0.02 {0.02*s} -0.13" size="0.028" mass="0.10"/>
         </body>
       </body>"""

@@ -28,7 +28,7 @@ class Body:
         d = self.datas[0]; mujoco.mj_resetData(self.m, d); d.qpos[2] = hamada.STAND_Z - 0.01
         s = np.zeros(ns); mujoco.mj_getState(self.m, d, s, FULL); self.s0 = s
         self.S = np.tile(s, (n, 1)); self.phase = self.rng.uniform(0, 1, n); self.last = np.zeros((n, 6))
-        self.nq = self.m.nq
+        self.nq = self.m.nq; self.tap = None
     q = property(lambda s: s.S[:, 1:1 + s.nq]); v = property(lambda s: s.S[:, 1 + s.nq:])
 
     def reset(self, idx, yaw):
@@ -52,6 +52,7 @@ class Body:
         a = np.clip(a, -3, 3); u = a * np.array([.2, .45, .35] * 2)
         st, _ = self.ro.rollout(self.m, self.datas, self.S, np.repeat(u[:, None], SUB, 1))
         self.S = st[:, -1].copy(); self.phase = (self.phase + DT * GAIT_HZ) % 1; self.prev, self.last = self.last, a
+        if self.tap: self.tap()
 
 
 NOBS = 34
