@@ -62,10 +62,13 @@ class Stage:
         for i in range(16): a = i * 2.4; q = .1 * math.sqrt(i / 16); L.append(s.ball(.022, (C(a) * q, S(a) * q, .12 - q * .35), g, (1.7, .8, .8)))
         return s.move(s.join("bowl", L))
     def brain(s):
-        p = paint("brain", "#ff8fa8", .35, coat=.5); d = paint("fold", "#d95f7d", .5); L = [s.ball(.2, (sx * .085, 0, 0), p, (.72, 1.05, .82)) for sx in (1, -1)]
-        for sx in (1, -1):
-            for i in range(9): a = i * .7; L.append(s.ball(.062, (sx * (.11 + .09 * abs(S(a * 1.7))), C(a) * .17, .02 + .115 * S(a) + .05), p, (1, 1.5, .9)))
-        L.append(s.box((.02, .36, .2), (0, 0, .07), d, .008)); return s.move(s.join("brain", L))
+        """Two halves, folded all over, with a dark gap in the middle and a stem."""
+        p, d = paint("brain", "#ff8fa8", .35, coat=.5), paint("fold", "#c94a6c", .5); L = [s.ball(1, (0, 0, 0), d, (.185, .225, .15)), s.tube(.045, .14, (0, .06, -.17), p, .06)]
+        for i in range(64):
+            z = 1 - 2 * (i + .5) / 64; r = math.sqrt(1 - z * z); a = i * 2.39996; x, y = C(a) * r, S(a) * r
+            if abs(x) > .1: o = s.ball(.05, (x * .185 + math.copysign(.012, x), y * .225, z * .15 + .01), p, (.8, 1.5, .8)); o.rotation_euler = (0, 0, i * 1.7)
+            if abs(x) > .1: L.append(o)
+        return s.move(s.join("brain", L))
     def flop(s): b, w = paint("flop", "#2a62ff", .5), paint("sole", "#f4f4f4", .6); return s.move(s.join("flop", [s.box((.16, .3, .025), (0, 0, 0), w, .01), s.box((.165, .305, .02), (0, 0, -.02), b, .01), s.box((.13, .035, .03), (0, .05, .03), b, .01)]))
     def board(s, texts, at, turn=0, size=(1.25, 1.0), post=1.0):
         """A wooden sign. texts: one list of (words, size, colour, height) per face it can show."""
