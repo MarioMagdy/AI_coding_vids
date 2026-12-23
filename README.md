@@ -64,7 +64,7 @@ Set-up lines are spoken 25% faster than in the long video. Punchlines and the si
 
 `roblox/` is the same experiment as a Roblox game that trains live. `blender/` makes the Roblox-style pictures: Roblox's official avatar, dressed as Hamada,
 in the same Cairo street with real textures and light. The first story, "Nobody Crosses This Road", is written in `episodes/nobody_crosses.py` and filmed
-in `blender/nobody_crosses.py`. What the popular Roblox shorts do, and the next stories: `episodes/roblox_plan.md`.
+in `blender/nobody_crosses.py`. Its "science break" shows the real training inside a simulator window (`render/lab.js`), explained by a free computer voice (`episodes/computer_voice.py`). What the popular Roblox shorts do, and the next stories: `episodes/roblox_plan.md`.
 
 ## Voice
 

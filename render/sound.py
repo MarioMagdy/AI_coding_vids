@@ -193,7 +193,7 @@ def boom():
     return np.sin(2 * np.pi * (44 * t + 5 * (1 - np.exp(-t * 9)))) * np.exp(-t * 2.6) * .95 + lp(rng.normal(0, 1, len(t)), 900) * np.exp(-t * 9) * .35
 
 
-NAMED.update(baa=baa, crickets=crickets, scratch=scratch, buzz=buzz, coin=coin, crowd=crowd, ulu=ulu, boom=boom, slap=slap, passby=passby, dum=dum)
+NAMED.update(baa=baa, crickets=crickets, scratch=scratch, buzz=buzz, coin=coin, crowd=crowd, ulu=ulu, boom=boom, slap=slap, passby=passby, dum=dum, tick=tek)
 LAZY = ["D---F---", "A---G---", "F---e---", "D-------", "G---F---", "e---C---", "D---e---", "D-------"]
 
 

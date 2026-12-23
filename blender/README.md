@@ -12,7 +12,19 @@ No Roblox Studio and no Blender window needed: `pip install bpy pillow` gives Py
 | `stage.py` | A film set: actors, a crowd that shares one mind, cars, a cat, a sign, sandwiches, and `film(...)`, which writes the motion and renders it |
 | `nobody_crosses.py` | The other 22 shots of "Nobody Crosses This Road". Each one says where the camera is and who does what at every moment |
 
-`episodes/nobody_crosses.py` holds the story: the lines, the timing, the sound and the captions.
+`episodes/nobody_crosses.py` holds the story: the lines, the timing, the sound and the captions. The simulator shots are not made in Blender:
+
+```bash
+python ../episodes/computer_voice.py <folder with the Kokoro files> <data folder>/pc
+```
+
+```bash
+python ../episodes/lab_data.py <folder with the runs of sim/live.py> <data folder>/lab.json
+```
+
+```bash
+node ../render/lab.mjs work/story.json <data folder> work/fr <font.ttf>
+```
 
 Make a work folder with `set/` (from `export.mjs`), `tex/` (from `textures.py`), `tmp/`, and `rig/BlockyCharacter.fbx` from Roblox's
 [avatar resources](https://create.roblox.com/docs/avatar/resources). Then:

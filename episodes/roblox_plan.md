@@ -22,7 +22,7 @@ One warning: the "In this town..." story is so common now that a parody of it ha
 
 ## Stories
 
-1. **Nobody Crosses This Road** (69 s, produced 2026-12-23). One point: nobody has ever crossed this road, and Hamada is hungry.
+1. **Nobody Crosses This Road** (90 s, produced 2026-12-23). One point: nobody has ever crossed this road, and Hamada is hungry.
 
    | | What happens | Why it is there |
    |---|---|---|
@@ -31,13 +31,16 @@ One warning: the "In this town..." story is so common now that a parody of it ha
    | 0:11 | The mayor, who tried in 2016. "He just lives here." A sandwich hits him. *(silence)* | What happens to people who fail |
    | 0:16 | A brain, one instruction, a thousand copies sharing one mind | The plan |
    | 0:25 | Try 1. A flip-flop comes down. *(silence)* When one gets hit, all of them learn something | How the plan works |
-   | 0:34 | Try 10, try 25: further each time. Try 42: nobody got hit, nobody went. The cat did | It fails in a new way |
-   | 0:43 | Koshary is now worth a fortune. Try 120: the bus, the lanes, the mayor lifts his hat, the last jump | The real attempt |
-   | 0:57 | The sign says 0 | He did it |
-   | 0:59 | "There's just one small problem. He lives on the other side." Try 121: two people live on lane three now | The first problem comes back |
+   | 0:34 | **Science break.** Somebody pauses the film, and it turns out to run inside a simulator. What he sees (31 numbers), does (speed and direction, 5 times a second) and scores (+ closer, -12 hit); then PPO, which lets one update change him by 20% at most | How he learns, in 18 seconds, with a countdown so nobody leaves |
+   | 0:52 | Try 10, try 25: further each time. Try 42: nobody got hit, nobody went. The cat did | It fails in a new way |
+   | 1:01 | The real learning curve, and a hill with Hamada on it: a local optimum | Why he stopped, and that this has a name |
+   | 1:04 | Koshary is now worth a fortune. Try 120: the bus, the lanes, the mayor lifts his hat, the last jump | The real attempt |
+   | 1:18 | The sign says 0, next to the real success rate (66% at batch 120) | He did it |
+   | 1:20 | "There's just one small problem. He lives on the other side." Try 121: two people live on lane three now | The first problem comes back |
 
-   All spoken lines are episode 1's recordings, so nothing new had to be paid for. Everything they do not cover is told with signs, faces and silence.
-   The tries here are acted. The real training is in episode 1 and in `roblox/`.
+   The narrator's lines are episode 1's recordings. The simulator has its own voice, made with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (open source, free, allowed in videos that earn money).
+   The tries in the story are acted. Everything inside the simulator window is from episode 1's real run: the attempt that ends under a taxi, the 24 streets, the numbers, the points, the curves and the brain's weights.
+   Simplified: the hill is an illustration, and the run behind the last curve also had a tiny penalty for waiting.
 2. **The Cat Crosses Every Day.** Only the cat can cross this road. Hamada follows it for a week and copies everything it does. All of it.
 3. **The Mayor of Lane Three.** What it is like to live between two lanes, told by the mayor. He does not want to be rescued.
 
