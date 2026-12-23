@@ -64,7 +64,7 @@ elif NAME == "onebrain":
     c = hero(HAPPY, SLY); o = hero(HAPPY, WORRYR); K = s.crowd(c, rows(skip=[(-.75, .5)], y=(-3.7, 3.7))); s.fill((2.6, -2.4, 3.2), (-1, 0, 1.3), 520, 3); s.focus = (-.75, .1, 1.4); s.f = 6; view = lambda t: (mix((3.5, -.75, 1.62), (3.0, -.6, 1.6), t / DUR), (-.9, .14, 1.32), 42)
     def act(t): a = 17 * S(t * 7.4); c.place(0, 0); c.pose(**ARMS, Head=(0, a, 0), UpperTorso=(0, a * .3, 0)); c.now = HAPPY; o.place(-.75, .44, turn=90); k = ease((t - .95) / .2); o.pose(**ARMS, Head=(0, lerp(-a, a, k), 0), UpperTorso=(0, lerp(-a, a, k) * .3, 0)); o.now = WORRYR if .55 < t < 1.05 else HAPPY
 elif NAME == "try1":
-    c = hero(HAPPY, SHOCK, WORRY); s.crowd(c, rows(skip=[(-.75, 0)], n=3)); h = hero(HAPPY, DEAD); f = s.flop(); H = Q["hit"]; through("2_0", 1.45, 15, H, -2.45); traffic(("0_1", 4.0, 13, -9)); s.fill((5.6, -3.6, 4.2), (0, 0, 1), 900, 3.5); s.focus = (.6, 0, 1.1); s.f = 8; view = lambda t: (mix((6.9, -2.9, 1.75), (6.2, -2.5, 1.65), ease(t / DUR)), (.5, .35, 1.12), 45)
+    c = hero(HAPPY, SHOCK, WORRY); s.crowd(c, rows(skip=[(-.75, 0)], n=3)); h = hero(HAPPY, DEAD); f = s.flop(); H = Q["hit"]; through("2_0", 1.45, 15, H, -2.45); s.fill((5.6, -3.6, 4.2), (0, 0, 1), 900, 3.5); s.focus = (.6, 0, 1.1); s.f = 8; view = lambda t: (mix((6.9, -2.9, 1.75), (6.2, -2.5, 1.65), ease(t / DUR)), (.5, .35, 1.12), 45)
     def act(t):
         if t < H: u = clamp((t - .45) / (H - .45)); h.place(lerp(-.75, 1.35, u), 0, turn=90, z=.04 * abs(S(t * 12)) * (u > 0)); h.pose(**(stride(t * 12) if u > 0 else ARMS), Head=(0, 0, 0)); h.now = HAPPY
         else: fly(h, t, H, 1.35, 0, 4.2)
@@ -79,7 +79,7 @@ elif NAME == "nod":
     c = hero(SHOCK, SLY, HAPPY); s.crowd(c, rows(y=(-3.7, 3.7))); s.fill((2.8, -2.4, 3.4), (-1, 0, 1.3), 560, 3); s.focus = (-.75, .1, 1.4); s.f = 6; view = lambda t: (mix((3.0, -.75, 1.66), (2.75, -.65, 1.64), t / DUR), (-1.0, .18, 1.42), 44)
     def act(t): n = Q["nod"]; k = S((t - n) * 15) * clamp((t - n) * 6) * clamp((n + .95 - t) * 6) if t > n else 0; a = up(t, .72, .22); c.place(0, 0); c.pose(**{**ARMS, "RightUpperArm": (150 * a, 7, 0), "RightLowerArm": (14 - 14 * a, 0, 0)}, Head=(9 * k + 3, 0, 0)); c.now = SHOCK if t < n - .1 else SLY
 elif NAME == "try10":
-    h = hero(SLY, DEAD); c = hero(HAPPY, SHOCK); s.crowd(c, rows(n=2)); H = Q["hit"]; through("1_0", 3.95, -15, H, 2.3); through("0_0", 1.45, 13, .1, -5); traffic(("0_2", 6.6, 6, 7)); s.fill((6.4, -3.0, 3.6), (2.6, 0, 1), 520, 3); s.focus = (3, 0, 1.1); s.f = 7; view = lambda t: (mix((8.0, -2.6, 1.35), (7.3, -2.3, 1.35), t / DUR), (2.9, .25, 1.12), 42)
+    h = hero(SLY, DEAD); c = hero(HAPPY, SHOCK); s.crowd(c, rows(n=2)); H = Q["hit"]; through("1_0", 3.95, -15, H, 2.3); through("0_0", 1.35, 13, .8); traffic(("0_2", 6.6, 6, 7)); s.fill((6.4, -3.0, 3.6), (2.6, 0, 1), 520, 3); s.focus = (3, 0, 1.1); s.f = 7; view = lambda t: (mix((8.0, -2.6, 1.35), (7.3, -2.3, 1.35), t / DUR), (2.9, .25, 1.12), 42)
     def act(t):
         if t < H: u = t / H; h.place(lerp(.9, 3.85, u), 0, turn=90, z=.05 * abs(S(t * 13))); h.pose(**stride(t * 13, 38), Head=(-4, 5 * S(t * 13), 0)); h.now = SLY
         else: fly(h, t, H, 3.85, 0, -5)
