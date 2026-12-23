@@ -1,9 +1,9 @@
 // Hamada, drawn as a crowd: any number of him costs the same handful of draw calls.
 import * as THREE from 'three';
 import { box, capsule, ball, group, bakeGeometry, paint } from './kit.js';
-const SKIN = '#25c2b3', DARK = '#17120f', TRUNK = '#ff5a3c', DOT = '#ffd23c', FLOP = '#2a62ff';
+const TEAL = '#25c2b3', DARK = '#17120f', TRUNK = '#ff5a3c', DOT = '#ffd23c', FLOP = '#2a62ff';
 
-function parts(lod) {
+function parts(lod, SKIN) {
   const n = lod ? 10 : 22, c = lod ? 6 : 12, P = {};
   const torso = group(ball(1, SKIN, 0, 0, .02, [.21, .23, .29], lod ? 14 : 34));
   const sg = new THREE.SphereGeometry(1, lod ? 14 : 34, lod ? 5 : 14, 0, 6.2832, 1.85, 1.3); sg.rotateX(Math.PI / 2); const sh = ball(1, TRUNK, 0, 0, .02); sh.geometry = sg; sh.scale.set(.219, .239, .299); torso.add(sh);
@@ -16,14 +16,15 @@ function parts(lod) {
   for (const [k, y] of [['l', 1], ['r', -1]]) { P['arm_' + k] = group(capsule([0, 0, 0], [0, .07 * y, -.15], .030, SKIN, c)); P['fore_' + k] = group(capsule([0, 0, 0], [.02, .02 * y, -.13], .027, SKIN, c), ball(.045, SKIN, .02, .02 * y, -.15, [1, 1, 1], lod ? 7 : 12)); }
   P.eye = group(ball(.088, '#ffffff', 0, 0, 0, [1, 1, 1], lod ? 10 : 22)); P.pupil = group(ball(.041, '#0c0c0c', 0, 0, 0, [1, 1, 1], lod ? 7 : 14)); P.brow = group(capsule([0, -.055, 0], [0, .055, 0], .017, DARK, c)); P.mouth = group(ball(1, '#5a1420', 0, 0, 0, [1, 1, 1], lod ? 7 : 14));
   P.bowl = group(ball(.11, '#e9edf2', 0, 0, 0, [1, 1, .62], 14), ball(.098, '#b5651d', 0, 0, .035, [1, 1, .5], 14), ball(.05, '#c3221c', .02, .01, .075, [1, 1, .5], 10));
+  P.phone = group(box(.016, .125, .235, 0, 0, 0, '#ff7ac0', .008), box(.006, .05, .05, .011, .028, .08, '#2a2c33', .002), box(.004, .018, .018, .0155, .038, .088, '#9fd8ff'), box(.004, .018, .018, .0155, .018, .07, '#9fd8ff'), box(.004, .05, .012, .009, 0, -.02, '#ffd12b'), box(.004, .012, .05, .009, 0, -.02, '#ffd12b'), box(.004, .108, .2, -.010, 0, .004, '#bfe6ff'), box(.005, .07, .022, -.0115, .012, .062, '#ffffff'), box(.005, .07, .022, -.0115, -.012, .028, '#58c46b'), box(.005, .055, .022, -.0115, .02, -.006, '#ffffff'));
   for (const k in P) P[k] = bakeGeometry(P[k]); return P;
 }
-const USE = { torso: 1, thigh: 2, foot: 2, flop: 2, arm_l: 1, arm_r: 1, fore_l: 1, fore_r: 1, eye: 2, pupil: 2, brow: 2, mouth: 1, bowl: 1 };
+const USE = { torso: 1, thigh: 2, foot: 2, flop: 2, arm_l: 1, arm_r: 1, fore_l: 1, fore_r: 1, eye: 2, pupil: 2, brow: 2, mouth: 1, bowl: 1, phone: 1 };
 const V = (x, y, z) => new THREE.Vector3(x, y, z), Q0 = new THREE.Quaternion(), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const FLOPAT = new THREE.Matrix4().makeTranslation(.045, 0, -.055);
 
 export class Crowd {
-  constructor(root, max, lod = false) { this.max = max; this.m = {}; const P = parts(lod); for (const k in USE) { const im = new THREE.InstancedMesh(P[k], paint, max * USE[k]); im.castShadow = !(lod && ['pupil', 'brow', 'mouth', 'eye'].includes(k)); im.receiveShadow = !lod; im.frustumCulled = false; im.count = 0; root.add(im); this.m[k] = im; } this.n = 0; }
+  constructor(root, max, lod = false, skin = TEAL) { this.max = max; this.m = {}; const P = parts(lod, skin); for (const k in USE) { const im = new THREE.InstancedMesh(P[k], paint, max * USE[k]); im.castShadow = !(lod && ['pupil', 'brow', 'mouth', 'eye'].includes(k)); im.receiveShadow = !lod; im.frustumCulled = false; im.count = 0; root.add(im); this.m[k] = im; } this.n = 0; }
   begin() { this.n = 0; this.c = Object.fromEntries(Object.keys(USE).map(k => [k, 0])); }
   put(k, M) { this.m[k].setMatrixAt(this.c[k]++, M); }
   // f: 63 numbers (9 parts x position + quaternion wxyz). o: { look:[x,y,z], danger, dead, size, flops, bowl }
@@ -38,6 +39,7 @@ export class Crowd {
       this.put('eye', T.clone().multiply(new THREE.Matrix4().compose(c, Q0, V(k, k, k * blink)))); this.put('pupil', T.clone().multiply(new THREE.Matrix4().compose(c.clone().add(v.multiplyScalar(.058 * k)), Q0, V(k, k, k * blink))));
       const mood = o.happy ? -.1 : (o.dead ? .5 : d * .45 + .1); this.put('brow', T.clone().multiply(new THREE.Matrix4().compose(V(.215, e * .088, .25 + (k - 1) * .16 + (o.happy ? .03 : 0)), new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -e * mood), V(1, 1, 1)))); }
     const mz = o.dead ? .05 : o.happy ? .034 : .010 + d * .036; this.put('mouth', T.clone().multiply(new THREE.Matrix4().compose(V(.196, 0, -.035 - mz * .5), Q0, V(.02, o.happy ? .055 : .035 + d * .012, mz))));
+    if (o.phone) this.put('phone', T.clone().multiply(new THREE.Matrix4().compose(V(.36, -.02, .045 + .008 * Math.sin(o.phone * 7)), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), .38), V(1.15, 1.15, 1.15))));
     if (o.bowl) this.put('bowl', T.clone().multiply(new THREE.Matrix4().makeTranslation(.30, 0, -.07)));
   }
   end() { for (const k in this.m) { this.m[k].count = this.c[k]; this.m[k].instanceMatrix.needsUpdate = true; } }

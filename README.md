@@ -59,6 +59,28 @@ Training is not exactly repeatable, so a new run gives new tapes, and the edit h
 small part number, with a line that makes people curious about an earlier part. After that: one problem, one payoff, and a look at the next part.
 Set-up lines are spoken 25% faster than in the long video. Punchlines and the silence around them are left almost alone.
 
+### Four extra shorts, no narrator needed
+
+`episodes/extra.py` makes four shorts that each ask the trained brain one new question. The simulator does the talking (`episodes/extra_lines.py`, voiced by `episodes/computer_voice.py`
+with Kokoro, which is free to use). `sim/stage.py` runs the tests: 24 new streets at a time, 32 Hamadas on each, and only everybody's first attempt counts.
+Every percentage is out of 1,536 Hamadas on 48 streets (seeds 21 and 22). One street is filmed, chosen because it shows a typical result or a good story.
+
+| Short | Question | Answer |
+|---|---|---|
+| `lanes` | He practiced on up to five lanes. What about more? | 1 lane 83%, 3 lanes 53%, 5 lanes 25%, 8 lanes 3%, 10 lanes 2% |
+| `pick` | Six of him, one brain, one street: who makes it? | One of the six. The runner who started 86 cm from the winner was hit by a bus |
+| `days` | How much does practice help? | 0%, 3%, 12% and 21% after 0, 1, 2 and 3 days. After ten days: 25% |
+| `phone` | What if his brain is told that there is no traffic? | 7% instead of 25% |
+
+A "day" is a day of practice added up over all 768 copies; one batch is about an hour. The six runners were picked from the 32 on that street so that they go out one by one.
+The phone, the text messages, the closed sign and the scenes at the koshary counter are staged.
+
+```bash
+python sim/stage.py runs/extra l10 brains/cross_final.pt brains/walk.pt --lanes 10 --streets 24 --seed 21 --seconds 50 --film 2
+python sim/film.py runs/extra/tape/l10_2.npz out/data/x_l10_2.bin
+python episodes/computer_voice.py <kokoro files> out/ex extra_lines && python episodes/extra.py out lanes
+```
+
 `episodes/reels.py` holds an earlier attempt, cut from the long video without that structure. They were hard to follow on their own; `parts.py` still uses its camera setups.
 
 ## Roblox

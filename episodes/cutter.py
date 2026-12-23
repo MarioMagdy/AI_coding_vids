@@ -25,7 +25,7 @@ class Edit:
             V.append(said(p, t))
             self.at[id, n] = t; end = t + p["b"] - p["a"]
         s = dict(name=f"{len(self.shots) + 1:02d}_{name}", dur=round(dur if dur is not None else end + tail, 2), voice=V, **k)
-        for key in ("text", "sfx", "cards", "after", "hush", "speed"):                     # these may be written as functions of the spoken words
+        for key in ("text", "sfx", "cards", "after", "hush", "speed", "plot"):                     # these may be written as functions of the spoken words
             if callable(s.get(key)): s[key] = s[key](self)
         self.shots.append(s); return s
 
