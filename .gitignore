@@ -2,3 +2,4 @@ out/
 node_modules/
 __pycache__/
 *.mp4
+!videos/*.mp4
