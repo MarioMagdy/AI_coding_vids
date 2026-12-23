@@ -33,8 +33,10 @@ class Extra(Reel):
         def noise(e):
             x = list(sfx(e) if callable(sfx) else sfx); m = stamp(e) if callable(stamp) else stamp
             return x + ([["thud", m["t"], .8], ["coin" if m["c"] == GRN else "buzz", m["t"] + .05, .4 if m["c"] == GRN else .3]] if m else [])
+        k.setdefault("fade", .3)                                          # cars that get too close to the camera go quickly, or they look like toys
         s = super().shot(name, dur, say, sfx=noise, **k); m = stamp(self) if callable(stamp) else stamp
         if m: s["stamp"] = m
+        s["dur"] = int(s["dur"] * 30 + .5) / 30                            # whole pictures only, so the sound cannot drift
         return s
 
 
@@ -98,11 +100,11 @@ def pick():
       text=lambda e: [T(-.3, "PICK A HAMADA", y=255, size=88, c=YEL)] + [T(e.end("b_who", 2, .25 + .45 * i), str(3 - i), y=1010, size=130, end=e.end("b_who", 2, .68 + .45 * i)) for i in range(3)], sfx=lambda e: [["ding", e.end("b_who", 2, .25 + .45 * i), .5] for i in range(3)])
     R = dict(data="x_l5_21.bin", street=0, once=1, only=CAST, **nums(CAST), pop=0, board=[[w, str(i + 1), c] for i, (w, c) in enumerate(zip(CAST, INK))], bonk=1, noshop=1, music="tense", quiet=1)
     V = [[1.75, 2.1], [1.45, 1.0], [1.0, 1.6]]; c = clock(.3, V)
-    S("go", 4.1, say=[("b_go", 0, .05), ("b_x6", 0, c(4.88) + .4)], **R, fresh=1, t0=.3, speed=V, fov=44, wide=1.35, clear=4, cam=dict(pos=[12.6, 0, 6.0], at=[.6, .3, 0], shake=.35))
+    S("go", 4.1, say=[("b_go", 0, .05), ("b_x6", 0, c(4.88) + .4)], **R, fresh=1, t0=.3, speed=V, fov=44, wide=1.35, clear=4, cam=dict(keys=[[0, [12.6, 0, 6.0], [.6, .1, 0]], [1.3, [12.6, 0, 6.0], [.6, .1, 0]], [2.4, [9.0, 2.6, 3.4], [.2, 3.0, .5]], [4.1, [8.8, 2.6, 3.3], [.2, 3.0, .5]]], shake=.35))
     V = [[1.05, 1.3], [1.75, .8], [9, 1.25]]; c = clock(11.7, V)
-    S("mid", 3.4, say=[("b_x5", 0, c(13.72) + .4)], **R, t0=11.7, speed=V, fov=50, wide=1.35, clear=4, cam=dict(pos=[15.9, 0, 7.0], at=[6.6, 0, 0], shake=.35))
+    S("mid", 3.4, say=[("b_x5", 0, c(13.72) + .4)], **R, t0=11.7, speed=V, fov=50, wide=1.35, clear=4, cam=dict(keys=[[0, [15.9, 0, 7.0], [6.6, 0, 0]], [.4, [15.9, 0, 7.0], [6.6, 0, 0]], [1.6, [16.2, 1.9, 4.8], [9.2, 2.6, .3]], [3.4, [16.2, 1.7, 4.8], [9.0, 2.2, .3]]], shake=.35))
     V = [[.75, 1.5], [1.3, .85], [.7, 1.4], [9, .9]]; c = clock(15.2, V)
-    S("two", 4.4, say=[("b_x4", 0, c(16.24) + .35), ("b_x1", 0, c(18.44) + .4)], **R, t0=15.2, speed=V, fov=44, wide=1.35, clear=4, cam=dict(pos=[16.2, -1.1, 6.2], at=[7.8, -1.1, 0], shake=.4))
+    S("two", 4.4, say=[("b_x4", 0, c(16.24) + .35), ("b_x1", 0, c(18.44) + .4)], **R, t0=15.2, speed=V, fov=44, wide=1.35, clear=4, cam=dict(keys=[[0, [16.2, .3, 6.0], [7.4, .2, 0]], [1.0, [16.2, .3, 6.0], [7.4, .2, 0]], [2.1, [16.2, -1.9, 5.8], [8.4, -2.2, 0]], [4.4, [16.2, -1.9, 5.8], [8.4, -2.1, 0]]], shake=.4))
     V = [[1.3, 1.6], [1.75, .75], [9, 1.0]]; c = clock(21.5, V)
     S("last", 4.55, say=[("b_x3", 0, c(24.88) + .42)], **R, t0=21.5, speed=V, fov=40, wide=1.35, clear=4, cam=dict(keys=[[0, [16.4, -2.0, 4.4], [9.2, -2.0, 0]], [3.05, [16.4, -2.1, 3.4], [10.6, -2.1, .3]], [4.5, [16.6, -3.2, 2.6], [12.6, -3.4, .5]]], shake=.4), text=[T(.2, "TWO LEFT", y=330, size=72, c=YEL, end=c(24.8))], hush=[[c(24.88), 99]])
     S("wins", 2.1, data="fear_42.bin", street=0, only=[19], place=AT, colors={19: INK[1]}, tags=[[19, "2", INK[1]]], won=0, bowl=1, t0=3, fov=30, wide=1.3, clear=9, cam=dict(keys=[[0, [11.8, -2.8, 1.5], [15.6, .25, 1.0]], [2.2, [12.2, -2.4, 1.35], [15.6, .25, .95]]]), music="fast", fresh=1, pop=0, text=[T(.05, "NUMBER 2!", y=290, size=116, c=YEL)], sfx=[["ulu", .1, .7], ["coin", .1, .6], ["crowd", .3, .5]])
@@ -128,10 +130,10 @@ def days():
     S("more", say=[("c_more", 0, .15)], tail=.75, data="yard_120.bin", yard=1, cols=6, t0=0, speed=[[99, 1.7]], fov=40, shadow=60, fog=120, cam=dict(keys=[[0, [12, -16, 9], [26, 1, 0]], [2.6, [22, -92, 52], [56, -30, 0]]], shake=0), music="fast", fresh=1, crash=.5, text=count + [T(.3, "TRAINING MONTAGE!", y=320, size=54), T(1.0, "(THE ALGORITHM: PPO)", y=1010, size=44)], sfx=[["ding", .1 + .36 * i, .3] for i in range(6)])
     V = [[1.1, 1.4], [1.0, 2.6], [9, 1.35]]
     S("day10", 4.25, say=[("c_10", 0, .12)], data="x_l5_0.bin", **ST, t0=6.0, speed=V, fov=38, wide=1.4, clear=4, cam=dict(keys=[[0, [15.0, -3.8, 3.9], [5.6, 2.2, .4]], [1.1, [15.0, -3.8, 3.9], [5.6, 2.2, .4]], [3.4, [15.2, -3.0, 2.8], [12.0, 4.2, .6]]], shake=.25), music="tense", fresh=1, quiet=.8, text=[day(10)], hush=[[3.35, 99]], stamp=st(3.35, "day10", YEL))
-    S("plateau", say=[("c_same", 0, .5), ("c_plateau", 0, "+0.75"), ("c_plateau", 1, "+0.1"), ("c_gym", 0, "+0.7"), ("c_gym", 1, "+0.3")], tail=.75, data="x_d1_0.bin", street=0, once=1, only=[0], place={0: [-.95, .1]}, pop=0, t0=12, fov=25, wide=1.3, clear=7, cam=dict(pos=[2.7, .2, 1.0], at=[-1.0, .08, 1.12]), music=None, quiet=.3,
+    S("plateau", say=[("c_same", 0, .5), ("c_plateau", 0, "+0.75"), ("c_plateau", 1, "+0.1"), ("c_gym", 0, "+0.7"), ("c_gym", 1, "+0.3")], tail=.75, data="x_d1_0.bin", street=0, once=1, only=[0], place={0: [-.95, .1]}, pop=0, t0=12, fov=25, wide=1.3, clear=7, cam=dict(pos=[2.7, .2, 1.0], at=[-1.0, .08, 1.12]), music=None, quiet=.3, suby=1050, subsize=52,
       plot=lambda e: dict(pts=[[0, 0], [1, 3], [2, 12], [3, 21, "21%"], [10, 25, "25%"]], t0=.1, t1=1.15, notes=[dict(t=e.t("c_plateau", 1), s="A PLATEAU", y=130), dict(t=e.t("c_gym", 1), s="THE GYM", y=205, c=GRN, size=72)]), sfx=lambda e: [["pop", e.t("c_plateau", 1), .5], ["dum", e.t("c_gym", 1), .7]])
     HIT = .5
-    S("again", 1.75, **B1, t0=round(4.02 - 1.5 * HIT, 3), speed=[[HIT, 1.5], [9, 1.1]], fov=42, wide=1.3, clear=6.5, cam=dict(pos=[9.4, .9, 2.8], at=[0, .3, 1.1], shake=.3), music=None, bonk=.9, bonkgap=6, black=1.45, text=[T(.1, "10 DAYS OF PRACTICE =\n21 MINUTES ON ONE COMPUTER", y=285, size=44)])
+    S("again", 3.0, **B1, t0=round(4.02 - 1.5 * HIT, 3), speed=[[HIT, 1.5], [9, .75]], fov=42, wide=1.3, clear=6.5, cam=dict(pos=[9.4, .9, 2.8], at=[0, .3, 1.1], shake=.3), music=None, bonk=.9, bonkgap=6, black=2.7, text=[T(.1, "10 DAYS OF PRACTICE =\n21 MINUTES ON ONE COMPUTER", y=285, size=44)])
     return E
 
 
@@ -142,13 +144,13 @@ def phone():
     S("some", 3.2, say=[("d_some", 0, c(16.8) + .1)], **OPEN, t0=14.6, speed=V, fov=40, wide=1.35, clear=4.5, cam=dict(pos=[13.4, -6.4, 3.8], at=[3.2, .8, .7], shake=.35), music="main", hush=[[c(15.6), 99]], bonk=.85, bonkgap=6, stamp=dict(t=1.95, s="1 IN 4", sub="MAKES IT", c=YEL, y=330))
     S("gets", say=[("d_phone", 0, .1)], tail=1.0, data="x_d1_0.bin", street=0, once=1, only=[12], place={12: [-.95, .1]}, phone=1, pop=0, t0=6, fov=25, wide=1.3, clear=7, cam=dict(keys=[[0, [2.5, -1.2, 1.0], [-1.0, .08, .7]], [3, [2.1, -1.0, .95], [-1.0, .08, .7]]]), music="lazy", fresh=1, quiet=.3, chat=[dict(t=1.25, **{"from": "MUM"}, s="did you eat?", y=230)], sfx=[["ding", 1.25, .7]])
     S("sees", say=[("d_sees", 0, .1), ("d_sees", 1, "+0.1")], tail=.9, **OPEN, only=[1], sight=1, t0=5.2, speed=[[9, .8]], fov=40, wide=1.45, clear=5, cam=dict(follow=1, lock=[1, 1, .2], pos=[-5.0, -2.4, 5.4], at=[2.0, .5, 0]), music="lazy", quiet=.5, text=[T(.1, "SECONDS UNTIL IMPACT", y=250, size=54, c=YEL), T(.6, "31 NUMBERS IN, 2 OUT\n(THE ALGORITHM: PPO)", y=1040, size=40)])
-    S("blind", say=[("d_blind", 0, .1), ("d_blind2", 0, "+0.05"), ("d_lovely", 0, "+1.0")], tail=.7, **PH, only=[GUY], sight=GUY, blind=0, t0=2.6, speed=[[9, .45]], fov=40, wide=1.45, clear=5, cam=dict(follow=GUY, lock=[1, 1, .2], pos=[-5.0, -2.4, 5.4], at=[2.0, .5, 0]), music="lazy", hush=lambda e: [[e.end("d_blind2", 0, .1), 99]], text=lambda e: [T(.1, "CARS: NONE", y=250, size=72, c=GRN)], sfx=lambda e: [["crickets", e.end("d_blind2", 0, .15), .35]])
+    S("blind", say=[("d_blind", 0, .1), ("d_blind2", 0, "+0.05"), ("d_lovely", 0, "+1.0")], tail=.7, **PH, only=[GUY], sight=GUY, blind=0, t0=3.2, speed=[[9, .42]], fov=40, wide=1.45, clear=5, cam=dict(follow=GUY, lock=[1, 1, .2], pos=[-4.4, -2.4, 5.6], at=[2.0, .5, 0]), music="lazy", hush=lambda e: [[e.end("d_blind2", 0, .1), 99]], text=lambda e: [T(.1, "CARS: NONE", y=250, size=72, c=GRN)], sfx=lambda e: [["crickets", e.end("d_blind2", 0, .15), .35]])
     V = [[.95, 1.35], [1.0, .5], [9, .9]]; c = clock(.15, V)
     S("mass", say=[("d_fourteen", 0, c(2.3) + .15)], tail=.75, **PH, t0=.15, speed=V, fov=42, wide=1.35, clear=5.5, cam=dict(pos=[9.6, -4.2, 3.0], at=[.4, .2, .8], shake=.35), music="fast", fresh=1, hush=[[c(1.55), 99]], bonk=.85, bonkgap=5, stamp=lambda e: dict(t=e.t("d_fourteen", 0, "one"), s="1 IN 14", sub="MAKES IT", c=RED, y=330))
     G = dict(only=[GUY], music="tense", quiet=1.1, steps=.7)
-    S("guy1", 2.7, say=[("d_one", 0, .15)], **PH, **G, fresh=1, t0=4.0, speed=[[.9, 1.0], [.8, .5], [9, 1.1]], fov=32, wide=1.4, clear=1.6, cam=dict(follow=GUY, lock=[1, 1, .2], pos=[4.0, 2.2, 1.3], at=[-.2, 0, .68]), chat=[dict(t=.9, **{"from": "MUM"}, s="hello??", y=230)], sfx=[["ding", .9, .6], ["horn", 1.0, .35]])
+    S("guy1", 2.7, say=[("d_one", 0, .15)], **PH, **G, fresh=1, t0=6.0, speed=[[9, .9]], fov=32, wide=1.4, clear=3.3, cam=dict(follow=GUY, lock=[1, 1, .2], pos=[4.0, 2.2, 1.3], at=[-.2, 0, .68]), chat=[dict(t=.9, **{"from": "MUM"}, s="hello??", y=230)], sfx=[["ding", .9, .6], ["horn", 1.0, .35]])
     S("guy2", 3.0, **PH, **G, t0=8.4, speed=[[.75, 1.0], [.9, .4], [9, 1.0]], fov=36, wide=1.4, clear=1.6, cam=dict(follow=GUY, lock=[1, 1, .2], pos=[3.6, -2.8, 1.6], at=[.1, 0, .6]), chat=[dict(t=.15, **{"from": "MUM"}, s="look up when you walk", y=230, size=38)], sfx=[["ding", .15, .6], ["microbus", .9, .5]], text=[T(1.55, "0 CM", y=1010, size=90, c=RED)])
-    S("made", say=[("d_never", 0, .55)], tail=1.2, data="fear_42.bin", street=0, only=[19], place=AT, phone=1, t0=3, fov=30, wide=1.3, clear=9, cam=dict(keys=[[0, [11.8, -2.8, 1.5], [15.6, .25, 1.0]], [3, [12.2, -2.4, 1.35], [15.6, .25, .95]]]), music="lazy", fresh=1, pop=0, quiet=.3, sfx=[["coin", .05, .5]])
+    S("made", say=[("d_never", 0, .55)], tail=1.2, data="fear_42.bin", street=0, only=[19], place=AT, phone=1, t0=3, fov=30, wide=1.3, clear=9, cam=dict(keys=[[0, [13.5, -3.3, 1.2], [14.95, -.3, .72]], [3, [13.7, -2.9, 1.1], [14.95, -.3, .72]]]), music="lazy", fresh=1, pop=0, quiet=.3, sfx=[["coin", .05, .5]])
     HOME = dict(data="fear_42.bin", street=0, only=[19], turn=1, shift=[13.2, 2.4], pop=0)
     S("mum", 2.7, **HOME, phone=1, t0=3, fov=24, wide=1.35, clear=9, cam=dict(pos=[11.0, -.4, 1.0], at=[14.3, .15, .8]), music="lazy", quiet=.4, hush=[[.7, 99]], chat=[dict(t=.7, **{"from": "MUM"}, s="I'm across the street", y=230, size=42)], sfx=[["ding", .7, .8], ["crickets", 1.5, .4]])
     S("home", 3.1, **HOME, dread=0, won=0, t0=6.4, fov=46, wide=1.35, clear=2.6, cam=dict(pos=[16.4, .5, 1.62], at=[4, .3, .4]), noshop=1, music=None, quiet=1.4, black=1.7, sfx=[["microbus", .7, .5], ["bonk", 2.0, .95], ["whistle", 2.06, .5]], after=[dict(t=2.35, s="LOOK UP WHEN\nYOU CROSS.", size=72, c=YEL)])

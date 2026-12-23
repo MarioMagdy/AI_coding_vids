@@ -1,4 +1,4 @@
-# Finished videos (narrator's voice: elevenlabs.io)
+# Finished videos (narrator's voice in the first seven: elevenlabs.io)
 
 | File | What it is | Length |
 | --- | --- | --- |
@@ -6,8 +6,17 @@
 | `roblox_nobody_crosses_this_road.mp4` | The Roblox short, 1080x1920 | 1:30 |
 | `part_1.mp4` to `part_5.mp4` | The five shorts cut from the story, 1080x1920 | 0:33 to 0:50 |
 
+**Four extra shorts, ready to post as they are** (1080x1920, free voice, no ElevenLabs):
+
+| File | What it is | Length |
+| --- | --- | --- |
+| `pick_a_hamada.mp4` | Six Hamadas race for one bowl of koshary | 0:31 |
+| `how_many_lanes.mp4` | One lane, three, five, eight, ten | 0:43 |
+| `on_his_phone.mp4` | The same AI, now looking at his phone | 0:35 |
+| `ten_days_of_practice.mp4` | What each day of practice changes | 0:35 |
+
 To save one on github.com: open the file and press the download button ("Download raw file").
 
 The videos are kept in Git LFS, and a normal clone does not download them. To get them with git: `git lfs pull -I "videos/*" -X ""`
 
-The narrator was made on ElevenLabs' free plan: the credit has to stay in the title, and no commercial use. The simulator's computer voice in the Roblox short is Kokoro (open source, Apache 2.0).
+The narrator of the first seven videos was made on ElevenLabs' free plan: the credit has to stay in the title, and no commercial use. The simulator's computer voice, in the Roblox short and in all four extra shorts, is Kokoro (open source, Apache 2.0).
