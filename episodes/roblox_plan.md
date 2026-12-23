@@ -20,11 +20,24 @@ The first Roblox short was rejected: no plot, and it did not look like Roblox vi
 Sources: SensBlox's "The Ocean Pulls Back" (38M views, 440 words in 136 s), and the workflow videos by Kreelux, Cash Kali and What If Animator.
 One warning: the "In this town..." story is so common now that a parody of it has 11 million views. Take the look and the pace, not the formula. Never their characters or lines.
 
-## Stories (not produced yet)
+## Stories
 
-1. **Nobody Crosses This Road** (about 50 s). The best koshary in Egypt is on the other side of this road. In ten years nobody has made it across. The mayor tried. He is still on lane three. We throw him sandwiches.
-   My name is Hamada, and I am hungry. So I made a thousand of me. If a car hits one, the others remember. First try: *bonk*. Tenth try: *bonk*, but further. Fortieth try: nobody gets hit, because nobody moves. *(silence)*
-   So I put the koshary where they can smell it. Try one hundred and twenty: one of me steps out. Stops. Lets the bus pass. Waves to the mayor. And he is across. I eat. It is the best day of my life. *(silence)* My house is on the other side.
+1. **Nobody Crosses This Road** (69 s, produced 2026-12-23). One point: nobody has ever crossed this road, and Hamada is hungry.
+
+   | | What happens | Why it is there |
+   |---|---|---|
+   | 0:00 | This is Hamada, he wants koshary, there is one small problem | Who, what he wants, what is in the way. The same hook as the numbered parts |
+   | 0:08 | A sign: 3,652 days since somebody crossed. It goes up by one. *(silence)* | How bad the problem is, without a word |
+   | 0:11 | The mayor, who tried in 2016. "He just lives here." A sandwich hits him. *(silence)* | What happens to people who fail |
+   | 0:16 | A brain, one instruction, a thousand copies sharing one mind | The plan |
+   | 0:25 | Try 1. A flip-flop comes down. *(silence)* When one gets hit, all of them learn something | How the plan works |
+   | 0:34 | Try 10, try 25: further each time. Try 42: nobody got hit, nobody went. The cat did | It fails in a new way |
+   | 0:43 | Koshary is now worth a fortune. Try 120: the bus, the lanes, the mayor lifts his hat, the last jump | The real attempt |
+   | 0:57 | The sign says 0 | He did it |
+   | 0:59 | "There's just one small problem. He lives on the other side." Try 121: two people live on lane three now | The first problem comes back |
+
+   All spoken lines are episode 1's recordings, so nothing new had to be paid for. Everything they do not cover is told with signs, faces and silence.
+   The tries here are acted. The real training is in episode 1 and in `roblox/`.
 2. **The Cat Crosses Every Day.** Only the cat can cross this road. Hamada follows it for a week and copies everything it does. All of it.
 3. **The Mayor of Lane Three.** What it is like to live between two lanes, told by the mayor. He does not want to be rescued.
 
@@ -53,5 +66,5 @@ The first plan was to reuse the brain from the first video. It was easier to tra
 
 ## Next
 
-1. Produce "Nobody Crosses This Road" in the new look, if the look test is approved.
+1. See how "Nobody Crosses This Road" does next to the numbered parts, then choose between the cat and the mayor.
 2. The Roblox game itself is still worth finishing: people could train their own Hamada. Open `hamada_cairo.rbxl` in Studio, press Play, and write down what looks wrong.

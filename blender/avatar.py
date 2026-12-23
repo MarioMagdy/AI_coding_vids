@@ -35,7 +35,7 @@ def shade(im, strength=.18, seed=1):
 
 class Look:
     """What a character wears. Every method returns the picture for one side of one body part."""
-    def __init__(s, skin="#2fc4b2", vest="#f4f1e8", shorts="#ff6a3c", dots="#ffd23c", flop="#2a62ff", shirt=None, hair="spikes", tash=True, brow=1.0):
+    def __init__(s, skin="#2fc4b2", vest="#f4f1e8", shorts="#ff6a3c", dots="#ffd23c", flop="#2a62ff", shirt=None, hair="spikes", tash=True, ink=OUT):
         s.__dict__.update({k: v for k, v in locals().items() if k != "s"})
     def torso(s, side):
         w = 1 if side in ("left", "right") else 2; base = s.shirt or s.vest; im, d, P, k = canvas(w, 2 if side not in ("top", "bottom") else 1, rgb(base)); lw = round(k * .022)
@@ -87,13 +87,14 @@ def face(look, mood="happy", look_at=(0, 0), size=1024):
         if mood in ("flat", "sly"):                                      # heavy eyelids
             m = Image.new("L", (S, S), 0); md = ImageDraw.Draw(m); md.ellipse(q(x - a, cy - b, x + a, cy + b), fill=255); md.rectangle(q(0, cy - .015, 1, 1), fill=0); im.paste((*mixc(rgb(look.skin), (10, 60, 70), .22), 255), (0, 0), m); d.line(q(x - a, cy - .015, x + a, cy - .015), fill=K, width=lw); d.arc(q(x - a, cy - b, x + a, cy + b), 180, 360, fill=K, width=lw)
     brow = dict(happy=(-.03, .0), shock=(-.09, -.02), flat=(.03, .0), worry=(-.05, -.07), angry=(.05, .08), sly=(.0, .05), dead=(.02, -.05))[mood]
+    I = (*rgb(look.ink), 255)                                            # hair colour: brows and moustache
     for x, sg in zip(cx, (1, -1)):
-        y = cy - max(eye[1], .12) - .035 + brow[0] * .6; pts = [(x - .14 * sg, y - brow[1] * .5), (x - .02 * sg, y - .03), (x + .13 * sg, y + brow[1])]; d.line([(a * S, b * S) for a, b in pts], fill=K, width=round(S * .044), joint="curve"); [d.ellipse(q(a - .022, b - .022, a + .022, b + .022), fill=K) for a, b in (pts[0], pts[2])]
+        y = cy - max(eye[1], .12) - .035 + brow[0] * .6; pts = [(x - .14 * sg, y - brow[1] * .5), (x - .02 * sg, y - .03), (x + .13 * sg, y + brow[1])]; d.line([(a * S, b * S) for a, b in pts], fill=I, width=round(S * .044), joint="curve"); [d.ellipse(q(a - .022, b - .022, a + .022, b + .022), fill=I) for a, b in (pts[0], pts[2])]
     ty = .655
     if look.tash:                                                        # the moustache comes first, the mouth hides under it
         for sg in (1, -1):
             top = [(0, ty - .035), (.07, ty - .062), (.15, ty - .045), (.22, ty + .005), (.275, ty - .02)]; bot = [(.262, ty + .035), (.2, ty + .07), (.12, ty + .062), (.05, ty + .03), (0, ty + .036)]
-            d.polygon([((.5 + sg * a) * S, b * S) for a, b in top + bot], fill=K); [d.ellipse(q(.5 + sg * a - .018, b - .018, .5 + sg * a + .018, b + .018), fill=K) for a, b in ((.07, ty - .044), (.15, ty - .026), (.2, ty + .05), (.12, ty + .044))]
+            d.polygon([((.5 + sg * a) * S, b * S) for a, b in top + bot], fill=I); [d.ellipse(q(.5 + sg * a - .018, b - .018, .5 + sg * a + .018, b + .018), fill=I) for a, b in ((.07, ty - .044), (.15, ty - .026), (.2, ty + .05), (.12, ty + .044))]
     my = .765; R = (190, 45, 60, 255)
     if mood == "happy": d.chord(q(.36, my - .13, .64, my + .10), 12, 168, fill=(95, 20, 30, 255), outline=K, width=lw); d.chord(q(.42, my + .02, .58, my + .13), 200, 340, fill=R)
     elif mood == "shock": d.ellipse(q(.41, my - .035, .59, my + .175), fill=(95, 20, 30, 255), outline=K, width=lw); d.chord(q(.44, my + .08, .56, my + .19), 190, 350, fill=R)
@@ -101,6 +102,34 @@ def face(look, mood="happy", look_at=(0, 0), size=1024):
     elif mood == "sly": d.arc(q(.4, my - .1, .64, my + .06), 20, 130, fill=K, width=round(S * .018))
     else: d.line(q(.42, my + .03, .58, my + .03), fill=K, width=round(S * .018))
     return im.resize((size, size), Image.LANCZOS)
+
+
+class Mayor(Look):
+    """A suit that has seen ten years of exhaust, a sash, and a red tie."""
+    def __init__(s, **k): super().__init__(skin="#b9764a", hair=None, ink="#8d8a86", **k); s.suit = "#2b3a5e"
+    def torso(s, side):
+        if side in ("top", "bottom"): im, d, P, k = canvas(2, 1, rgb(s.suit)); return im
+        w = 1 if side in ("left", "right") else 2; im, d, P, k = canvas(w, 2, rgb(s.suit)); lw = round(k * .022)
+        for i in range(int(w / .13)): d.line(P((i * .13 + .05, 0), (i * .13 + .05, 2)), fill=mixc(rgb(s.suit), (255, 255, 255), .13), width=max(1, round(k * .01)))
+        if side == "front":
+            d.polygon(P((.62, 0), (1.38, 0), (1, 1.15)), fill=(244, 241, 232), outline=rgb(OUT)); d.polygon(P((.93, .05), (1.07, .05), (1.13, .85), (1, 1.02), (.87, .85)), fill=(190, 40, 45), outline=rgb(OUT))
+            for q in (((.62, 0), (.42, .5), (.62, .56), (1, 1.18)), ((1.38, 0), (1.58, .5), (1.38, .56), (1, 1.18))): d.polygon(P(*q), fill=mixc(rgb(s.suit), (0, 0, 0), .22), outline=rgb(OUT))
+            [d.ellipse([(1 - .03) * k, (y - .03) * k, (1 + .03) * k, (y + .03) * k], fill=(210, 180, 90)) for y in (1.3, 1.5)]
+        im = shade(im, .2, 11); d = ImageDraw.Draw(im)
+        if side == "front":
+            from PIL import ImageFont; band = Image.new("RGBA", (round(2.7 * k), round(.34 * k)), (*rgb("#c8322e"), 255)); b = ImageDraw.Draw(band); b.rectangle([0, 0, band.size[0], round(.04 * k)], fill=(240, 200, 90)); b.rectangle([0, band.size[1] - round(.04 * k), *band.size], fill=(240, 200, 90))
+            b.text((band.size[0] * .53, band.size[1] / 2), "MAYOR", font=ImageFont.truetype(s.font, round(.23 * k)), fill="white", anchor="mm"); band = band.rotate(-38, expand=True, resample=Image.BICUBIC); im.paste(band, (round(1.0 * k - band.size[0] / 2), round(.92 * k - band.size[1] / 2)), band)
+        d.rectangle([0, 1.62 * k, w * k, 1.76 * k], fill=(40, 26, 20)); side == "front" and d.rectangle([.9 * k, 1.61 * k, 1.1 * k, 1.77 * k], fill=(215, 175, 80), outline=rgb(OUT)); return im
+    def arm(s, side):
+        top = side in ("top", "bottom"); im, d, P, k = canvas(1, 1 if top else 1.95, rgb(s.suit) if side != "bottom" else rgb(s.skin))
+        if not top: im = shade(im, .16, 5); d = ImageDraw.Draw(im); d.rectangle([0, 1.62 * k, k, 1.95 * k], fill=rgb(s.skin)); d.rectangle([0, 1.54 * k, k, 1.63 * k], fill=(244, 241, 232)); d.line(P((0, 1.54), (1, 1.54)), fill=rgb(OUT), width=round(k * .02))
+        return im
+    def leg(s, side):
+        top = side in ("top", "bottom"); im, d, P, k = canvas(1, 1 if top else 2.18, rgb(s.suit) if side != "bottom" else (25, 20, 18))
+        if top: return im
+        im = shade(im, .16, 9); d = ImageDraw.Draw(im)
+        if side == "front": d.rectangle([.25 * k, .95 * k, .72 * k, 1.38 * k], fill=(150, 110, 70), outline=rgb(OUT), width=round(k * .02)); [d.line(P((x, .91), (x, .99)), fill=(240, 235, 220), width=round(k * .02)) for x in (.33, .48, .63)]      # patched at the knee
+        d.rectangle([0, 1.9 * k, k, 2.18 * k], fill=(32, 24, 20)); return im
 
 
 class Avatar:
@@ -139,7 +168,7 @@ class Avatar:
         bpy.context.view_layer.objects.active = o
     def faces(self, moods):
         """All the expressions, one picture each. Switching is a single value, so it can change on a word."""
-        h = self.parts["Head"]; m = self.mats["head", "front"].copy(); h.data.materials[list(SIDES).index("front")] = m; t = m.node_tree; b = t.nodes["Principled BSDF"]; col = next(l.from_socket for l in t.links if l.to_socket == b.inputs["Base Color"]); self.mood = {}
+        h = self.parts["Head"]; m = self.mats["head", "front"].copy(); h.data.materials[list(SIDES).index("front")] = m; self.moods = list(moods); t = m.node_tree; b = t.nodes["Principled BSDF"]; col = next(l.from_socket for l in t.links if l.to_socket == b.inputs["Base Color"]); self.mood = {}
         for k in moods:
             name, at = (k, (0, 0)) if isinstance(k, str) else k; x = t.nodes.new("ShaderNodeTexImage"); x.image = self.picture("face_" + name + "_%d_%d" % (at[0] * 9, at[1] * 9), face(self.look, name, at)); x.extension = "CLIP"
             v = t.nodes.new("ShaderNodeValue"); mu = t.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; t.links.new(x.outputs[1], mu.inputs[0]); t.links.new(v.outputs[0], mu.inputs[1]); mx = t.nodes.new("ShaderNodeMixRGB"); t.links.new(mu.outputs[0], mx.inputs[0]); t.links.new(col, mx.inputs[1]); t.links.new(x.outputs[0], mx.inputs[2]); col = mx.outputs[0]; self.mood[k] = v.outputs[0]

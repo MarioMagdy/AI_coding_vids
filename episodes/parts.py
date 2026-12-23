@@ -18,10 +18,11 @@ from reels import Reel, T, D, RED, YEL, GRN, ROOF, X, B1, CARE, NOPA, B, JUDGE, 
 SETUP = 1.25                                                            # 150 words a minute becomes about 190
 SLOW = {("open", 2): 1.15, ("open", 3): 1.08, ("problem", 1): 1.14, ("city", 1): 1.14, ("city", 3): 1.1, ("brain", 4): 1.15, ("judges", 2): 1.1, ("judges", 3): 1.15, ("legs", 3): 1.12, ("roof", 2): 1.0,
         ("still", 1): 1.1, ("day", 0): 1.1, ("walks", 0): 1.1, ("walks", 1): 1.05, ("yard", 4): 1.15, ("fear", 2): 1.06, ("fear", 3): 1.14, ("cat", 0): 1.05, ("cat", 1): 1.0, ("prize", 1): 1.12, ("prize", 2): 1.15,
-        ("rule3", 2): 1.15, ("rule3", 3): 1.05, ("judges2", 0): 1.1, ("judges2", 1): 1.1, ("judges2", 2): 1.06, ("judges2", 3): 1.12, ("home", 0): 1.12, ("home", 1): 1.05}
+        ("rule3", 2): 1.15, ("rule3", 3): 1.05, ("judges2", 0): 1.1, ("judges2", 1): 1.1, ("judges2", 2): 1.06, ("judges2", 3): 1.12, ("home", 0): 1.12, ("home", 1): 1.05, ("sheep", 1): 1.05}
 # a few words lifted out of a longer line, to remind people of an earlier part: name -> (line, phrase, words)
 BITS = dict(hit=("fear", 0, "Getting hit costs points."), stay=("fear", 2, "Nobody went anywhere,"), one=("problem", 1, "And there is one..."), small=("problem", 1, "small..."), prob=("problem", 1, "problem."),
-            many=("yard", 1, "Seven hundred and sixty-eight Hamadas,"))
+            many=("yard", 1, "Seven hundred and sixty-eight Hamadas,"),
+            look=("fear", 1, "And look!"), zero=("fear", 1, "nobody got hit!"), worth=("prize", 0, "Koshary is now worth a fortune."), yes=("rule3", 2, "Yes!"))
 BENCH = {**JUDGE, "wide": 1.5, "cam": dict(pos=[3.9, 6.1, 1.75], at=[-2.4, 5.95, 1.3])}                     # all three judges in a narrow frame
 FAST = D + "/fast"; os.makedirs(FAST, exist_ok=True)
 
