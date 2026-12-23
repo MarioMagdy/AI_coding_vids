@@ -13,11 +13,12 @@ HAPPY, UP, SLY, SLYR, SHOCK, WORRY, FLAT, FLATL, DEAD, WORRYR = FACES
 hero = lambda *m: s.actor(list(m or FACES))
 def up(t, a, d=.22): return back((t - a) / d) if t > a else 0
 def squash(a, k): a.root.scale = (.34 * (1 + k / 2), .34 * (1 + k / 2), .34 * (1 - k))
-def rows(skip=(), n=4, y=(-4.6, 4.6), turn=90, x0=-.75):
+def rows(skip=(), n=4, y=(-4.6, 4.6), turn=90, x0=-.75, stagger=0):
+    """A crowd on the kerb. stagger: arms that touch at exactly the same depth turn black when nobody moves, so put every second one a little back."""
     out = []
     for r in range(n):
         for i in range(int((y[1] - y[0]) / .84) + 1):
-            p = (x0 - r * .82, y[0] + i * .84 + (.42 if r % 2 else 0))
+            p = (x0 - r * .82 - stagger * (i % 2), y[0] + i * .84 + (.42 if r % 2 else 0))
             if not any(abs(p[0] - q[0]) < .45 and abs(p[1] - q[1]) < .5 for q in skip): out.append((*p, turn))
     return out
 def traffic(*L): [s.car(*c) for c in L]
@@ -106,7 +107,7 @@ elif NAME == "fortune":
             a = i * 2.399; r = .24 + .62 * ((i * 37) % 46) / 46; L = .35 + i * .032; q = clamp((t - L + .5) / .5); x, y = 15.86 + C(a) * r * .42, S(a) * r * 1.0; o.location = (x, y, 1.09 + (i % 3) * .015 + 2.4 * (1 - q * q) + .07 * bump(t, L, .16)); o.rotation_euler = ((1 - q) * 11 + .1 * (i % 3), (1 - q) * 8, i)
         m.pose(LeftUpperArm=(60 + 8 * b, 20, 0), LeftLowerArm=(34, 0, 0), RightUpperArm=(60 - 8 * b, 20, 0), RightLowerArm=(34, 0, 0), Head=(5 * b, 5 * S(t * 4.5), 0)); m.now = m.moods[0] if t < .75 else m.moods[1]
 elif NAME == "hungry":
-    c = hero(FLAT, SLY, SHOCK); s.crowd(c, rows(y=(-3.7, 3.7))); s.fill((2.8, -2.4, 3.4), (-1, 0, 1.3), 560, 3); s.focus = (-.75, .1, 1.4); s.f = 6; view = lambda t: (mix((3.6, -.9, 1.66), (2.4, -.6, 1.6), up(t, Q["look"], .3)), (-1.0, .18, 1.42), 44)
+    c = hero(FLAT, SLY, SHOCK); s.crowd(c, rows(y=(-3.7, 3.7), stagger=.025)); s.fill((2.8, -2.4, 3.4), (-1, 0, 1.3), 560, 3); s.focus = (-.75, .1, 1.4); s.f = 6; view = lambda t: (mix((3.6, -.9, 1.66), (2.4, -.6, 1.6), up(t, Q["look"], .3)), (-1.0, .18, 1.42), 44)
     def act(t): k = up(t, Q["look"], .2); c.place(0, 0); c.pose(**{**ARMS, "LeftUpperArm": (10 * k, 7, 0), "RightUpperArm": (10 * k, 7, 0)}, Head=(-7 * k, 0, 0), UpperTorso=(13 * k, 0, 0)); c.now = FLAT if t < Q["look"] else SLY
 elif NAME == "step":                                                      # the same kerb, the same bus. This time he knows
     h = hero(HAPPY, SLY, FLAT, SLYR); H = Q["bus"]; s.car("4_0", 1.75, -17 * H - 4.6, 17); traffic(("0_1", 4.0, 5, -7), ("1_0", 6.6, -7, 8), ("0_2", 4.0, 22, -8)); s.fill((-2.0, 3.2, 3.0), (-.4, 0, 1.3), 300); s.focus = (-.3, .1, 1.4); s.f = 5; view = lambda t: (mix((-1.75, 4.1, 1.3), (-1.55, 3.7, 1.32), t / DUR), (.02, -.4, 1.28), 46)
