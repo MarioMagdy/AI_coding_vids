@@ -29,12 +29,12 @@ def fly(a, t, hit, x, y, vy, vx=.6, vz=8.5):
 def signboard(first=0):
     T = lambda n, c: [("DAYS SINCE", 112, "#2a1a10", .14), ("SOMEBODY CROSSED", 80, "#2a1a10", .29), ("THIS ROAD", 112, "#2a1a10", .43), (n, 330, c, .74)]
     return s.board([T("3,652", "#c3221c"), T("3,653", "#c3221c"), T("0", "#2f9e44")], (-.45, 2.2, 0), turn=-90)
-def lounge():
+def lounge(plant=-1.15):
     """Lane three. Ten years is long enough to furnish."""
     red, gold, wood, pot, leaf, cream, dark = [paint(*a) for a in (("rug", "#a3262a", .95), ("gold", "#d9a441", .9), ("table", "#7a4c28", .6), ("pot", "#b4552d", .8), ("leaf2", "#3f8f4f", .7), ("shade", "#ffe2a8", .8, 1.2), ("pole", "#2b2624", .5))]
     s.box((1.12, 2.7, .015), (7.8, 0, .012), red, .004); s.box((.98, 2.54, .015), (7.8, 0, .016), gold, .004); s.box((.9, 2.44, .015), (7.8, 0, .02), red, .004); [s.box((.3, .3, .004), (7.8, y, .029), gold, .001) for y in (-.7, 0, .7)]
     s.tube(.1, .03, (8.0, 1.15, .04), dark); s.tube(.016, 1.55, (8.0, 1.15, .8), dark); s.tube(.21, .26, (8.0, 1.15, 1.62), cream, .13)
-    s.tube(.13, .24, (8.0, -1.15, .14), pot, .17); [s.ball(.13, (8.0 + C(i * 2.1) * .12, -1.15 + S(i * 2.1) * .12, .42 + (i % 3) * .12), leaf) for i in range(7)]
+    s.tube(.13, .24, (8.0, plant, .14), pot, .17); [s.ball(.13, (8.0 + C(i * 2.1) * .12, plant + S(i * 2.1) * .12, .42 + (i % 3) * .12), leaf) for i in range(7)]
     s.box((.34, .34, .03), (8.02, .72, .5), wood, .008); [s.box((.03, .03, .48), (8.02 + a * .13, .72 + b * .13, .25), wood, .005) for a in (1, -1) for b in (1, -1)]; s.tube(.035, .09, (7.95, .66, .56), paint("tea", "#a8431c", .2), .042); s.box((.09, .19, .13), (8.08, .76, .58), dark, .01); s.ball(.028, (8.03, .8, .59), gold, (.4, 1, 1))
 def sandwich_to(o, t, hit, a, b, stick=.45):
     """Thrown from a to b, lands at hit, sticks, slides off."""
@@ -86,7 +86,7 @@ elif NAME == "try10":
         else: fly(h, t, H, 3.85, 0, -5)
         c.place(0, 0); c.pose(**ARMS, Head=(-14 * ease((t - H) / .2), 0, -14 * ease((t - H) / .2))); c.now = HAPPY if t < H else SHOCK
 elif NAME in ("try25", "hello"):
-    lounge(); m = s.mayor(); h = hero(HAPPY, DEAD, SLY); s.fill((9.4, -4.0, 3.6), (7.2, 0, 1.2), 480, 3); s.focus = (7.1, -.2, 1.4); s.f = 6; traffic(("0_1", 1.5, -6, 8), ("0_0", 4.0, 12, -9), ("2_0", 1.5, -22, 9)); view = lambda t: (mix((10.7, -3.7, 1.55), (10.2, -3.4, 1.52), t / DUR), (7.05, -.02, 1.18), 41) if NAME == "try25" else (mix((10.9, -4.1, 1.6), (11.0, -3.9, 1.6), t / DUR), (lerp(6.7, 7.8, t / DUR), -.15, 1.2), 44)
+    lounge(-1.15 if NAME == "try25" else -1.66); m = s.mayor(); h = hero(HAPPY, DEAD, SLY); s.fill((9.4, -4.0, 3.6), (7.2, 0, 1.2), 480, 3); s.focus = (7.1, -.2, 1.4); s.f = 6; traffic(("0_1", 1.5, -6, 8), ("0_0", 4.0, 12, -9), ("2_0", 1.5, -22, 9)); view = lambda t: (mix((10.7, -3.7, 1.55), (10.2, -3.4, 1.52), t / DUR), (7.05, -.02, 1.18), 41) if NAME == "try25" else (mix((10.9, -4.1, 1.6), (11.0, -3.9, 1.6), t / DUR), (lerp(6.7, 7.8, t / DUR), -.15, 1.2), 44)
     if NAME == "try25":
         H = Q["hit"]; through("3_0", 6.3, 15, H, -1.6)
         def act(t):
