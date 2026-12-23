@@ -6,6 +6,7 @@ Every spoken line comes from episode 1's recordings. What they do not cover is t
 """
 import json, math, os, re, subprocess, sys
 from parts import Part, D
+from cutter import said
 B = os.path.abspath(sys.argv[2]); FPS = 24; E = Part(1); P = E.phrases; SHOTS = []
 PC = json.load(open(sys.argv[1] + "/pc/pc.json"))                          # the simulator's own voice (computer_voice.py)
 
@@ -16,7 +17,7 @@ def shot(name, dur=None, say=(), tail=.3, sfx=(), music="lazy", hud=None, notes=
     for id, n, w in say:
         t = end + float(w) if isinstance(w, str) else w
         if id.startswith("pc_"): p = PC[id[3:]][n]; V.append(dict(id=id, n=n, file=p["file"], a=p["a"], b=p["b"], t=round(t, 3), text=p["text"], words=[(x, round(t + q - p["a"], 3)) for x, q in p["words"]], end=round(t + p["b0"] - p["a"], 3), g=.9)); end = t + p["b"] - p["a"]; continue
-        p = P(id)[n]; V.append(dict(id=id, n=n, file=p["file"], a=p["a"], b=p["b"], t=round(t, 3), text=p["text"], words=[(m.group(), round(t + p["chars"][m.start()] - p["a"], 3)) for m in re.finditer(r"\S+", p["text"])], end=round(t + p["b0"] - p["a"], 3))); end = t + p["b"] - p["a"]
+        p = P(id)[n]; V.append(dict(said(p, t), id=id, n=n, words=[(m.group(), round(t + p["chars"][m.start()] - p["a"] - (p.get("lead", 0) if m.start() == 0 else 0), 3)) for m in re.finditer(r"\S+", p["text"])], end=round(t + p["b0"] - p["a"], 3))); end = t + p["b"] - p["a"]
     s = dict(name=name, dur=round(round((dur if dur is not None else end + tail) * FPS) / FPS, 4), voice=V, music=music, hud=hud, notes=list(notes), film=film or name, **k); s["cues"] = {a: (f(s) if callable(f) else f) for a, f in (cues or {}).items()}
     s["sfx"] = [[a, round(f(s) if callable(f) else f, 3), *g] for a, f, *g in sfx]; SHOTS.append(s); return s
 

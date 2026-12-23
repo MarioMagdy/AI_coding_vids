@@ -54,8 +54,9 @@ Training is not exactly repeatable, so a new run gives new tapes, and the edit h
 
 ## Shorts
 
-`episodes/parts.py` turns the episode into five numbered shorts (1080x1920, 37 to 50 seconds). Each one stands on its own: "Part 4. This is Hamada.
-Hamada wants koshary. And there is one small problem.", a few seconds on what has happened so far, one problem, one payoff, and a look at the next part.
+`episodes/parts.py` turns the episode into five shorts (1080x1920, 33 to 50 seconds). Each one stands on its own and opens with the story, never with
+"Part 4": this is Hamada, he wants koshary, there is one small problem, and "Okay, first try!" with cars hitting everybody, sped up. Only then come the title and a
+small part number, with a line that makes people curious about an earlier part. After that: one problem, one payoff, and a look at the next part.
 Set-up lines are spoken 25% faster than in the long video. Punchlines and the silence around them are left almost alone.
 
 `episodes/reels.py` holds an earlier attempt, cut from the long video without that structure. They were hard to follow on their own; `parts.py` still uses its camera setups.

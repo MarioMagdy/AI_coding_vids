@@ -5,6 +5,11 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 import voice
 
 
+def said(p, t):
+    """One phrase on the timeline. Its first sound may begin a little before t (see voice.early)."""
+    k = p.get("lead", 0); return dict(file=p["file"], a=p["a"] - k, b=p.get("bp", p["b"]), t=round(t - k, 3), text=p["text"])
+
+
 class Edit:
     def __init__(self, voices, lines): self.dir, self.lines, self.shots, self.p = voices, lines, [], {}
     def phrases(self, id):
@@ -17,7 +22,7 @@ class Edit:
         for id, n, when in say:
             p = self.phrases(id)[n]
             t = end + float(when) if isinstance(when, str) else when
-            V.append(dict(file=p["file"], a=p["a"], b=p["b"], t=round(t, 3), text=p["text"]))
+            V.append(said(p, t))
             self.at[id, n] = t; end = t + p["b"] - p["a"]
         s = dict(name=f"{len(self.shots) + 1:02d}_{name}", dur=round(dur if dur is not None else end + tail, 2), voice=V, **k)
         for key in ("text", "sfx", "cards", "after", "hush", "speed"):                     # these may be written as functions of the spoken words

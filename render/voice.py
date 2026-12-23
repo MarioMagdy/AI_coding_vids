@@ -4,6 +4,7 @@ Uses ElevenLabs (key supplied by the environment). Every line is made once and k
 To use your own voice instead: record <id>.mp3 with a clear pause at every |, and put it there without its .json file.
 """
 import base64, hashlib, json, os, re, subprocess
+import numpy as np
 
 NARRATOR = "bIHbv24MWmeRgasZH58o"
 
@@ -69,6 +70,19 @@ def line(folder, id, text, voice=NARRATOR, stab=.5, speed=1.0):
         p["a0"] = p["a"]
         p["a"] = max(p["a"] - .06, (lo + p["a"]) / 2 if k else 0)
         p["b"] = min(p["b"] + .16, (p["b"] + hi) / 2 if k + 1 < len(out) else hi)
+    return early(mp3, out)
+
+
+def early(mp3, out):
+    """The service also reports many phrase starts late, up to .4 s, which clips the first sound ("Ten!" became "en!"). Listen for the real start.
+    p["lead"]: this much sound before p["a"] belongs to the phrase. p["bp"]: stop playing here, so the next phrase is not heard early.
+    Both only change what is played, never the timing of the pictures."""
+    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", mp3, "-ar", "16000", "-ac", "1", "-f", "f32le", "-"], capture_output=True).stdout, np.float32); e = np.sqrt(np.convolve(x ** 2, np.ones(160) / 160, "same"))
+    for k, p in enumerate(out):
+        stop, i = int((out[k - 1]["b0"] if k else 0) * 16000), min(int(p["a"] * 16000), len(e) - 1); j = i
+        while j > stop and e[j] > .012: j -= 16
+        p["lead"] = round(min(.5, (i - j) / 16000 + .02 if i - j > 160 else 0, p["a"] - stop / 16000), 3); p["bp"] = p["b"]
+        if k: q = out[k - 1]; q["bp"] = min(q["b"], max(q["b0"], p["a"] - p["lead"]))
     return out
 
 

@@ -53,13 +53,13 @@ class Part(Reel):
             elif id in BITS:
                 line, k, words = BITS[id]; p = dict(voice.line(self.dir, line, self.lines[line])[k]); i = p["text"].index(words); j = i + len(words)
                 a, z = p["chars"][i], p["chars"][j] if j < len(p["chars"]) else p["b0"]; quiet = voice.silences(p["file"])[0]
-                a = next((y for x, y in quiet if x <= a + .1 and a - .05 <= y < a + .8), a)            # start after the breath before the words, end at the one after
+                a = p["a0"] if i == 0 else next((y for x, y in quiet if x <= a + .1 and a - .05 <= y < a + .8), a)            # start after the breath before the words (or where the phrase itself starts), end at the one after
                 z = next((x for x, y in quiet if a + .25 < x < z + .2), z)
-                p.update(text=words.rstrip(","), a=a - .03, a0=a, b0=z, b=z + .06, chars=[max(a, min(z, c)) for c in p["chars"][i:j]]); self.p[id] = [self.rate(p, SLOW.get(id, 1.18))]
+                p.update(text=words.rstrip(","), a=a - .03, a0=a, b0=z, b=z + .06, bp=z + .06, lead=max(0, a - .03 - p["a"] + p.get("lead", 0)) if i == 0 else 0, chars=[max(a, min(z, c)) for c in p["chars"][i:j]]); self.p[id] = [self.rate(p, SLOW.get(id, 1.18))]
             else: self.p[id] = [self.rate(p, SLOW.get((id, k), SETUP)) for k, p in enumerate(super().phrases(id))]
         return self.p[id]
     def rate(self, p, r):
-        return dict(p, file=faster(p["file"], r), chars=[c / r for c in p["chars"]], **{k: p[k] / r for k in ("a", "b", "a0", "b0")})
+        return dict(p, file=faster(p["file"], r), chars=[c / r for c in p["chars"]], **{k: p[k] / r for k in ("a", "b", "a0", "b0", "lead", "bp") if k in p})
     def shot(self, name, dur=None, say=(), pill=1, next=None, **k):
         text = k.pop("text", [])
         def words(e):
@@ -126,7 +126,7 @@ def part3():
       text=[T(.1, "RULE 1", y=265, size=84, c=YEL), T(.6, "GETTING HIT: -12 POINTS", y=355, size=54)])
     S("kerb", say=[("fear", 1, .1), ("fear", 2, "+0.9"), ("fear", 3, "+0.8")], tail=.6, data="fear_42.bin", street=0, t0=1.2, speed=[[99, 1.5]], fov=38, clear=5, cam=dict(keys=[[0, [1.7, -8.6, 1.9], [-.8, 1.5, .8]], [3.2, [1.7, -8.6, 1.9], [-.8, 1.5, .8]], [9.5, [1.5, -6.0, 1.3], [-.9, 1.5, .75]]]), music="lazy", hush=lambda e: [[e.end("fear", 1, .1), 99]], **B(42),
       text=lambda e: [T(e.t("fear", 1, "nobody"), "HIT: 0", y=290, size=78, c=GRN), T(e.t("fear", 2), "CROSSED: 0", y=385, size=78, c=RED)], sfx=lambda e: [["crickets", e.end("fear", 1, .25), .45]])
-    S("cat", 6.6, say=[("cat", 0, .25), ("cat", 1, "+0.45")], data="fear_42.bin", street=0, t0=4.1, speed=[[99, 1.25]], fov=27, wide=1.25, clear=6.5, stare="cat", cat=[-.8, 9.2, 13.7, 9.2, 0, 3.9], cam=dict(keys=[[0, [-2.7, -.6, 1.75], [.4, 9.2, .5]], [.4, [-2.7, -.6, 1.75], [1.2, 9.2, .5]], [4.0, [1.6, 2.6, 1.75], [12.9, 9.2, .5]]], sway=0), music="lazy", quiet=.6,
+    S("cat", 6.6, say=[("cat", 0, .25), ("cat", 1, "+0.45")], data="fear_42.bin", street=0, t0=4.1, speed=[[99, 1.25]], fov=27, wide=1.25, clear=6.5, stare="cat", cat=[-.8, 9.2, 13.7, 9.2, 4.6, 9.1], cam=dict(keys=[[0, [-2.7, -.6, 1.75], [.4, 9.2, .5]], [.4, [-2.7, -.6, 1.75], [1.2, 9.2, .5]], [4.0, [1.6, 2.6, 1.75], [12.9, 9.2, .5]]], sway=0), music="lazy", quiet=.6,
       text=[T(3.7, "HOURS OF TRAINING: 0", y=300, size=60, c=YEL)])
     E.after("I MAKE HIM\nWANT IT MORE", data="care_18.bin", street=0, only=[-1], t0=2, fov=32, wide=1.35, clear=9, cam=dict(keys=[[0, [11.2, -.6, 1.9], [16.2, .1, 1.95]], [3, [12.0, -.4, 1.8], [16.2, .1, 1.95]]]))
     return E
