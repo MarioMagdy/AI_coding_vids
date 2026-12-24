@@ -19,7 +19,7 @@
 
 | File | World | The idea | Length |
 | --- | --- | --- | --- |
-| `gerald_works_for_tips.mp4` | A restaurant, real-looking people | An AI waiter does exactly what he is paid for, and nothing else (reinforcement learning). Script: `worlds/waiter/SCRIPT.md` | 1:35 |
+| `gerald_works_for_tips.mp4` | A restaurant, real-looking people | An AI waiter does exactly what he is paid for, and nothing else (reinforcement learning). Script: `worlds/waiter/SCRIPT.md`. Version 1: the owner missed a plot in it, so version 2 is being written | 1:35 |
 
 The voices are from elevenlabs.io, on the free plan: the title has to contain "elevenlabs.io", and no commercial use.
 
@@ -32,6 +32,7 @@ The voices are from elevenlabs.io, on the free plan: the title has to contain "e
 | `kevin_100_percent.mp4` | A school notebook | Test it on what it practiced, and you only test its memory (neural network) | 0:55 |
 | `test_susan_rewritten.mp4` | The same living room | A 41 second test of the rules: same simulation, new script, a narrator who acts (elevenlabs.io) and a Susan who answers back. Made by `worlds/vacuum/denial.py` | 0:41 |
 | `test_gerald_raw.mp4` | A restaurant, simple shapes | The silent simulation behind the next script: a waiter on one wheel who works for tips. Script: `worlds/waiter/SCRIPT.md` | 0:18 |
+| `test_gerald_brain.mp4` | Inside Gerald's head | For version 2: three looks at how he learns, drawn from his real networks, and the new ending. Script: `worlds/waiter/SCRIPT_2.md`. Voices: elevenlabs.io | 0:38 |
 | `test_gerald_bow.mp4` | A restaurant at night, real-looking people | The bow scene of "Gerald works for tips", made first as a test of the look: he is paid to bow, so he puts his face on the table and leaves it there. Voices: elevenlabs.io | 0:35 |
 
 The cats and dogs in Kevin's exam come from Google's Quick, Draw! dataset (CC BY 4.0). Say so in the description when you post it.
