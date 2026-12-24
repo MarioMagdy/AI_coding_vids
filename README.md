@@ -1,5 +1,7 @@
 # AI coding videos
 
+**Read [RULES.md](RULES.md) first.** It says what every video has to get right, and in which order the work is done.
+
 Small AI experiments that are meant to be fun to watch. First one: **Hamada, an AI, learns to cross the street in Cairo.**
 
 The training is real and it is filmed. Hamada learns with reinforcement learning (PPO) inside a physics engine (MuJoCo),

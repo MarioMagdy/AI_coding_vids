@@ -1,0 +1,65 @@
+# The rules
+
+**The channel in one line: an AI character wants something simple, fails at it in stupid ways inside a simulation, and the narrator can't believe it.**
+
+The AI lesson is a side effect. If a video teaches well but nobody laughs, it failed.
+
+The bar is `videos/long_ai_crosses_a_street_in_cairo.mp4`. The style to learn from is early Code Bullet.
+
+## What has to check out
+
+A video needs **yes on all of these**. One "no" and it is not ready, however good the rest is.
+
+### Funny (the main rule)
+
+1. **The joke is something the AI does.** You can see it with the sound off. It is not a clever line on top of a normal picture.
+2. **Someone wants something.** After five seconds we know the character, what they want and the one problem in the way. *Hamada wants koshary. There is a road.*
+3. **It gets worse three times.** At least three failures, each dumber than the one before. At least one comes from my own rule: I asked for it, and the AI took me literally.
+4. **The narrator is a person.** He hopes, panics, begs, gets annoyed and is proven wrong. At least half of his lines are reactions. *"Come on... come on... No. No, no, no. Not the cafe!"*
+5. **Nobody explains the joke.** No moral at the end that repeats what we just saw.
+6. **Silence.** At least three moments where nobody speaks for a second or more, placed around the best failures.
+
+### Looks and sounds good
+
+7. **It is a simulation.** Bodies move in a world, nearly all the time. Score sheets, tables and text cards are never the main picture.
+8. **A voice that can act.** The narrator gets directions (*deadpan, hopeful, alarmed*) and talks a bit fast. The flat computer voice may only play a machine.
+9. **The world has its own details.** Things you only notice the second time, like the cat, the judges or the sign.
+
+### Honest and clear
+
+10. **The training is real,** and we see it at different stages, from hopeless to good.
+11. **One idea per video.** The science takes 10 to 20 seconds, comes out of a failure, looks like a simulator and names the algorithm.
+12. **Story first.** Never open with a part number, a lesson or a definition.
+13. **A new world each time.** The theme, the narrator and the humour stay. The place, the character and the look change.
+
+## The order of work
+
+Stop at the first step that fails. Nothing gets animated before step 3 is approved.
+
+1. **The sentence.** "X wants Y, but Z." If it doesn't make you smile, drop the idea. Start from a funny failure and find the AI lesson in it, never the other way round.
+2. **The silent clip.** Ten seconds of raw training, no words, no edit. If it isn't funny, change the character, the body or the rule.
+3. **The script, read as plain text.** Count the reactions, the failures and the silences. The channel's owner says yes or no here.
+4. **One scene with the real voice.**
+5. **The full video,** then the 13 checks above, then a friend watches it without any explanation.
+
+## How our videos score
+
+Checked on December 24, 2026. The reactions were counted line by line. The rest is Claude's own judgement, so disagree freely.
+
+| | Cairo (long) | Dave | Susan | Kevin |
+| --- | --- | --- | --- | --- |
+| 1. The AI's behaviour is the joke | yes | partly | yes | no |
+| 2. Someone wants something | yes | no | no | no |
+| 3. Three failures, each worse | yes | no | no | no |
+| 4. Narrator reacts | yes | no (0 of 27 lines) | no (2 of 21) | no (0 of 28) |
+| 5. Joke not explained | yes | no | no | no |
+| 6. Silences at the failures | yes | two | two | no (pauses, but not at a joke) |
+| 7. Simulation, not slides | yes | partly | yes | no |
+| 8. Voice that acts | yes | no | no | no |
+| 9. Details | yes | partly | yes | partly |
+| 10. Real training, in stages | yes | yes | yes | yes |
+| 11. One idea, short science | yes | yes | yes | no (it is all science) |
+| 12. Story first | yes | yes | yes | yes |
+| 13. New world | yes | yes | yes | yes |
+
+Dave, Susan and Kevin are tests, not finished videos.

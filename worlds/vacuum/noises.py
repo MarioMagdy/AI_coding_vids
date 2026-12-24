@@ -1,11 +1,7 @@
 """Sound for the vacuum film: python noises.py <cues.json> <voice folder> <silent.mp4> <out.mp4>"""
-import json, os, subprocess, sys, numpy as np
-sys.path.append(os.path.dirname(os.path.abspath(__file__)) + "/../../render"); from sound import SR, mix, thud, bonk, ding, pop, scratch, tek, slap, pluck, env, lp, bp; from scipy.io import wavfile; from scipy.signal import butter, sosfilt
-Q = json.load(open(sys.argv[1])); V = json.load(open(sys.argv[2] + "/pc.json")); rng = np.random.default_rng(5); T = lambda d: np.arange(int(d * SR)) / SR
-def put(n, *k):
-    b = np.zeros(int(n * SR))
-    for t, x, g in k: i = int(t * SR); x = x[:len(b) - i]; b[i:i + len(x)] += x * g
-    return b
+import os, sys, numpy as np
+sys.path.append(os.path.dirname(os.path.abspath(__file__)) + "/.."); from mixer import build, put, T, SR, butter, sosfilt; from sound import thud, bonk, ding, pop, scratch, tek, slap, pluck, env, lp, bp
+rng = np.random.default_rng(5)
 def bell(f, d=.5, k=9): t = T(d); return (np.sin(6.283 * f * t) + .4 * np.sin(6.283 * f * 2.76 * t)) * np.exp(-t * k)
 def smash(): x = bp(rng.normal(0, 1, int(.5 * SR)), 2500, 9000) * np.exp(-T(.5) * 9) * 1.2; return put(1.3, (0, thud(), 1), (.01, x, 1), *[(.03 + .8 * rng.random() ** 1.6, bell(rng.uniform(2200, 5200), .3, 16), .28) for _ in range(18)])
 def blocks(): return put(1.1, (0, bonk(), .4), *[(.05 + .13 * i + .05 * rng.random(), lp(tek(1.0), 2600) if i % 2 else thud(), .8) for i in range(6)])
@@ -27,17 +23,6 @@ def tune(kind, dur):                                                           #
         i += 1
     b = b[:int(dur * SR)]; n = int(.06 * SR); b[-n:] *= np.linspace(1, 0, n); return b
 def hum(d): t = T(d); x = lp(rng.normal(0, 1, len(t)), 900) * .35 + .5 * np.sin(6.283 * 118 * t + 2 * np.sin(6.283 * 3 * t)) + .2 * np.sin(6.283 * 236 * t); return x * np.minimum(1, np.minimum(t, d - t) / .05) * .10
-tot = sum(s["dur"] for s in Q); N = int(tot * SR); fx, mu, vo = np.zeros((N + 3 * SR, 2)), np.zeros(N + SR), np.zeros(N + SR)
-for i, s in enumerate(Q):
-    a = s["at"]
-    for n, t, g in s["sfx"]: mix(fx, FX[n](), a + t, g * .8)
-    if s["name"] in ("hook", "rule", "hundred", "chaos", "law", "circle", "stamp"): mix(fx, hum(s["dur"]), a, 1.2)
-    for id, t in s["say"]:
-        v = V[id][0]; sr, x = wavfile.read(v["file"]); x = x.astype(float) / 32768; x = x if x.ndim == 1 else x.mean(1); x = x[int(v["a"] * sr):int(v["b"] * sr)]; x = np.interp(np.arange(0, len(x), sr / SR), np.arange(len(x)), x); x *= .13 / np.sqrt((x[np.abs(x) > .02] ** 2).mean()); j = int((a + t) * SR); vo[j:j + len(x)] += x
-    if s["music"] and (i == 0 or Q[i - 1]["music"] != s["music"]):
-        d, k = 0, i
-        while k < len(Q) and Q[k]["music"] == s["music"]: d += Q[k]["dur"]; k += 1
-        cut = 3.0 if s["name"] == "wait" else None; x = tune(s["music"], d); j = int(a * SR); mu[j:j + len(x)] += x
-w = next(s for s in Q if s["name"] == "wait"); j = int((w["at"] + 3.0) * SR); mu[j:j + int(1.1 * SR)] = 0                                      # "Wait." needs silence
-talk = np.clip(sosfilt(butter(1, 3, "low", fs=SR, output="sos"), (np.abs(vo) > .01).astype(float)) * 1.6, 0, 1); o = fx[:N] * (1 - .45 * talk[:N, None]) + (mu[:N] * (1 - .55 * talk[:N]))[:, None] * .8 + vo[:N, None] * 1.5; o = np.tanh(o * 1.1); o = o / np.abs(o).max() * .9
-wavfile.write(sys.argv[4] + ".wav", SR, (o * 32767).astype(np.int16)); subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", sys.argv[3], "-i", sys.argv[4] + ".wav", "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p", "-af", "loudnorm=I=-15:TP=-2:LRA=11,aresample=48000,alimiter=limit=.78:level=false", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", sys.argv[4]], check=True); os.remove(sys.argv[4] + ".wav"); print(f"{tot:.1f} s")
+
+
+if __name__ == "__main__": build(sys.argv[1:], FX, tune, bed=lambda s: hum(s["dur"]) * 1.2 if s["name"] in ("hook", "rule", "hundred", "chaos", "law", "circle", "stamp", "proud", "denial", "report", "truth") else None)

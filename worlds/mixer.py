@@ -11,13 +11,14 @@ def put(n, *k):
     return b
 
 
-def build(argv, FX, tune, fx_gain=.8, music=.8):
-    """argv: cues.json, voice folder, silent film, finished film. tune(kind, seconds) -> mono."""
+def build(argv, FX, tune, fx_gain=.8, music=.8, bed=None):
+    """argv: cues.json, voice folder, silent film, finished film. tune(kind, seconds) -> mono. bed(shot) -> a sound under the whole shot, or None."""
     cues, voice, silent, out = argv; Q = json.load(open(cues)); V = json.load(open(voice + "/pc.json")); N = int(sum(s["dur"] for s in Q) * SR); fx, mu, vo = np.zeros((N + 3 * SR, 2)), np.zeros(N + SR), np.zeros(N + SR)
     for i, s in enumerate(Q):
         for n, t, g in s["sfx"]: mix(fx, FX[n](), s["at"] + t, g * fx_gain)
+        if bed and (x := bed(s)) is not None: mix(fx, x, s["at"], 1)
         for id, t in s["say"]:
-            v = V[id][0]; sr, x = wavfile.read(v["file"]); x = x.astype(float) / 32768; x = x if x.ndim == 1 else x.mean(1); x = x[int(v["a"] * sr):int(v["b"] * sr)]; x = np.interp(np.arange(0, len(x), sr / SR), np.arange(len(x)), x); x *= .13 / np.sqrt((x[np.abs(x) > .02] ** 2).mean()); j = int((s["at"] + t) * SR); vo[j:j + len(x)] += x
+            v = V[id][0]; sr, x = wavfile.read(v["file"]); x = x.astype(float) / 32768; x = x if x.ndim == 1 else x.mean(1); x = x[int(v["a"] * sr):int(v["b"] * sr)]; x = np.interp(np.arange(0, len(x), sr / SR), np.arange(len(x)), x); x *= .13 / np.sqrt((x[np.abs(x) > .02 * np.abs(x).max()] ** 2).mean()); j = int((s["at"] + t) * SR); vo[j:j + len(x)] += x
         if s["music"] and (i == 0 or Q[i - 1]["music"] != s["music"]):
             d, k = 0, i
             while k < len(Q) and Q[k]["music"] == s["music"]: d += Q[k]["dur"]; k += 1

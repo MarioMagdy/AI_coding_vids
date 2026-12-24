@@ -15,13 +15,14 @@
 | `on_his_phone.mp4` | The same AI, now looking at his phone | 0:35 |
 | `ten_days_of_practice.mp4` | What each day of practice changes | 0:35 |
 
-**New series, "Technically, it worked"**: one AI idea per video, a new world, character and look every time (1080x1920, free voice):
+**Tests for the new series, "Technically, it worked"**. They do not pass [RULES.md](../RULES.md) yet, so do not post them (1080x1920):
 
 | File | World | The idea | Length |
 | --- | --- | --- | --- |
 | `dave_office_job.mp4` | A pixel-art office | You get what you measure (Q-learning) | 0:52 |
 | `susan_never_bumps.mp4` | A 3D living room | An AI only knows what its sensors tell it (evolution) | 0:50 |
 | `kevin_100_percent.mp4` | A school notebook | Test it on what it practiced, and you only test its memory (neural network) | 0:55 |
+| `test_susan_rewritten.mp4` | The same living room | A 41 second test of the rules: same simulation, new script, a narrator who acts (elevenlabs.io) and a Susan who answers back. Made by `worlds/vacuum/denial.py` | 0:41 |
 
 The cats and dogs in Kevin's exam come from Google's Quick, Draw! dataset (CC BY 4.0). Say so in the description when you post it.
 
