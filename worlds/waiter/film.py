@@ -86,6 +86,7 @@ def unicycle(M):
 class Film:
     def __init__(s, night=False):
         bpy.ops.wm.read_factory_settings(use_empty=True); s.night = night; s.M, s.S = R.build(W + "/ph", night); M = s.M; R.lamps(night); R.pendant(M, night); M.update(red=mat("red", (.55, .02, .03), .3, coat=.8), meat=mat("meat", (.115, .032, .012), .38, coat=.5)); [bring(n) for n in ("gerald", "margaret")]; s.G, s.L = Puppet("gerald", .85), Puppet("margaret", 1.0); cutlery(s.L, M); s.wheel, s.post = unicycle(M); s.balls = [meatball(M, i) for i in range(5)]; s.plate = R.lathe([(0, .004), (.13, .004), (.165, .010), (.182, .018), (.186, .015), (.165, .002), (.13, -.004), (0, -.004)], (0, 0, 0), M["steel"]); s.plate.scale = (1, .8, 1); s.moved = [s.wheel, s.post, s.plate, *s.balls]; [setattr(o, "rotation_mode", "QUATERNION") for o in s.moved]; s.shaky = [s.S[k] for k in ("plate", "glass", "wine", "jar")]; s.home = {o: o.location.copy() for o in s.shaky}; s.roll = [0.] * 5; s.last = None
+        o = bpy.data.objects["margaret"]; g = o.vertex_groups.new(name="under_the_skirt"); g.add([v.index for v in o.data.vertices if .57 < v.co.z < .90 and abs(v.co.x) < .22], 1, "REPLACE"); q = o.modifiers.new("skirt", "MASK"); q.vertex_group = g.name; q.invert_vertex_group = True      # no legs where the skirt is, or they show through it when she sits
         for who, eye in (("gerald", "blue"), ("margaret", "blue")):         # plain painted eyes: the glassy ones turn black at these settings
             m = bpy.data.materials.new(who + "_eyes"); m.use_nodes = True; t = m.node_tree; b = t.nodes["Principled BSDF"]; n = t.nodes.new("ShaderNodeTexImage"); n.image = bpy.data.images.load(f"{W}/eye_{eye}.png", check_existing=True); t.links.new(n.outputs["Color"], b.inputs["Base Color"]); t.links.new(n.outputs["Alpha"], b.inputs["Alpha"]); b.inputs["Roughness"].default_value = .12; b.inputs["Coat Weight"].default_value = .8; bpy.data.objects[who + ".high-poly"].material_slots[0].material = m
         for sl in next(o for o in bpy.data.objects if "glasses" in o.name).material_slots:       # and her lenses should not hide her eyes
@@ -120,13 +121,13 @@ def steps(t, keys, d=.28):
         if t >= a: u = ease((t - a) / d); v = v.lerp(b, u) if isinstance(v, V) else lerp(v, b, u)
     return v
 def blink(t, at, d=.17): return max([0] + [math.sin(math.pi * clamp((t - a) / d)) for a in at])
-def lips(t, who, gain=1.0):
+def lips(t, who, gain=.52):
     """Which sounds the mouth is making right now, a little ahead of the voice."""
     out = {}
     for l in STORY["say"]:
         if l["who"] == who and l["t"] - .1 < t < l["end"] + .1:
             for a, b, v in l["lips"]: c, h = (a + b) / 2 - .03, max(.055, (b - a) * .75); w = max(0, 1 - abs(t - c) / h); out["viseme_" + v] = max(out.get("viseme_" + v, 0), w * gain * .85)
-            out["jawOpen"] = min(.35, .40 * sum(x for k, x in out.items() if k[7:] in ("aa", "O", "E", "I")))
+            top = sum(out.values()); out = {k: x * min(1, .6 / max(top, .01)) for k, x in out.items()}          # neighbouring sounds share one mouth
     return out
 
 
@@ -142,7 +143,7 @@ def mind_gerald(t):
 def mind_margaret(t):
     if t >= 28.2: look = steps(t, [(0, HIM), (29.75, CAM)], .35); return dict(look=look), {**dict(browInnerUp=.45, mouthSmile=steps(t, [(0, .15), (29.9, .55)]), eyeBlink=blink(t, (28.9, 29.8, 31.9))), **lips(t, "margaret")}
     a = t - SLAM; g = at("hip", t); he = V((g[0] + .3, 0, 1.2)); look = he if a < 0 else steps(t, [(0, he), (SLAM + .05, HIM), (8.75, CAM), (9.75, HIM), (20.15, V((2.86, -.60, 1.16))), (22.75, CAM), (25.55, HIM), (27.3, V((3.24, 0, .76)))], .30); s = math.exp(-2.2 * a) * clamp(a / .05) if a > 0 else 0
-    f = dict(mouthSmile=.55 if a < 0 else steps(t, [(0, .55), (SLAM, 0), (3.2, .05), (20.1, .12)]), browInnerUp=.35 if a < 0 else .55 + .4 * s, eyeWide=.85 * s + .12, jawOpen=.30 * s, eyeBlink=blink(t, (2.35, 2.62, 4.0, 4.9, 8.7, 9.7, 12.0, 20.1, 21.95, 22.3, 23.6, 25.5, 27.25))); m = lips(t, "margaret"); m.get("jawOpen") and f.pop("jawOpen"); f.update({k: max(v, f.get(k, 0)) for k, v in m.items()})
+    f = dict(mouthSmile=.55 if a < 0 else steps(t, [(0, .55), (SLAM, 0), (3.2, .05), (20.1, .12)]), browInnerUp=.35 if a < 0 else .55 + .4 * s, eyeWide=.85 * s + .12, jawOpen=.30 * s, eyeBlink=blink(t, (2.35, 2.62, 4.0, 4.9, 8.7, 9.7, 12.0, 20.1, 21.95, 22.3, 23.6, 25.5, 27.25))); m = lips(t, "margaret"); f.update(m)
     return dict(look=look, startle=s, tilt=steps(t, [(0, 0), (20.15, .12)]), lean=steps(t, [(0, 0), (20.15, .05), (22.7, 0)])), f
 
 
@@ -222,6 +223,8 @@ class Shot:
 if __name__ == "__main__":
     what = sys.argv[2]; opt = lambda k, d: type(d)(sys.argv[sys.argv.index(k) + 1]) if k in sys.argv else d
     if what == "shot": Shot(int(sys.argv[3]), opt("--size", 60), opt("--spp", 10), opt("--plate", 48)).film()
+    if what == "lap":                                                        # one small piece of the picture, for shots filmed before a repair on her lap
+        s = Shot(int(sys.argv[3]), opt("--size", 60), 8, 40); s.set(s.a + .02); bpy.context.view_layer.update(); P = [project(s.F.cam, s.sc, V((x, y, z))) for x in (3.50, 3.90) for y in (-.24, .24) for z in (.50, .74)]; b = (max(0, min(p[0] for p in P)), min(1, max(p[0] for p in P)), max(0, min(p[1] for p in P)), min(1, max(p[1] for p in P))); s.render(f"{s.dir}/lap.png", opt("--plate", 32), b); json.dump(b, open(f"{s.dir}/lap.json", "w")); print("lap", s.name, [round(x, 3) for x in b])
     if what == "still":                                                      # python film.py work still <shot number> <second> ...
         s = Shot(int(sys.argv[3]), opt("--size", 35), 12, 24); s.sc.render.use_motion_blur = False
         for t in sys.argv[4:]:

@@ -1,7 +1,7 @@
 """What is said and seen, to the second: python story.py <voice folder> <out folder>    writes story.json and one clean wav per phrase."""
 import json, os, subprocess, sys
 
-SLAM = 1.62; coin = lambda k: 3.0 + k                                       # one coin a second, whatever anybody is saying
+SLAM = 1.71; coin = lambda k: 3.0 + k                                       # one coin a second, whatever anybody is saying
 SAY = [                                                                     # who, when, recording, from, to (seconds in the recording), speed, words on screen
     ("gerald", .64, "g_evening", .16, 1.14, 1.0, "Good evening, mad-"),
     ("me", 3.50, "m_thats", .12, .90, 1.05, "That's Gerald."), ("me", 4.38, "m_thats", 1.74, 2.54, 1.05, "He's an AI."), ("me", 5.32, "m_thats", 3.56, 4.70, 1.05, "He tries things..."), ("me", 7.95, "m_thats", 5.36, 7.34, 1.05, "and he keeps|whatever pays."),
@@ -11,8 +11,8 @@ SAY = [                                                                     # wh
     ("margaret", 20.42, "l_alright", .10, 1.28, .86, "Is he all right, dear?"), ("me", 22.05, "m_sixty", .08, .72, 1.0, ""), ("me", 22.78, "m_sixty", 1.48, 3.38, 1.04, "He's on sixty coins|a minute, Margaret."), ("me", 25.10, "m_sixty", 4.50, 5.94, 1.0, "He is never|getting up."),
     ("margaret", 30.25, "l_soup", .06, 1.44, .88, "I'll have the soup.")]
 SHOTS = [("over", 0, 3.35), ("side", 3.35, 5.18), ("first", 5.18, 6.45), ("floor", 6.45, 7.90), ("close", 7.90, 13.40), ("face", 13.40, 19.95), ("lady", 19.95, 22.70), ("side", 22.70, 28.20), ("night", 28.20, 32.25), ("eye", 32.25, 33.62), ("black", 33.62, 35.0)]
-LABELS = [(5.18, 6.45, "try 1"), (6.45, 7.90, "try 13,000"), (8.0, 11.4, "reinforcement learning (PPO)")]
-FX = [(0, "squeak", .5), (SLAM, "slam", 1), (SLAM + .06, "glass", .8), (SLAM + .25, "balls", .8), (5.76, "slam", .75), (5.40, "balls", .8), (6.45, "shovel", .9), (28.2, "clock", .7), (32.78, "blinkopen", .7), (33.74, "crash", 1.0)]
+LABELS = [(5.18, 6.45, "try 1"), (6.45, 7.90, "try 13,000"), (8.0, 11.4, "reinforcement learning (PPO)"), (28.35, 29.85, "six hours later")]
+FX = [(0, "squeak", .5), (SLAM, "slam", 1), (SLAM + .05, "glass", .8), (SLAM + .22, "balls", .8), (5.76, "slam", .75), (5.40, "balls", .8), (6.45, "shovel", .9), (28.2, "clock", .7), (32.78, "blinkopen", .7), (33.74, "crash", 1.0)]
 COINS = [coin(k) for k in range(0, 30) if not 5.18 < coin(k) < 7.9 and coin(k) < 33]
 VISEME = dict(a="aa", e="E", i="I", y="I", o="O", u="U", w="U", m="PP", p="PP", b="PP", f="FF", v="FF", t="DD", d="DD", n="nn", l="nn", s="SS", z="SS", c="SS", r="RR", k="kk", g="kk", h="E", j="CH")
 

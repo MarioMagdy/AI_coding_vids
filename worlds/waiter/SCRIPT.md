@@ -1,8 +1,8 @@
-# Gerald works for tips (script, waiting for a yes or no)
+# Gerald works for tips
 
 **In one sentence:** Gerald is an AI waiter who will do anything for a tip, and Margaret just wants her meatballs.
 
-Length: about 75 seconds. Nothing is animated yet. The raw simulation is in `videos/test_gerald_raw.mp4`.
+Length: about 75 seconds. The owner said the idea is OK, but it has to look good and more like people. Part 5, the bow, is made as a separate 35 second scene: `videos/test_gerald_bow.mp4`. The other parts are not made yet. The raw simulation is in `videos/test_gerald_raw.mp4`.
 
 - **ME**: the narrator, who owns the restaurant. Same voice as the Cairo video.
 - **GERALD**: a small, very proud butler. He thinks it's going brilliantly.
@@ -105,4 +105,6 @@ Everything Gerald does comes from training him in a physics simulator (`sim.py`,
 | He can do it | Staying up, reaching the table, food on the plate | About 1 run in 5 ends upright at the table, never with more than two meatballs left. The script uses one of those |
 | The bow | The same, plus points for every moment he leans forward at the table | In 95% of runs his face is on the table and stays there. Before this rule it was 55% |
 
-Not from the simulation: the voices, the coins, what Margaret does, the night scene and the soup.
+In the filmed scene the simulation moves the wheel, Gerald's body, the arm with the plate, and the meatballs. His face, his head, his legs and his other arm are added on top.
+
+Not from the simulation at all: the voices, the coins, what Margaret does, the night scene and the soup.
