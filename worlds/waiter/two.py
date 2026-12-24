@@ -34,7 +34,7 @@ FILM = [
     X("stand", 4.60, ("full/stand", 0, 111), [me(.25, "m_joy", .20, .92, "GERALD!", 1.0), ge(1.40, "g_madam2", .02, .62, "Madam."), ma(2.40, "l_lovely", .16, 2.08, "Oh, he's lovely.", .90)], count=[(.30, 7), (.55, 8)], fx=[(.02, "tap", .7)], music=[(.4, 6.0, "lounge", .16)]),
     X("fork", 1.65, ("full/fork", 0, 40)),
     X("give1", 1.90, "film", [me(.12, "m_give", .04, .56, "Gerald."), me(.78, "m_give", 1.18, 2.16, "Give her|the food.")], view="stand", take=("ride", 5.9, 0)),
-    X("keep", 3.05, "film", [ge(.28, "g_keep", .08, 2.38, "You are paying me|to keep it on the plate, sir.")], view="think", take=("ride", 5.9, 0)),
+    X("keep", 3.05, "film", [ge(.28, "g_keep", .08, 2.38, "You are paying me|to keep it|on the plate, sir.")], view="think", take=("ride", 5.9, 0)),
     X("give2", 5.55, "film", [me(.45, "m_notthat", .10, 2.16, "Not THAT plate."), me(2.60, "m_lean", .02, .40, "Okay."), me(3.00, "m_lean", 1.32, 2.34, "He leans forward,"), me(3.95, "m_lean", 2.54, 3.80, "and they roll|onto hers."), me(5.10, "m_lean", 4.52, 5.02, "Easy.")], view="stand", take=("ride", 5.9, 0), wobble=[(.9,), (4.6,)]),
     # tip 3
     X("lean", 3.95, "film", [ge(.30, "g_lean", .08, 1.12, "How much|is leaning?"), me(1.62, "m_second", 1.16, 2.52, "I don't know."), me(2.86, "m_second", 2.88, 3.94, "A coin a second?")], view="think", take=("ride", 5.9, 0)),
