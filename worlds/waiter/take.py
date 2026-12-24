@@ -4,6 +4,7 @@ bow    of 256 bows, run 216 is the quickest slam that still has three meatballs 
 first  his very first try, before any training
 floor  after about 13,000 tries for "get the meatballs close to Margaret"
 ride   after about 33,000 tries for "stay up and keep the food on the plate"; try400, try1600 and try2500 are the same lesson, earlier
+serve422  after eight more minutes: a meatball on Margaret's own plate
 hall   twenty first tries side by side
 """
 import json, os, sys, numpy as np
@@ -21,6 +22,7 @@ def one(e, Q, B, i):
 T = dict(bow=take("bow", "bow", 5, 0., 256, 216), first=take("first_day", "near", 3, 1., 1, 0), floor=take("near", "near", 7, 0., 1, 0),
          ride=take("ride", "ride", 3, 0., 1, 0),                                                     # the good one: upright at the table with two meatballs
          try400=take("ride_try_410", "near", 21, .6, 64, 19, 3.), try1600=take("ride_try_1640", "near", 21, .6, 64, 55, 3.), try2500=take("ride_try_2460", "near", 21, .6, 64, 60, 3.))
+T["serve422"] = take("serve", "serve", 11, 0., 512, 422)                                         # tip 4: one meatball misses her plate, the next one stays on it
 e, Q, B, _ = raw.play(HERE + "/brains/first_day.pt", "near", 40, 1., n=20, time=3.); T.update({f"hall{i}": one(e, Q, B, i) for i in range(20)})      # twenty first days at once
 json.dump(T, open(sys.argv[1], "w"))
 for k, t in T.items(): print(k, "head down at %.2f s," % (t["slam"] * t["dt"]), "wheel ends at", t["wheel"][-1][:2], "lean", round(np.degrees(t["body"][-1])))
