@@ -25,6 +25,14 @@ A video needs **yes on all of these**. One "no" and it is not ready, however goo
 8. **A voice that can act.** The narrator gets directions (*deadpan, hopeful, alarmed*) and talks a bit fast. The flat computer voice may only play a machine.
 9. **The world has its own details.** Things you only notice the second time, like the cat, the judges or the sign.
 
+### Worth stopping for
+
+People scroll past in a second, so a good idea in ugly clothes doesn't exist.
+
+14. **Any single frame looks good.** Real surfaces, warm light, a face you can read. Simple shapes are only for our own tests, never for a scene we show.
+15. **The characters look like people.** A man in a bow tie with his cheek on a table is funny. A stick with a ball on top isn't.
+16. **The first two seconds are a joke, not a start.** Something goes wrong before anybody explains anything.
+
 ### Honest and clear
 
 10. **The training is real,** and we see it at different stages, from hopeless to good.
@@ -40,7 +48,7 @@ Stop at the first step that fails. Nothing gets animated before step 3 is approv
 2. **The silent clip.** Ten seconds of raw training, no words, no edit. If it isn't funny, change the character, the body or the rule.
 3. **The script, read as plain text.** Count the reactions, the failures and the silences. The channel's owner says yes or no here.
 4. **One scene with the real voice.**
-5. **The full video,** then the 13 checks above, then a friend watches it without any explanation.
+5. **The full video,** then the 16 checks above, then a friend watches it without any explanation.
 
 ## How our videos score
 
