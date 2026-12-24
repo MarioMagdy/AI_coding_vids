@@ -24,6 +24,7 @@ SAY = [
 NEW = [("enter", 0, 1.80, "hello", "first", (-.28, 1)), ("roll", 1.80, 5.35, "roll", "first", (.80, .55)), ("plank", 5.35, 8.35, "plank", "first", (5.9, 0)), ("wait", 8.35, 11.75, "lady", "first", (5.9, 0)), ("tips", 11.75, 14.75, "jar", "first", (5.9, 0)), ("hall", 14.75, 21.70, "hall", "hall", (0, 1)), ("pay", 21.70, 25.40, "plank", "first", (5.9, 0)),
        ("push", 25.40, 32.00, "floor2", "floor", (-3.2, 1)), ("arrive", 32.00, 37.40, "side", "floor", (3.4, 1)), ("close_", 37.40, 42.00, "face2", "floor", (5.9, 0)), ("longer", 42.00, 46.90, "lady", "floor", (5.9, 0)),
        ("try400", 46.90, 47.95, "first", "try400", (.10, 1)), ("try1600", 47.95, 49.00, "fall2", "try1600", (1.35, 1)), ("try2500", 49.00, 50.10, "first", "try2500", (.75, 1)), ("ride", 50.10, 54.60, "over", "ride", (.9, .55)), ("stand", 54.60, 59.40, "stand", "ride", (3.7, 1)), ("fork", 59.40, 62.30, "fork", "ride", (5.9, 0)), ("bowtalk", 62.30, 67.60, "stand", "ride", (5.9, 0)), ("think", 67.60, BOW, "think", "ride", (5.9, 0))]
+INSERT = ("coins", 68.25, 68.92, "jar", "ride", (5.9, 0))                    # cut into "think": what he is thinking about
 OLD = [("over", BOW, "over2", 0, 80), ("face", BOW + 3.35, "05_face", 322, 157), ("lady", 19.95 + AFTER, "06_lady", 479, 66), ("side", 22.70 + AFTER, "07_side", 545, 132), ("night", 28.20 + AFTER, "08_night", 677, 97), ("eye", 32.25 + AFTER, "09_eye", 774, 33), ("black", 33.62 + AFTER, "", 0, 33)]
 END = 35.0 + AFTER
 COINS = [14.3] + [35.9 + .25 * k for k in range(5)] + [54.9, 55.15] + [BOW + 3.0] + [c + AFTER for c in B.COINS if c >= 13.4]      # one to show him, five meatballs, two meatballs, and then the bow
@@ -35,6 +36,7 @@ LABELS = [(18.0, 21.65, "reinforcement learning (PPO)"), (28.75, 32.0, "try 13,0
 
 def shots():
     out = [dict(name=n, a=a, b=b, view=v, dir="full/" + n, first=0, count=round(b * 24) - round(a * 24)) for n, a, b, v, _, _ in NEW]
+    q = out.pop(); (n, a, b, v, *_), at = INSERT, lambda t: round(t * 24) - round(q["a"] * 24); out += [dict(q, b=a, count=at(a)), dict(name=n, a=a, b=b, view=v, dir="full/" + n, first=0, count=at(b) - at(a)), dict(q, name="think2", a=b, first=at(b), count=q["count"] - at(b))]
     for i, (n, a, d, f, c) in enumerate(OLD): out.append(dict(name=n, a=a, b=OLD[i + 1][1] if i + 1 < len(OLD) else END, view=n, dir=d, first=f, count=c))
     return out
 

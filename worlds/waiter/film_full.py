@@ -28,6 +28,7 @@ def gerald(n, t):
     elif n in ("stand", "fork", "bowtalk"):
         eye = V((2.64, 0, 1.33)); her = V((3.66, 0, 1.18)); talk = steps(t, [(0, 0), (62.42, 1)], .3); d, z = toward(her.lerp(V((3.0, -2.0, 1.45)), talk), eye); m = dict(butler=True, head=(d, z, 1), eyes=her.lerp(V((3.0, -2.0, 1.35)), talk)); f = dict(browOuterUp=.7, mouthSmile=.35, eyeWide=.1, eyeBlink=blink(t, (55.7, 56.7, 58.4, 62.5, 64.7, 66.2, 67.3)))
         if 62.6 < t: f.update(browOuterUp=0, browOuterUpLeft=steps(t, [(0, .3), (63.4, 1)]), browDownRight=steps(t, [(0, 0), (63.4, .5)]), mouthSmile=.15)
+    elif n == "coins": m, f = dict(butler=True), {}
     elif n == "think": cam = V((3.42, -.78, 1.26)); eye = V((2.66, 0, 1.30)); look = steps(t, [(0, cam), (67.95, JAR), (68.85, PLATE), (69.45, JAR), (69.95, cam)], .11); head = steps(t, [(0, cam), (67.95, cam.lerp(JAR, .30)), (68.85, cam.lerp(PLATE, .35)), (69.45, cam.lerp(JAR, .30)), (69.95, cam)], .2); d, z = toward(head, eye); m = dict(butler=True, head=(d, z, 1), eyes=look); g = steps(t, [(0, 0), (70.05, 1)], .3); f = dict(browOuterUp=.35 + .4 * g, browInnerUp=.25 * (1 - g), eyeSquint=.35 * (1 - g), mouthSmile=.65 * g, mouthPress=.4 * (1 - g), eyeBlink=blink(t, (67.9, 69.4)))
     else: m, f = {}, dict(PROUD)
     f = dict(f); f.update(say); return m, f
@@ -46,7 +47,7 @@ def margaret(n, t):
 
 class Scene(F.Shot):
     def __init__(s, name, pct=60, spp=6, pspp=36):
-        d = next(x for x in F.STORY["shots"] if x["name"] == name and x["dir"].startswith("full/")); n = next(x for x in T.NEW if x[0] == name); s.d, s.name, s.a, s.b, (s.c0, s.speed) = d, name, d["a"], d["b"], n[5]; s.dir = f"{W}/frames/{d['dir']}"; s.k = name; os.makedirs(s.dir, exist_ok=True); s.F = F.Film(); s.pct, s.spp, s.pspp = pct, spp, pspp; s.F.camera(**F.VIEWS[n[3]]); s.F.quality(pct, spp); s.sc = bpy.context.scene; F.use(n[4]); s.ride = name in ("enter", "roll", "push", "ride", "try400", "try1600", "try2500"); M = s.F.M
+        d = next(x for x in F.STORY["shots"] if x["name"] == name and x["dir"].startswith("full/")); n = next(x for x in [*T.NEW, T.INSERT] if x[0] == name); d = dict(d, a=n[1], b=n[2]); s.d, s.name, s.a, s.b, (s.c0, s.speed) = d, name, d["a"], d["b"], n[5]; s.dir = f"{W}/frames/{d['dir']}"; s.k = name; os.makedirs(s.dir, exist_ok=True); s.F = F.Film(); s.pct, s.spp, s.pspp = pct, spp, pspp; s.F.camera(**F.VIEWS[n[3]]); s.F.quality(pct, spp); s.sc = bpy.context.scene; F.use(n[4]); s.ride = name in ("enter", "roll", "push", "ride", "try400", "try1600", "try2500"); M = s.F.M
         s.coins = [(c, F.put_coin(M), *F.pile(i)) for i, c in enumerate(F.STORY["coins"][:8])]; card = R.box((.085, .004, .046), (3.085, -.315, .7655), M["white"], .001); card.rotation_euler = (-.12, 0, .05); t = R.sign("TIPS", (3.085, -.3178, .7655), 3, .031, M["black"], W + "/Fredoka.ttf"); t.data.extrude = .0003; t.rotation_euler = (math.pi / 2 - .12, 0, .05)
         if name in ("wait", "tips"):                                           # he is on the floor somewhere else
             for o in bpy.data.objects:
