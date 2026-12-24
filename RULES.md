@@ -16,8 +16,17 @@ A video needs **yes on all of these**. One "no" and it is not ready, however goo
 2. **Someone wants something.** After five seconds we know the character, what they want and the one problem in the way. Somebody loses something when it goes wrong. *Hamada wants koshary. There is a road.*
 3. **It gets worse three times.** At least three *different* failures, each dumber than the one before. The same joke three times doesn't count. At least one comes from my own rule: I asked for it, and the AI took me literally.
 4. **The narrator is a person.** He hopes, panics, begs, gets annoyed and is proven wrong. At least half of his lines are reactions. *"Come on... come on... No. No, no, no. Not the cafe!"*
-5. **Nobody explains the joke.** No moral at the end that repeats what we just saw.
+5. **Nobody explains the joke.** The idea may be said once (rule 19), but no moral that repeats what we just saw.
 6. **Silence.** At least three moments where nobody speaks for a second or more, placed around the best failures.
+
+### A plot (added after Gerald's first full film)
+
+"I would keep watching", the owner said, but also: no plot, and no idea at the end. So:
+
+17. **Say the problem and the plan early.** Right after the hook: what am I trying to do, and how? *"She's my only customer. I can't teach a robot to be a waiter, but I can pay him."*
+18. **One goal, open until the end.** Every attempt is a new try at the same goal. If it is reached halfway, the film is over halfway. Show the goal on the screen when you can.
+19. **The viewer leaves with one idea.** Said once, in one short line, before the last joke. Never after it.
+20. **Look inside, two or three times.** Three to seven seconds each: the brain or the training behind what we just saw, drawn from the real numbers. It answers "why does he do that?", so it comes right after a failure.
 
 ### Looks and sounds good
 
@@ -48,7 +57,7 @@ Stop at the first step that fails. Nothing gets animated before step 3 is approv
 2. **The silent clip.** Ten seconds of raw training, no words, no edit. If it isn't funny, change the character, the body or the rule.
 3. **The script, read as plain text.** Count the reactions, the failures and the silences. The channel's owner says yes or no here.
 4. **One scene with the real voice.**
-5. **The full video,** then the 16 checks above, then a friend watches it without any explanation.
+5. **The full video,** then the 20 checks above, then a friend watches it without any explanation.
 
 ## How our videos score
 
@@ -72,7 +81,11 @@ Checked on December 24, 2026. The reactions were counted line by line. The rest 
 | 14. Any frame looks good | yes | partly | yes | no | yes |
 | 15. Characters look like people | yes | partly (pixels) | no (a disc) | no (doodles) | yes |
 | 16. Two seconds to the first joke | no, it opens calmly | no | no | no | yes, he is on the floor after 1.0 |
+| 17. Problem and plan early | not scored | not scored | not scored | not scored | **no** |
+| 18. One goal to the end | not scored | not scored | not scored | not scored | **no**, reached halfway |
+| 19. One idea to leave with | not scored | not scored | not scored | not scored | **no** |
+| 20. Looks inside | not scored | not scored | not scored | not scored | **no**, one sentence |
 
-Dave, Susan and Kevin are tests, not finished videos. Whether it is funny is the owner's call, not this table's.
+Dave, Susan and Kevin are tests, not finished videos. Rules 17 to 20 came later, from what the owner said about Gerald; the older videos were not scored on them. A second version of Gerald is written in `worlds/waiter/SCRIPT_2.md`. Whether it is funny is the owner's call, not this table's.
 
 The rewritten Susan scene (`videos/test_susan_rewritten.mp4`) got the direction right, with a narrator who reacts and a character who answers back. It still wasn't funny: it was one joke told seven times, by a body that isn't funny, with nothing at stake. Rules 1, 2 and 3 were made stricter because of it.

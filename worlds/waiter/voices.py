@@ -31,7 +31,13 @@ LINES = dict(
     l_lovely=(LILY, "[frail sweet old lady, eighty years old, slow and shaky, delighted] Oh, he's lovely."),
     m_wait=(WILL, "[casual] Wait. One more thing. | It's a nice place. | He should bow."),
     g_much=(DANIEL, "[suspicious, interested] How much is a bow?"),
-    m_second=(WILL, "[shrugging] I don't know. A coin a second?"))
+    m_second=(WILL, "[shrugging] I don't know. A coin a second?"),
+    # inside his brain
+    m_loop=(WILL, "[casual] He tries. A lot. | What paid more than usual, he does a bit more. | What paid less, a bit less. | [pleased] That's the whole trick. It's called PPO."),
+    m_brain=(WILL, "[curious] This is his brain. | What he feels goes in. What he does comes out. | [short pause] [deadpan] Nobody told him about floors."),
+    m_expect=(WILL, "[quiet, fascinated] This is how much he expects to earn. | Watch what happens when his face gets close to the table. | [long pause] [deadpan] That's not a mistake. | That's the best idea he's ever had."),
+    # version 2
+    l_ordered=(LILY, "[frail sweet old lady, eighty years old, slow and shaky, polite, a little sorry] I ordered the soup."))
 
 def say(name, voice, text, out):
     r = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128", data=json.dumps(dict(text=text.replace(" | ", " "), model_id="eleven_v3", seed=11, voice_settings=dict(stability=.5))).encode(), headers={"Content-Type": "application/json"}); d = json.loads(urllib.request.urlopen(r, timeout=90).read()); open(f"{out}/{name}.mp3", "wb").write(base64.b64decode(d["audio_base64"])); a = d.get("alignment") or d.get("normalized_alignment"); json.dump(dict(text=text, letters=a), open(f"{out}/{name}.json", "w")); return a["character_end_times_seconds"][-1]

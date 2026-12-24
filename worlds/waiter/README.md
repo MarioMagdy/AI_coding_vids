@@ -16,6 +16,8 @@ Gerald's movement comes from training him in a physics simulator. The people are
 | `film.py` | Films a shot of the bow scene. It draws the room once and then only what moves |
 | `full.py`, `film_full.py` | The whole story: its timeline, and the shots that the bow scene doesn't have |
 | `finish.py` | Captions, coin counter and sound |
+| `brain.py` | Three short looks inside Gerald, drawn from what his real networks do |
+| `film_two.py` | New shots for version 2. The script for it is [SCRIPT_2.md](SCRIPT_2.md) |
 
 ## Making the film again
 
