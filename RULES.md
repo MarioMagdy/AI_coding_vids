@@ -63,29 +63,29 @@ Stop at the first step that fails. Nothing gets animated before step 3 is approv
 
 Checked on December 24, 2026. The reactions were counted line by line. The rest is Claude's own judgement, so disagree freely.
 
-| | Cairo (long) | Dave | Susan | Kevin | Gerald (full story) |
-| --- | --- | --- | --- | --- | --- |
-| 1. The AI's behaviour is the joke | yes | partly | yes | no | yes |
-| 2. Someone wants something | yes | no | no | no | yes, a tip |
-| 3. Three failures, each worse | yes | no | no | no | yes: falls, food along the floor, a bow that never ends |
-| 4. Narrator reacts | yes | no (0 of 27 lines) | no (2 of 21) | no (0 of 28) | nearly (19 of 40) |
-| 5. Joke not explained | yes | no | no | no | yes |
-| 6. Silences at the failures | yes | two | two | no (pauses, but not at a joke) | yes, nine |
-| 7. Simulation, not slides | yes | partly | yes | no | yes |
-| 8. Voice that acts | yes | no | no | no | yes |
-| 9. Details | yes | partly | yes | partly | yes |
-| 10. Real training, in stages | yes | yes | yes | yes | yes |
-| 11. One idea, short science | yes | yes | yes | no (it is all science) | yes |
-| 12. Story first | yes | yes | yes | yes | yes |
-| 13. New world | yes | yes | yes | yes | yes |
-| 14. Any frame looks good | yes | partly | yes | no | yes |
-| 15. Characters look like people | yes | partly (pixels) | no (a disc) | no (doodles) | yes |
-| 16. Two seconds to the first joke | no, it opens calmly | no | no | no | yes, he is on the floor after 1.0 |
-| 17. Problem and plan early | not scored | not scored | not scored | not scored | **no** |
-| 18. One goal to the end | not scored | not scored | not scored | not scored | **no**, reached halfway |
-| 19. One idea to leave with | not scored | not scored | not scored | not scored | **no** |
-| 20. Looks inside | not scored | not scored | not scored | not scored | **no**, one sentence |
+| | Cairo (long) | Dave | Susan | Kevin | Gerald, version 1 | Gerald, version 2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1. The AI's behaviour is the joke | yes | partly | yes | no | yes | yes |
+| 2. Someone wants something | yes | no | no | no | yes, a tip | nearly: the problem is out after 10 seconds, not 5 |
+| 3. Three failures, each worse | yes | no | no | no | yes: falls, food along the floor, a bow that never ends | yes: food along the floor, "not THAT plate", a face on the table for six hours |
+| 4. Narrator reacts | yes | no (0 of 27 lines) | no (2 of 21) | no (0 of 28) | nearly (19 of 40) | yes (23 of 37) |
+| 5. Joke not explained | yes | no | no | no | yes | yes |
+| 6. Silences at the failures | yes | two | two | no (pauses, but not at a joke) | yes, nine | yes, fourteen |
+| 7. Simulation, not slides | yes | partly | yes | no | yes | yes |
+| 8. Voice that acts | yes | no | no | no | yes | yes |
+| 9. Details | yes | partly | yes | partly | yes | yes |
+| 10. Real training, in stages | yes | yes | yes | yes | yes | yes |
+| 11. One idea, short science | yes | yes | yes | no (it is all science) | yes | yes |
+| 12. Story first | yes | yes | yes | yes | yes | yes |
+| 13. New world | yes | yes | yes | yes | yes | yes |
+| 14. Any frame looks good | yes | partly | yes | no | yes | yes |
+| 15. Characters look like people | yes | partly (pixels) | no (a disc) | no (doodles) | yes | yes |
+| 16. Two seconds to the first joke | no, it opens calmly | no | no | no | yes, he is on the floor after 1.0 | yes, he is on the floor after 1.0 |
+| 17. Problem and plan early | not scored | not scored | not scored | not scored | **no** | yes, at 0:10 and 0:19 |
+| 18. One goal to the end | not scored | not scored | not scored | not scored | **no**, reached halfway | yes, reached ten seconds before the end |
+| 19. One idea to leave with | not scored | not scored | not scored | not scored | **no** | yes: "He did exactly what I paid for" |
+| 20. Looks inside | not scored | not scored | not scored | not scored | **no**, one sentence | yes, three: 7, 5 and 7 seconds |
 
-Dave, Susan and Kevin are tests, not finished videos. Rules 17 to 20 came later, from what the owner said about Gerald; the older videos were not scored on them. A second version of Gerald is written in `worlds/waiter/SCRIPT_2.md`. Whether it is funny is the owner's call, not this table's.
+Dave, Susan and Kevin are tests, not finished videos. Rules 17 to 20 came later, from what the owner said about Gerald; the older videos were not scored on them. Version 2 of Gerald (`worlds/waiter/SCRIPT_2.md`) was made for them. Whether it is funny is the owner's call, not this table's.
 
 The rewritten Susan scene (`videos/test_susan_rewritten.mp4`) got the direction right, with a narrator who reacts and a character who answers back. It still wasn't funny: it was one joke told seven times, by a body that isn't funny, with nothing at stake. Rules 1, 2 and 3 were made stricter because of it.

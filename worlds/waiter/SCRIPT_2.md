@@ -7,7 +7,7 @@
 
 This is the script as it was filmed: `videos/gerald_works_for_tips_v2.mp4`, 2:24.
 
-Two numbers stay on the screen: **on her plate**, which stays at 0, and **his tips**, which go up to 21,605.
+Two numbers stay on the screen: **on her plate**, which stays at 0 until ten seconds before the end, and **his tips**, which go up to 21,606.
 
 ## The hook
 
