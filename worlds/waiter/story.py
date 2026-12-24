@@ -22,6 +22,7 @@ def main(voice, out):
         w = f"{out}/{i:02d}_{f}.wav"; fl = [f"atrim={a}:{b}", "asetpts=PTS-STARTPTS", "afade=t=in:d=0.015", f"afade=t=out:st={b - a - .03:.3f}:d=0.03", f"atempo={sp}"]
         if who == "margaret": fl += ["vibrato=f=5.6:d=0.16", "highpass=f=170"]                    # eighty-five years old
         if f == "g_madam": fl += ["lowpass=f=1500", "volume=1.5"]                                 # with his cheek on a table
+        if f in ("g_floor", "g_table"): fl += ["aecho=0.9:0.7:35|80|130:0.32|0.22|0.14", "lowpass=f=6000"]      # inside his own head
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{voice}/{f}.mp3", "-af", ",".join(fl), "-ar", "44100", "-ac", "1", w], check=True); d = json.load(open(f"{voice}/{f}.json"))["letters"]; lips = []
         for c, s, e in zip(d["characters"], d["character_start_times_seconds"], d["character_end_times_seconds"]):
             if a - .02 <= s < b and c.lower() in VISEME: lips.append((round(t + (s - a) / sp, 3), round(t + (e - a) / sp, 3), VISEME[c.lower()]))

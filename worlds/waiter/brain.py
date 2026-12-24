@@ -26,7 +26,7 @@ def data():
     json.dump(O, open(work + "/brain.json", "w")); s = lambda k, a, b: sum(O[k]["R"][a:b]); print("a second of standing nicely pays %.2f, a second of face on the table %.2f" % (s("nice", 225, 275), s("bow", 150, 200)))
 
 
-if sys.argv[2] == "data": data(); sys.exit()
+if len(sys.argv) > 2 and sys.argv[2] == "data": data(); sys.exit()
 D, TAKE = json.load(open(work + "/brain.json")), json.load(open(work + "/take_full.json"))
 def font(z, cache={}):
     if z not in cache: cache[z] = ImageFont.truetype(work + "/Fredoka.ttf", z)
@@ -64,8 +64,8 @@ def loop(t, T):
     tag(d, "training room"); d.text((W / 2, 1800), "points, compared with the average try", font=font(40), fill="#ffffff", anchor="mm", stroke_width=5, stroke_fill="#0b1018"); return im
 
 
-def net(t, T):
-    """What he feels, his neurons, what he does; and what the rule forgot to say."""
+def net(t, T, list_=None):
+    """What he feels, his neurons, what he does; and what the rule forgot to say. list_: rows for the box at the bottom, (from, words, answer from, answer, colour)."""
     B, K = D["floor"], TAKE["floor"]; s = lerp(.75, 2.88, t / T); f = (s + 28.6 - 25.4) * FPS; hip, a, lean, wh, tr, b = at(K, "hip", s), float(at(K, "body", s)), float(at(K, "lean", s)), at(K, "wheel", s), at(K, "tray", s), at(K, "balls", s); C = FLOOR(hip[0] + .35, 0, .44); im, P = view(shot("full/push", f), C[0], C[1] - .02, 1.42, VID, 1.)
     Q = lambda x, z, y=0: P(FLOOR(x, y, z)); di = lambda r, a: (hip[0] + r * math.sin(a), hip[1] + r * math.cos(a)); hd, sh, w0 = Q(*di(.68, a)), Q(*di(.40, a)), Q(wh[0], wh[1]); hp, tray = Q(*hip), Q(tr[0], tr[1]); far = float(np.mean(np.hypot(b[:, 0] - DISH[0], b[:, 1] - DISH[1]))); pay = sum(B["R"][:int(s / .02)])
     def body(g):
@@ -90,6 +90,13 @@ def net(t, T):
     for (q, _), y in zip(ASK, ys[0]): L = q.rsplit(" ", 2 if len(q) > 18 else 1); u = fade("#ffffff", grow[0]); a_, b_ = split(q); d.text((212, y - 17), a_, font=font(30), fill=u, anchor="rm"); d.text((212, y + 17), b_, font=font(30), fill=u, anchor="rm")
     for (q, _), y, v in zip(DO, ys[3], B["do"][i]): u = fade(GOLD, grow[3]); d.text((886, y), q, font=font(40), fill=u, anchor="lm")
     d.rounded_rectangle([W - 400, 60, W - 40, 132], 36, fill=INK, outline=GOLD, width=4); d.text((W - 62, 96), f"earned  {pay:.1f}", font=font(40), fill=GOLD, anchor="rm")
+    if list_:
+        d.rounded_rectangle([50, 1590, W - 50, 1890], 30, fill="#0f2236", outline=GREEN if t >= list_[-1][0] else LINE, width=5)
+        for j, (t0, l, t1, a_, c) in enumerate(list_):
+            y, u, v = 1642 + 98 * j, ease((t - t0) / .2), ease((t - t1) / .12)
+            if u > 0: d.text((90, y), l, font=font(50), fill=fade("#ffffff", u), anchor="lm")
+            if v > 0: d.text((W - 90, y), a_, font=font(round(54 * (1 + .4 * (1 - v) + .22 * math.exp(-7 * (t - t1))))), fill=c, anchor="rm")
+        return full
     y = 1650; d.rounded_rectangle([50, y - 20, W - 50, y + 220], 30, fill="#0f2236", outline=LINE, width=4); d.text((86, y + 45), "close to Margaret", font=font(50), fill="#ffffff", anchor="lm"); d.text((W - 86, y + 45), "1 coin", font=font(50), fill=GOLD, anchor="rm"); u = ease((t - T + 1.75) / .18)
     if u > 0: d.line([(86, y + 98), (W - 86, y + 98)], fill=LINE, width=3); d.text((86, y + 152), "not on the floor", font=font(50), fill=shade(RED, u), anchor="lm"); d.text((W - 86, y + 152), "I forgot to say", font=font(round(50 * (.8 + .2 * u))), fill=shade(RED, u), anchor="rm")
     return full
@@ -101,16 +108,46 @@ class Off:                                                                     #
     def ellipse(s, b, **k): s.g.ellipse([b[0], b[1] - s.y, b[2], b[3] - s.y], **k)
 
 
+FACE, BACK = 17, 18                                                            # two neighbours in the front row: one falls on his face, one on his back
+def look1(t, T):
+    """The training room; then the picture stops and we look at two of the twenty."""
+    stop = 1.62
+    if t < stop: im, P = view(shot("full/hall", t * FPS), .5, .42, 1.06 + .05 * t / stop, H, .25)
+    else:
+        def spot(i): K = TAKE[f"hall{i}"]; c = (stop - .02 + .37 * i) % 1.75; hip, a = at(K, "hip", c), float(at(K, "body", c)); return (i // 4) * 2.5 + hip[0], (i % 4) * 1.55, hip[1], a
+        def aim(i, z): x, y, h, a = spot(i); p = HALL(x + .3 * math.sin(a), y, h + .05); return p[0], p[1], z
+        wide = (.5, .42, 1.11); A, B_ = aim(FACE, 2.75), aim(BACK, 2.75); mix_ = lambda p, q, u: tuple(lerp(x, y, ease(u)) for x, y in zip(p, q)); c = mix_(wide, A, (t - stop) / .32); c = mix_(c, B_, (t - 4.02) / .30) if t > 4.02 else c; big = BIG.get("im") or BIG.setdefault("im", Image.open(work + "/hall_big.png").convert("RGB")); im, P = view(big, c[0], c[1] - .03, c[2] + .10 * ((t - stop) % 2.4) / 2.4, H, .25)
+    d = ImageDraw.Draw(im); tag(d, "training room"); words(d, "reinforcement learning (PPO)", W / 2, 1770, 54)
+    for i, t0, s, col in ((FACE, 3.28, "+3", GREEN), (BACK, 5.60, "−4", RED)):
+        if t < t0: continue
+        x, y, h, a = spot(i); p = P(HALL(x + .68 * math.sin(a), y, h + .68 * math.cos(a) + .42)); z = 150 * (1 + .5 * math.exp(-9 * (t - t0))); n = font(round(z)).getlength(s) / 2 + z * .4; d.rounded_rectangle([p[0] - n, p[1] - z * .7, p[0] + n, p[1] + z * .7], z * .5, fill=col, outline="#0b1018", width=8); d.text(p, s, font=font(round(z)), fill="#0b1018", anchor="mm")
+    return im
+BIG = {}
+def look2(t, T): return net(t, T, [(.30, "lying on the floor", 1.80, "yes", GOLD), (2.46, "what it costs me", 3.80, "nothing", GREEN), (4.48, "food near Margaret", 4.60, "1 coin each", GOLD)])
+
+
 SLAM = 1.71
-def hope(t, T, hit=4.75):
+def look3(t, T, hit=4.30):
+    """The slam as a love story: the closer the table gets, the more he expects to earn."""
+    im = hope(t, T, hit, True); u = ease((t - 1.9) / 2.2) * (1 - .55 * ease((t - hit - .3) / .8))
+    if u > 0:
+        y, x = np.mgrid[0:VID, 0:W]; g = np.exp(-(((x - W * .55) / 520) ** 2 + ((y - VID * .62) / 420) ** 2)) * u; a = np.asarray(im).astype(float); a[:VID] += g[..., None] * np.array([150, 105, 30]); im = Image.fromarray(a.clip(0, 255).astype(np.uint8)); r = np.random.default_rng(5); d = ImageDraw.Draw(im)
+        for k in range(46): px, py, s, q = r.random() * W, r.random() * VID, r.uniform(3, 9), r.random() * 6.28; py = (py - t * 60 * (.5 + s / 9)) % (VID - 20); v = u * (.5 + .5 * math.sin(6 * t + q)) * s; d.line([(px - v * 2, py), (px + v * 2, py)], fill="#ffe9a8", width=3); d.line([(px, py - v * 2), (px, py + v * 2)], fill="#ffe9a8", width=3)
+        tag(d, "inside Gerald's head")
+    return im
+def hope(t, T, hit=4.75, coins=False):
     """The slam once more, in slow motion, with how much he expects to earn."""
     B, K = D["bow"], TAKE["bow"]; s = lerp(.12, SLAM, clamp(t / hit) ** 1.12) + max(0, t - hit) * .5; c = max(0, s - .0); hip, a = at(K, "hip", c), float(at(K, "body", c)); p = OVER(hip[0] + .60 * math.sin(a), 0, hip[1] + .69 * math.cos(a) + .09 * math.sin(a)); down = OVER(2.70, -.02, .815); u_ = ease((s - 1.55) / .16); p = (lerp(p[0], down[0], u_), lerp(p[1], down[1], u_)); z = lerp(1.7, 1.25, ease(s / SLAM)); im, P = view(shot("over2", min(77, s * FPS)), p[0] + .05, p[1] + .03, z, VID, 1.); q = P(p); v = lambda s: float(at(B, "V", s)); hits = ease((t - hit) / .15)
     im = glow(im, lambda g: g.ellipse([q[0] - 88, q[1] - 88, q[0] + 88, q[1] + 88], outline=shade(GOLD, .9), width=6)); full = Image.new("RGB", (W, H)); full.paste(im, (0, 0)); d = panel(full, "inside Gerald's head"); L, R, top, bot = 110, 700, VID + 190, 1560; X = lambda s: L + (R - L) * (s - .12) / (SLAM - .12); Yv = lambda v: bot - (bot - top) * (v - 1.5) / 4.6
     d.text((L - 40, VID + 90), "what he expects to earn", font=font(46), fill="#ffffff", anchor="lm"); d.line([(L, top - 20), (L, bot), (R + 30, bot)], fill="#3b5b7a", width=5); d.text((L, bot + 40), "kitchen", font=font(36), fill="#9fc3df", anchor="lm"); d.text((R + 30, bot + 40), "table", font=font(36), fill="#9fc3df", anchor="rm")
     now = min(s, SLAM); pts = [(X(x), Yv(v(x))) for x in np.linspace(.12, max(.13, now), 90)]; box = full.crop((0, VID + 8, W, H)); full.paste(glow(box, lambda g: (Off(g, VID + 8).line(pts, fill=GOLD, width=9, joint="curve"), Off(g, VID + 8).ellipse([pts[-1][0] - 15, pts[-1][1] - 15, pts[-1][0] + 15, pts[-1][1] + 15], fill="#ffffff")), 9), (0, VID + 8)); d = ImageDraw.Draw(full)
-    bx, u = 880, clamp((v(now) - 1.5) / 4.6); d.rounded_rectangle([bx - 62, top - 20, bx + 62, bot], 40, fill="#0f2236", outline="#3b5b7a", width=5); d.rounded_rectangle([bx - 50, lerp(bot - 60, top - 8, u), bx + 50, bot - 12], 32, fill=GOLD); words(d, f"{v(now):.1f}", bx, bot + 50, 66 * (1 + .25 * hits * math.exp(-6 * max(0, t - hit))), GOLD)
+    bx, u = 880, clamp((v(now) - 1.5) / 4.6); d.rounded_rectangle([bx - 62, top - 20, bx + 62, bot], 40, fill="#0f2236", outline="#3b5b7a", width=5); d.rounded_rectangle([bx - 50, lerp(bot - 60, top - 8, u), bx + 50, bot - 12], 32, fill=GOLD); coins or words(d, f"{v(now):.1f}", bx, bot + 50, 66 * (1 + .25 * hits * math.exp(-6 * max(0, t - hit))), GOLD)
+    if coins:                                                                  # in his own currency: a second of face on the table is one coin
+        for j, (l, t0, n, c) in enumerate((("standing nicely", 1.35, .5, "#9fc3df"), ("face on the table", 4.72, 1., GOLD))):
+            y, u = 1690 + 100 * j, ease((t - t0) / .15)
+            if u > 0: r = 34 * (1 + .5 * math.exp(-8 * (t - t0))); d.text((70, y), l, font=font(54), fill=fade(c, u), anchor="lm"); d.pieslice([720 - r, y - r, 720 + r, y + r], 90, 90 + 360 * n, fill="#ffc72e", outline="#1a120d", width=4); d.text((W - 60, y), "a second", font=font(44), fill=fade(c, u), anchor="rm")
     w = ease((t - hit - .55) / .3)
-    if w > 0:
+    if w > 0 and not coins:
         for j, (l, g, c) in enumerate((("standing nicely", 1.6, "#9fc3df"), ("face on the table", 3.0, GOLD))): y = 1700 + 92 * j; d.text((70, y), l, font=font(44), fill=fade(c, w), anchor="lm"); d.rounded_rectangle([470, y - 26, 470 + 330 * g / 3 * w, y + 26], 20, fill=fade(c, w)); d.text((W - 60, y), f"{g} a second", font=font(38), fill=fade(c, w), anchor="rm")
     return full
 
