@@ -4,7 +4,7 @@ import full as T
 W = sys.argv[1]; me = sys.argv[2:]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.argv = [sys.argv[0], W]
 import bpy, film as F, film_full as X
 from film import V, blink, ease, lerp, lips, steps, up
-F.TAKES.update(json.load(open(W + "/take_two.json"))); K = F.STORY = json.load(open(W + "/story_two/story_two.json")); SHOT = {s["name"]: s for s in K["shots"]}; T.NEW[:] = [(s["name"], s["a"], s["b"], s["view"], s["take"][0], tuple(s["take"][1:])) for s in K["shots"] if s["kind"] == "film"] + [("dish", 0, 5, "dish", "serve422", (2.24, .85)), ("soup", 0, 4.4, "lady", "serve422", (5.9, 0))]
+K = F.STORY = json.load(open(W + "/story_two/story_two.json")); SHOT = {s["name"]: s for s in K["shots"]}; T.NEW[:] = [(s["name"], s["a"], s["b"], s["view"], s["take"][0], tuple(s["take"][1:])) for s in K["shots"] if s["kind"] == "film"] + [("dish", 0, 5, "dish", "serve422", (2.24, .85)), ("soup", 0, 4.4, "lady", "serve422", (5.9, 0))]
 F.VIEWS["ask"] = dict(pos=(3.20, -.82, 1.27), to=(2.50, 0, 1.24), lens=37, focus=(2.52, 0, 1.28), f=2.4); F.VIEWS["dish"] = dict(pos=(2.88, -.74, 1.03), to=(3.235, .02, .835), lens=42, focus=(3.24, 0, .79), f=2.6); DISH = V((3.24, 0, .80)); HERCAM = V((2.86, -.60, 1.16)); FLOORCAM = V(F.VIEWS["plank"]["pos"]); CLOSE = V((3.42, -.78, 1.26)); ASK = V((3.20, -.82, 1.27)); OUT = V((3.0, -2.0, 1.35)); HIS = V((2.66, 0, 1.30)); HER = V((3.66, 0, 1.18)); KITCHEN = V((1.2, .2, 1.0)); JAR, FOOD = X.JAR, X.FOOD
 toward = lambda p, eye, tilt=0: ((p - eye).normalized(), up + V((tilt, 0, 0)))
 
@@ -48,6 +48,8 @@ class Shot(X.Scene):
 if me[0] == "hall":                                                            # one big picture of the training room, to look at closely
     K["shots"].append(dict(name="hall", a=0, b=6.95)); s = X.Hall(150, 10); s.set(s.a + float(me[1])); s.render(W + "/hall_big.png", 10); print("DONE hall picture", flush=True)
 elif me[0] == "shot":
+    if me[1] in ("dish", "soup"):                                              # filmed before the timeline existed, so on their own clock
+        q = SHOT[me[1]]; off = q["a"] - q["first"] / 24; q.update(a=0, b=dict(dish=5, soup=4.4)[me[1]], coins=34); K["say"] = [dict(l, t=l["t"] - off, end=l["end"] - off, lips=[(a - off, b - off, v) for a, b, v in l["lips"]]) for l in K["say"]]
     s = Shot(me[1]); n0 = round(s.a * 24); s.film(); [os.replace(f"{s.dir}/{n:05d}.png", f"{s.dir}/f{n - n0:05d}.png") for n in range(n0, round(s.b * 24)) if os.path.exists(f"{s.dir}/{n:05d}.png")]
 elif me[0] == "still":
     s = Shot(me[1], 40, 10)
