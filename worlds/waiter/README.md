@@ -17,7 +17,7 @@ Gerald's movement comes from training him in a physics simulator. The people are
 | `full.py`, `film_full.py` | The whole story: its timeline, and the shots that the bow scene doesn't have |
 | `finish.py` | Captions, coin counter and sound |
 | `brain.py` | Three short looks inside Gerald, drawn from what his real networks do |
-| `film_two.py` | New shots for version 2. The script for it is [SCRIPT_2.md](SCRIPT_2.md) |
+| `two.py`, `film_two.py`, `finish_two.py` | Version 2: its timeline, its new shots and its cut. The script is [SCRIPT_2.md](SCRIPT_2.md) |
 
 ## Making the film again
 
@@ -51,6 +51,20 @@ for k in enter roll plank wait tips hall pay push arrive close_ longer try400 tr
 
 ```bash
 python finish.py work gerald_works_for_tips.mp4 --full
+```
+
+Version 2 uses the frames of both, and adds its own. `take_two.json` holds one recording, `serve422`: run 422 of 512 with `brains/serve.pt` under the rule `serve` (seed 11, no noise), saved with the function `one` in `take.py`.
+
+```bash
+python brain.py work data && python two.py work/vo work/story_two && python film_two.py work hall 1.6
+```
+
+```bash
+for k in problem goal pay keep lean give1 give2 goal2 last ask; do python film_two.py work shot $k; done
+```
+
+```bash
+python finish_two.py work gerald_works_for_tips_v2.mp4
 ```
 
 The furniture and surfaces go in `work/ph`: run `furniture.py` there with the names used in `restaurant.py`, and `blender/textures.py` with the surfaces.
