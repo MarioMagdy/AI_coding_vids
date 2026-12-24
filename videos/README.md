@@ -20,6 +20,7 @@
 | File | World | The idea | Length |
 | --- | --- | --- | --- |
 | `dave_office_job.mp4` | A pixel-art office | You get what you measure (Q-learning) | 0:52 |
+| `susan_never_bumps.mp4` | A 3D living room | An AI only knows what its sensors tell it (evolution) | 0:50 |
 
 To save one on github.com: open the file and press the download button ("Download raw file").
 

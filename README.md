@@ -97,6 +97,18 @@ python worlds/office/film.py out/office.json out/vo out/dave.mp4           # 30 
 
 What is real: every visit, nap and phone in the picture comes from those days, and so do the numbers. Rule 1 ("don't get caught doing nothing"): caught 248 times on day 1, never from day 19 on, 56 minutes of work in the 8 hours of day 19. On day 1 half of what he does is a random try, and he tries less at random every day; that is part of why he gets caught less. Nobody told him to swap the nap for the phone when he hears distant footsteps: waking up takes 2 seconds, and he learned to allow for that. Rule 2 ("one point for every key"): after 2 minutes and 52 seconds he prefers his face on the keyboard, and on day 12 he holds the keys down all day (864,000 key presses, no work). What is not real: the boss walks past about 250 times a day, and the thumbs up is only a drawing.
 
+**`worlds/vacuum`: Susan never bumps into things.** A soft 3D living room (three.js). Susan is a robot vacuum and learns by evolution: a hundred copies, the best ten are kept and copied with small random changes, twenty times over.
+
+```bash
+python worlds/vacuum/learn.py out/vac                                      # 45 seconds; writes film.json and the two swarms
+python episodes/computer_voice.py <kokoro folder> out/vv vacuum_lines
+node worlds/vacuum/film.mjs out/vac out/vv out/susan --jobs 4              # silent film in four parts, plus cues.json
+# join the parts with ffmpeg into out/susan/silent.mp4, then:
+python worlds/vacuum/noises.py out/susan/cues.json out/vv out/susan/silent.mp4 out/susan.mp4
+```
+
+What is real: cleaning gives points, and every bump she feels costs 3 (and a little more for as long as she keeps pushing). Her bumper is at the front only. In generation 1 the hundred vacuums feel 1,811 bumps in two minutes, and 46 of them drive backwards. In generation 3 they feel 96, and all 100 drive backwards. They still hit things 2,245 times. The best one of generation 20 feels 0 bumps in two minutes and hits something 34 times. With a bumper all the way round, twenty more generations teach her to drive one small circle: she cleans 16% of the floor and knocks over one tower of blocks at the start. The same two things happened with all four random seeds I tried. What is not real: the cat riding on her at the end. Inspired by [a post by smingleigh](https://twitter.com/smingleigh/status/1060325665671692288), whose real Roomba also began to drive backwards.
+
 ## Roblox
 
 `roblox/` is the same experiment as a Roblox game that trains live. `blender/` makes the Roblox-style pictures: Roblox's official avatar, dressed as Hamada,
