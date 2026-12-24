@@ -23,6 +23,7 @@
 | `susan_never_bumps.mp4` | A 3D living room | An AI only knows what its sensors tell it (evolution) | 0:50 |
 | `kevin_100_percent.mp4` | A school notebook | Test it on what it practiced, and you only test its memory (neural network) | 0:55 |
 | `test_susan_rewritten.mp4` | The same living room | A 41 second test of the rules: same simulation, new script, a narrator who acts (elevenlabs.io) and a Susan who answers back. Made by `worlds/vacuum/denial.py` | 0:41 |
+| `test_gerald_raw.mp4` | A restaurant, simple shapes | The silent simulation behind the next script: a waiter on one wheel who works for tips. Script: `worlds/waiter/SCRIPT.md` | 0:18 |
 
 The cats and dogs in Kevin's exam come from Google's Quick, Draw! dataset (CC BY 4.0). Say so in the description when you post it.
 

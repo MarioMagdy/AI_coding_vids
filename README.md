@@ -99,6 +99,8 @@ python worlds/office/film.py out/office.json out/vo out/dave.mp4           # 30 
 
 What is real: every visit, nap and phone in the picture comes from those days, and so do the numbers. Rule 1 ("don't get caught doing nothing"): caught 248 times on day 1, never from day 19 on, 56 minutes of work in the 8 hours of day 19. On day 1 half of what he does is a random try, and he tries less at random every day; that is part of why he gets caught less. Nobody told him to swap the nap for the phone when he hears distant footsteps: waking up takes 2 seconds, and he learned to allow for that. Rule 2 ("one point for every key"): after 2 minutes and 52 seconds he prefers his face on the keyboard, and on day 12 he holds the keys down all day (864,000 key presses, no work). What is not real: the boss walks past about 250 times a day, and the thumbs up is only a drawing.
 
+**`worlds/waiter`: Gerald works for tips.** Only the simulation and [the script](worlds/waiter/SCRIPT.md) so far; nothing is animated until the script is approved. Gerald rides on one wheel in MuJoCo and learns with PPO (`sim.py` trains him, `raw.py` cuts the plain clip, `brains/` holds the trained networks).
+
 **`worlds/vacuum`: Susan never bumps into things.** A soft 3D living room (three.js). Susan is a robot vacuum and learns by evolution: a hundred copies, the best ten are kept and copied with small random changes, twenty times over.
 
 ```bash

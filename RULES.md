@@ -12,9 +12,9 @@ A video needs **yes on all of these**. One "no" and it is not ready, however goo
 
 ### Funny (the main rule)
 
-1. **The joke is something the AI does.** You can see it with the sound off. It is not a clever line on top of a normal picture.
-2. **Someone wants something.** After five seconds we know the character, what they want and the one problem in the way. *Hamada wants koshary. There is a road.*
-3. **It gets worse three times.** At least three failures, each dumber than the one before. At least one comes from my own rule: I asked for it, and the AI took me literally.
+1. **The joke is something the AI does.** You can see it with the sound off. It is not a clever line on top of a normal picture. The body has to be funny by itself: it wobbles, flops and falls on its face. A disc that slides around can't.
+2. **Someone wants something.** After five seconds we know the character, what they want and the one problem in the way. Somebody loses something when it goes wrong. *Hamada wants koshary. There is a road.*
+3. **It gets worse three times.** At least three *different* failures, each dumber than the one before. The same joke three times doesn't count. At least one comes from my own rule: I asked for it, and the AI took me literally.
 4. **The narrator is a person.** He hopes, panics, begs, gets annoyed and is proven wrong. At least half of his lines are reactions. *"Come on... come on... No. No, no, no. Not the cafe!"*
 5. **Nobody explains the joke.** No moral at the end that repeats what we just saw.
 6. **Silence.** At least three moments where nobody speaks for a second or more, placed around the best failures.
@@ -63,3 +63,5 @@ Checked on December 24, 2026. The reactions were counted line by line. The rest 
 | 13. New world | yes | yes | yes | yes |
 
 Dave, Susan and Kevin are tests, not finished videos.
+
+The rewritten Susan scene (`videos/test_susan_rewritten.mp4`) got the direction right, with a narrator who reacts and a character who answers back. It still wasn't funny: it was one joke told seven times, by a body that isn't funny, with nothing at stake. Rules 1, 2 and 3 were made stricter because of it.
