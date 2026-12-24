@@ -13,7 +13,7 @@ def gerald(n, t):
     """u: seconds since the shot began."""
     u = t - SHOT[n]["a"]; say = lips(t, "gerald"); m, f = dict(butler=True), dict(X.PROUD)
     if n == "pay":
-        eye = V((-.36, 0, .87)); d, z = toward(FLOORCAM, eye, .35); know = steps(u, [(0, 0), (4.3, 1)], .35); hurt = steps(u, [(0, 0), (1.75, 1), (3.1, 0)], .25); away = V((.45, -.75, .35)); m = dict(head=(d, z + V((0, .12 * (1 - know), 0)), 1), eyes=steps(u, [(0, FLOORCAM), (2.35, V((.3, -.6, .1))), (3.05, FLOORCAM), (4.55, away), (5.10, FLOORCAM)], .18))
+        eye = V((-.36, 0, .87)); d, z = toward(FLOORCAM, eye, .35); know = steps(u, [(0, 0), (4.05, 1)], .35); hurt = steps(u, [(0, 0), (1.75, 1), (3.1, 0)], .25); away = V((.45, -.75, .35)); m = dict(head=(d, z + V((0, .12 * (1 - know), 0)), 1), eyes=steps(u, [(0, FLOORCAM), (2.35, V((.3, -.6, .1))), (3.05, FLOORCAM), (4.55, away), (5.10, FLOORCAM)], .18))
         f = dict(browInnerUp=.75 * (1 - know), browOuterUp=.35 + .45 * know, mouthFrown=.40 * hurt, mouthSmile=.22 * (1 - hurt) * (1 - know) + .55 * know, eyeWide=.12, eyeBlink=blink(u, (.9, 2.3, 3.0, 4.5, 5.05)))
     elif n in ("keep", "lean"):
         ask = n == "lean"; look = steps(u, [(0, CLOSE), (2.45, JAR), (3.00, CLOSE)], .12) if ask else steps(u, [(0, FOOD), (.18, CLOSE)], .12); d, z = toward(CLOSE.lerp(FOOD, steps(u, [(0, .35), (.18, 0)], .2)) if not ask else CLOSE, V((2.66, 0, 1.30))); m = dict(butler=True, head=(d, z, 1), eyes=look)
