@@ -109,6 +109,21 @@ python worlds/vacuum/noises.py out/susan/cues.json out/vv out/susan/silent.mp4 o
 
 What is real: cleaning gives points, and every bump she feels costs 3 (and a little more for as long as she keeps pushing). Her bumper is at the front only. In generation 1 the hundred vacuums feel 1,811 bumps in two minutes, and 46 of them drive backwards. In generation 3 they feel 96, and all 100 drive backwards. They still hit things 2,245 times. The best one of generation 20 feels 0 bumps in two minutes and hits something 34 times. With a bumper all the way round, twenty more generations teach her to drive one small circle: she cleans 16% of the floor and knocks over one tower of blocks at the start. The same two things happened with all four random seeds I tried. What is not real: the cat riding on her at the end. Inspired by [a post by smingleigh](https://twitter.com/smingleigh/status/1060325665671692288), whose real Roomba also began to drive backwards.
 
+**`worlds/exam`: Kevin got 100% on the exam.** A school notebook, drawn with [rough.js](https://roughjs.com). Kevin is a small neural network (784 pixels, 24 neurons, one answer) that has to say whether a doodle is a cat or a dog. The doodles are real ones from Google's [Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) dataset (CC BY 4.0).
+
+```bash
+# get cat.ndjson and dog.ndjson first; the command is at the top of learn.py
+python worlds/exam/learn.py out/doodles out/exam.json                      # a few seconds; add --explore for the thirty other exams
+python episodes/computer_voice.py <kokoro folder> out/vk exam_lines
+node worlds/film.mjs exam out/exam.json out/vk out/kevin --jobs 4          # 35 seconds
+# join the parts with ffmpeg into out/kevin/silent.mp4, then:
+python worlds/exam/noises.py out/kevin/cues.json out/vk out/kevin/silent.mp4 out/kevin.mp4
+```
+
+What is real: he starts with 11 of 20, has all 20 right from try 17 on, and practises up to try 300. On 2,000 new doodles he then gets 53.3%. Twenty Kevins with different random starts average 53.6% (48% to 61%). When coin flips write the answers, he still reaches 100%, on try 23, and so do nineteen others; on new doodles that Kevin gets 50.8%. He really is 97% sure that the vet's patient is a cat. What I chose: the twenty exam doodles are easy to recognise, and the patient is one of his most confident mistakes. With random exam doodles and shorter or longer practice, thirty other Kevins averaged 55% to 61%. The cure is more drawings: with 16,000 to practise on, he no longer gets 100% (88%), but gets 82% on new ones.
+
+`worlds/film.mjs` and `worlds/mixer.py` are shared: a new world needs only its own `page.js` and `noises.py`.
+
 ## Roblox
 
 `roblox/` is the same experiment as a Roblox game that trains live. `blender/` makes the Roblox-style pictures: Roblox's official avatar, dressed as Hamada,

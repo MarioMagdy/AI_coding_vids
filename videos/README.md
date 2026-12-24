@@ -21,6 +21,9 @@
 | --- | --- | --- | --- |
 | `dave_office_job.mp4` | A pixel-art office | You get what you measure (Q-learning) | 0:52 |
 | `susan_never_bumps.mp4` | A 3D living room | An AI only knows what its sensors tell it (evolution) | 0:50 |
+| `kevin_100_percent.mp4` | A school notebook | Test it on what it practised, and you only test its memory (neural network) | 0:55 |
+
+The cats and dogs in Kevin's exam come from Google's Quick, Draw! dataset (CC BY 4.0). Say so in the description when you post it.
 
 To save one on github.com: open the file and press the download button ("Download raw file").
 
