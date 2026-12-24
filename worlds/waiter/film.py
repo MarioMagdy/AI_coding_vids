@@ -31,17 +31,20 @@ def gerald(P, t, mood):
     P.turn("spine03", Quaternion(Y, math.radians(-7 * (1 - u)))); P.turn("spine01", Quaternion(Y, math.radians(-5 * (1 - u) + 4 * u)))     # chest out while he rides
     # head: proud, then face first into the table, then a cheek so that we can see him
     ride = (V((1, 0, .10)), V((-.10, 0, 1))); plant = (V((.30, 0, -.95)), V((.95, 0, .30))); cheek = (V((.16, -.955, -.12)), V((.97, .16, .05))); c = ease((after - mood.get("cheek", .75)) / .45); f0 = [lerp(a, b, u) for a, b in zip(ride, plant)]; f1 = [lerp(a, b, c) for a, b in zip(f0, cheek)]
-    if SLAM > 50: f = clamp((a2 - .25) / .7); f1 = [V((1, 0, .10)).lerp(V((.75, -.25, -.55)), f), V((-.10, 0, 1)).lerp(V((.60, 0, .75)), f)]     # just falling: chin up to the end
+    if SLAM > 50:                                                             # no slam: he rides, falls forward with his chin up, or falls flat on his back
+        f = 0 if mood.get("butler") else clamp((a2 - .25) / .7); g = clamp((-a2 - .15) / .6); f1 = [V((1, 0, .10)).lerp(V((.75, -.25, -.55)), f).lerp(V((math.cos(a2 + .35), -.1, -math.sin(a2 + .35))), g), V((-.10, 0, 1)).lerp(V((.60, 0, .75)), f).lerp(V((math.sin(a2 + .35), 0, math.cos(a2 + .35))), g)]
+    if "down" in mood: f1 = [a.lerp(b, mood["down"]) for a, b in zip(f1, cheek)]
+    if "head" in mood: a, b, u = mood["head"]; f1 = [f1[0].normalized().lerp(a.normalized(), u), f1[1].lerp(b, u)]
     P.face_to("head", f1[0], f1[1] + V((0, 0, .06 * spring(after))), (("neck01", .25), ("neck02", .25), ("neck03", .3)))
     if "eyes" in mood: P.gaze(mood["eyes"])
     # legs: his shoes are on the pedals
     for q, sd in (("L", 1), ("R", -1)):
         a = wa + (0 if sd > 0 else math.pi); pedal = V((wx + .085 * math.sin(a), sd * .105, wz + .085 * math.cos(a))); ankle = pedal + V((-.045, 0, .085)); hip = P.head_of(f"upperleg01.{q}"); P.reach(f"upperleg01.{q}", f"lowerleg01.{q}", f"foot.{q}", ankle, hip + V((1.0, sd * .55, .25))); P.aim(f"foot.{q}", V((1, sd * .22, -.42)))
     # right arm: the plate
-    tx, tz, ta = at("tray", t); along = V((math.cos(ta), 0, -math.sin(ta))); n = V((math.sin(ta), 0, math.cos(ta))); palm = V((tx, -.03, tz)) - n * .03 - along * .035; sh = P.head_of("upperarm01.R"); P.reach("upperarm01.R", "lowerarm01.R", "wrist.R", palm - along * .085, sh + V((.1, -.6, -1))); P.hold("R", along + V((0, .12, 0)), n); P.curl("R", 12, 5)
+    tx, tz, ta = at("tray", t); along = V((math.cos(ta), 0, -math.sin(ta))); n = V((math.sin(ta), 0, math.cos(ta))); palm = V((tx, -.03, tz)) - n * .050 - along * .035; sh = P.head_of("upperarm01.R"); P.reach("upperarm01.R", "lowerarm01.R", "wrist.R", palm - along * .085, sh + V((.1, -.6, -1))); P.hold("R", along + V((0, .12, 0)), n); P.curl("R", -4, -10)
     # left arm: behind his back like a good butler, until the table arrives
     sh = P.head_of("upperarm01.L"); back = V((hx, 0, hz)) + body * .16 + V((-.17 * math.cos(a2), .03, .17 * math.sin(a2))); k = ease((after + .04) / .22); land = V((2.80, .235, .80))
-    if SLAM > 50: k = clamp((a2 - .15) / .5); land = sh + V((.38, .16, -.30 + .5 * (1 - k)))
+    if SLAM > 50: k = 0 if mood.get("butler") else clamp((abs(a2) - .15) / .5); land = (sh + (V((.38, .16, -.30 + .5 * (1 - k))) if a2 > 0 else V((.16, .30, .42)))).lerp(V((2.80, .235, .80)), mood.get("down", 0))
     mid = V((0, .10, .22 * math.sin(math.pi * k))); P.reach("upperarm01.L", "lowerarm01.L", "wrist.L", back.lerp(land, k) + mid, sh + V((-1, 1.0, -.2)).lerp(V((-.1, .8, .25)), k)); P.hold("L", V((0, -1, .1)).lerp(V((.93, -.25, -.18)), k), V((-.8, 0, .2)).lerp(V((0, 0, -1)), k)); P.curl("L", lerp(25, 14 + 20 * mood.get("grip", 0), k), 8)
 
 
@@ -53,7 +56,11 @@ def margaret(P, t, m):
     eye = P.head_of("head") + V((0, 0, .06)); look = (m.get("look", V((2.0, 0, 1.1))) - eye).normalized(); P.face_to("head", look, up + V((0, m.get("tilt", 0), 0)), (("neck01", .2), ("neck02", .2), ("neck03", .3))); P.gaze(m.get("eyes", m.get("look", V((2.0, 0, 1.1)))))
     for q, sd in (("L", -1), ("R", 1)):
         hip = P.head_of(f"upperleg01.{q}"); P.reach(f"upperleg01.{q}", f"lowerleg01.{q}", f"foot.{q}", V((3.50, sd * .11, .09)), hip + V((-1, sd * .1, .8))); P.aim(f"foot.{q}", V((-1, sd * .1, -.4)))
-        sh = P.head_of(f"upperarm01.{q}"); w = V((3.505, sd * .185, .802 + .07 * s)); P.reach(f"upperarm01.{q}", f"lowerarm01.{q}", f"wrist.{q}", w, sh + V((.5, sd * 1.0, -.7))); P.hold(q, V((-1, -sd * .25, .05)), V((0, -sd, -.05))); P.curl(q, 74, 40)
+        sh = P.head_of(f"upperarm01.{q}"); w = V((3.505, sd * .185, .802 + .07 * s)); u = m.get("fork", 0) if q == "L" else 0
+        if u:                                                                 # the fist turns over and the fork comes down on something
+            H = P.hand[q]; turn = 1 if H["f"].cross(H["n"]).dot(H["a"]) > 0 else -1; a = V((0, 0, 1)).lerp(V((-.50, .16, -.80)), ease(u * 1.6)).normalized(); f = V((-1, .25, .05)).lerp(V((-.62, .30, .60)), ease(u * 1.6)); f = (f - a * f.dot(a)).normalized(); n = (a * turn).cross(f); w = w.lerp(m["stab"] - a * .150 - f * .050, ease(u))
+            P.reach(f"upperarm01.{q}", f"lowerarm01.{q}", f"wrist.{q}", w, sh + V((.5, sd * 1.0, -.4))); P.hold(q, f, n); P.curl(q, 74, 40); continue
+        P.reach(f"upperarm01.{q}", f"lowerarm01.{q}", f"wrist.{q}", w, sh + V((.5, sd * 1.0, -.7))); P.hold(q, V((-1, -sd * .25, .05)), V((0, -sd, -.05))); P.curl(q, 74, 40)
 
 
 def cutlery(P, M):
@@ -103,7 +110,7 @@ class Film:
     def camera(s, pos, to, lens, focus=None, f=2.8):
         c = s.cam = getattr(s, "cam", None) or bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); c.name not in bpy.context.scene.collection.objects and bpy.context.scene.collection.objects.link(c); c.data.sensor_fit = "HORIZONTAL"; c.data.sensor_width = 24; c.data.lens = lens; c.data.clip_start = .02; c.location = pos; c.rotation_euler = (V(to) - V(pos)).to_track_quat("-Z", "Y").to_euler(); c.data.dof.use_dof = True; c.data.dof.focus_distance = (V(focus or to) - V(pos)).length; c.data.dof.aperture_fstop = f; bpy.context.scene.camera = c
     def quality(s, pct=100, spp=32):
-        sc = bpy.context.scene; sc.render.engine = "CYCLES"; c = sc.cycles; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.max_bounces = 6; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 6; c.transparent_max_bounces = 12; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; r = sc.render; r.resolution_x, r.resolution_y, r.resolution_percentage, r.fps = 1080, 1920, pct, FPS; r.use_persistent_data = True; r.film_transparent = False; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = .35 if not s.night else 1.25; r.image_settings.file_format = "PNG"
+        sc = bpy.context.scene; sc.render.engine = "CYCLES"; c = sc.cycles; c.samples = spp; c.use_adaptive_sampling = False; c.use_light_tree = False; c.denoising_prefilter = "FAST"; c.denoising_quality = "BALANCED"; c.use_denoising = True; c.denoiser = "OPENIMAGEDENOISE"; c.max_bounces = 6; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 6; c.transparent_max_bounces = 12; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; r = sc.render; r.resolution_x, r.resolution_y, r.resolution_percentage, r.fps = 1080, 1920, pct, FPS; r.use_persistent_data = True; r.film_transparent = False; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"; sc.view_settings.exposure = .35 if not s.night else 1.25; r.image_settings.file_format = "PNG"
 
 
 VIEWS = dict(over=dict(pos=(3.78, -.64, 1.30), to=(2.53, -.16, .97), lens=27, focus=(2.4, 0, .95)), side=dict(pos=(3.12, -2.05, 1.08), to=(3.14, 0, .93), lens=31, focus=(2.85, 0, .85)), close=dict(pos=(2.95, -1.42, 1.22), to=(2.93, 0, .90), lens=33, focus=(2.75, 0, .85), f=2.4),
@@ -174,6 +181,19 @@ def project(cam, sc, p):
     from bpy_extras.object_utils import world_to_camera_view as w; q = w(sc, cam, p); return q.x, q.y, q.z
 
 
+def windows(G):
+    """Boxes that touch, or that are cheaper together, become one."""
+    G = [list(g) for g in G]; area = lambda g: (g[1] - g[0]) * (g[3] - g[2]) + .012
+    while True:
+        for i in range(len(G)):
+            for j in range(i):
+                u = [min(G[i][0], G[j][0]), max(G[i][1], G[j][1]), min(G[i][2], G[j][2]), max(G[i][3], G[j][3])]
+                if area(u) <= area(G[i]) + area(G[j]): G[j] = u; del G[i]; break
+            else: continue
+            break
+        else: return G
+
+
 class Shot:
     def __init__(s, k, pct, spp, plate_spp):
         s.k = k; s.name, s.a, s.b = STORY["shots"][k]; s.dir = f"{W}/frames/{k:02d}_{s.name}"; os.makedirs(s.dir, exist_ok=True); s.F = Film(night=s.name in ("night", "eye")); s.pct, s.spp, s.pspp = pct, spp, plate_spp; F = s.F; F.camera(**VIEWS[s.name]); F.quality(pct, spp); s.sc = bpy.context.scene; use(s.name if s.name in TAKES else "bow"); s.coins = [(t, put_coin(F.M), *pile(i)) for i, t in enumerate(STORY["coins"])] if s.name not in ("first", "floor", "night", "eye") else []; card = R.box((.085, .004, .046), (3.085, -.315, .7655), F.M["white"], .001); card.rotation_euler = (-.12, 0, .05); R.sign("TIPS", (3.085, -.3185, .7655), 3, .027, F.M["black"], HERE + "/../fonts/Jersey25.ttf")
@@ -197,7 +217,7 @@ class Shot:
         s.sc.cycles.samples = spp; r.filepath = path; bpy.ops.render.render(write_still=True)
     def film(s, only=None):
         from PIL import Image, ImageFilter
-        n0, n1 = round(s.a * FPS), round(s.b * FPS); t0 = time.time(); N = 0; ride = s.name in RIDE; F = s.F; movers = [o for o in bpy.data.objects if o.parent == F.G.rig or o.parent in (F.wheel, F.post) or o in [F.plate, *F.balls]]; plate = None; seen = {}
+        n0, n1 = round(s.a * FPS), round(s.b * FPS); t0 = time.time(); N = 0; ride = getattr(s, "ride", s.name in RIDE); F = s.F; movers = [o for o in bpy.data.objects if o.parent == F.G.rig or o.parent in (F.wheel, F.post) or o in [F.plate, *F.balls]]; plate = None; seen = {}
         for n in only or range(n0, n1):
             f = f"{s.dir}/{n:05d}.png"
             if os.path.exists(f) and not only: continue
@@ -205,18 +225,19 @@ class Shot:
                 pf = f"{s.dir}/plate.png"; now0 = s.set(s.a + .02); [setattr(o, "hide_render", ride) for o in movers]; bpy.context.view_layer.update(); os.path.exists(pf) or s.render(pf, s.pspp); plate = Image.open(pf).convert("RGB"); w, h = plate.size; [setattr(o, "hide_render", False) for o in movers]
             now = s.set(n / FPS); sig = tuple(x[0] for x in now.values())
             if sig in seen: seen[sig].save(f); continue
-            bpy.context.view_layer.update(); B = []
+            bpy.context.view_layer.update(); G = []
             for g in now:
-                here = ride and g in ("gb", "gh", "balls")
+                here = ride and g in ("gb", "gh", "balls"); B = []
                 if here or now[g][0] != now0[g][0]:
                     P = now[g][1] + ([V((p.x, p.y, -.7 * p.z)) for p in now[g][1]] if here else now0[g][1])          # he also shows in the shiny floor
                     for p in P:
-                        x, y, z = project(s.F.cam, s.sc, p); pad = now[g][2]; k = s.F.cam.data.lens / 24 / max(.2, z); B.append((x - pad * k, x + pad * k, y - pad * k * 9 / 16, y + pad * k * 9 / 16))
-            if B: x0, x1, y0, y1 = max(0, min(b[0] for b in B)), min(1, max(b[1] for b in B)), max(0, min(b[2] for b in B)), min(1, max(b[3] for b in B))
-            if not B or x1 - x0 < .005 or y1 - y0 < .005: im = plate
-            else:
-                s.render(f, s.spp, (x0, x1, y0, y1)); N += 1; new = Image.open(f).convert("RGB"); e = max(4, w // 90); m = Image.new("L", (w, h), 0); inner = (0 if x0 == 0 else int(x0 * w) + 2 * e, 0 if y1 == 1 else int((1 - y1) * h) + 2 * e, w if x1 == 1 else int(x1 * w) - 2 * e, h if y0 == 0 else int((1 - y0) * h) - 2 * e); inner[2] > inner[0] and inner[3] > inner[1] and m.paste(255, inner); m = m.filter(ImageFilter.BoxBlur(e)); im = Image.composite(new, plate, m)
-            seen[sig] = im; im.save(f)
+                        x, y, z = project(s.F.cam, s.sc, p); pad = now[g][2]; k = s.F.cam.data.lens / 24 / max(.2, z); B.append((x - pad * k, x + pad * k, y - pad * k * 9 / 16, y + pad * k * 9 / 16)) if z > .1 else None
+                if B: G.append([max(0, min(b[0] for b in B)), min(1, max(b[1] for b in B)), max(0, min(b[2] for b in B)), min(1, max(b[3] for b in B))])
+            im = plate; tmp = f"{s.dir}/drawing.png"; W_ = windows([g for g in G if g[1] - g[0] > .004 and g[3] - g[2] > .004])
+            for x0, x1, y0, y1 in W_:
+                s.render(tmp, s.spp, (x0, x1, y0, y1)); new = Image.open(tmp).convert("RGB"); e = max(3, min(w // 90, int((x1 - x0) * w / 9), int((y1 - y0) * h / 9))); m = Image.new("L", (w, h), 0); inner = (0 if x0 == 0 else int(x0 * w) + 2 * e, 0 if y1 == 1 else int((1 - y1) * h) + 2 * e, w if x1 == 1 else int(x1 * w) - 2 * e, h if y0 == 0 else int((1 - y0) * h) - 2 * e); inner[2] > inner[0] and inner[3] > inner[1] and m.paste(255, inner); m = m.filter(ImageFilter.BoxBlur(e)); im = Image.composite(new, im, m)
+            N += bool(W_)
+            seen[sig] = im; im.save(tmp); os.replace(tmp, f)
         print(f"DONE {s.k} {s.name}: {n1 - n0} frames, {N} drawn, {(time.time() - t0) / max(1, N):.1f} s each", flush=True)
 
 

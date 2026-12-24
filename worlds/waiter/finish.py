@@ -1,4 +1,4 @@
-"""Puts the scene together: python finish.py <work folder> <out.mp4> [--sheet picture.png]
+"""Puts the scene together: python finish.py <work folder> <out.mp4> [--full] [--sheet picture.png <second> ...]        --full: the whole story (full.py) instead of the bow scene
 
 Enlarges the frames, adds captions, the coin counter, a shake on the slam and slow push-ins, then makes the sound.
 """
@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy.io import wavfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE + "/..", HERE + "/../../render"]
 from mixer import SR, T, put, mix, butter, sosfilt; from sound import bonk, thud, tek, bp, lp
-W, H, FPS = 1080, 1920, 24; work, out = sys.argv[1:3]; J = json.load(open(work + "/story/story.json")); END = J["end"]; rng = np.random.default_rng(8); clamp = lambda x, a=0., b=1.: max(a, min(b, x))
+W, H, FPS = 1080, 1920, 24; work, out = sys.argv[1:3]; FULL = "--full" in sys.argv; FULL and sys.argv.remove("--full"); J = json.load(open(work + ("/story_f/story_full.json" if FULL else "/story/story.json"))); END = J["end"]; rng = np.random.default_rng(8); clamp = lambda x, a=0., b=1.: max(a, min(b, x))
 
 
 # ---- picture
@@ -21,8 +21,11 @@ WHO = dict(me="#ffffff", gerald="#ffd257", margaret="#dcb8ff")
 def words(d, text, x, y, z, fill, pop=1.0, anchor="mm", edge=None):
     z = max(8, round(z * pop)); L = text.split("|")
     for i, l in enumerate(L): d.text((x, y + (i - (len(L) - 1) / 2) * z * 1.08), l, font=font(z), fill=fill, anchor=anchor, stroke_width=max(2, round(z * .11)) if edge is None else edge, stroke_fill="#1a120d")
-def shake(t): a = t - J["slam"]; b = t - 5.76; return sum(m * math.exp(-9 * u) * math.sin(u * 70 + p) for u, m, p in ((a, 26, 0), (b, 16, 1)) if u > 0), sum(m * math.exp(-9 * u) * math.cos(u * 58 + p) for u, m, p in ((a, 34, 0), (b, 20, 1)) if u > 0)
-PUSH = dict(over=(1, 1.03), side=(1.0, 1.04), close=(1.0, 1.06), face=(1.0, 1.13), lady=(1.05, 1.10), night=(1.0, 1.06), eye=(1.0, 1.10)); CENTRE = dict(face=(.36, .60), close=(.35, .55), lady=(.5, .25), eye=(.42, .55), night=(.80, .55))
+if not FULL: J["shots"] = [dict(name=n, a=a, b=b, view=n, dir=f"{k:02d}_{n}", first=round(a * FPS), count=round(b * FPS) - round(a * FPS)) for k, (n, a, b) in enumerate(J["shots"])]
+J.setdefault("hits", [(J["slam"], 1), (5.76, .6)]); J.setdefault("music", [(0, J["slam"], "lounge", .30)]); J.setdefault("night", 28.2); DARK = next(s["a"] for s in J["shots"] if s["name"] == "black")
+def shake(t): L = [(t - a, g, i) for i, (a, g) in enumerate(J["hits"]) if 0 < t - a < 1.5]; return sum(26 * g * math.exp(-9 * u) * math.sin(u * 70 + i) for u, g, i in L), sum(34 * g * math.exp(-9 * u) * math.cos(u * 58 + i) for u, g, i in L)
+PUSH = dict(over=(1, 1.03), side=(1.0, 1.04), close=(1.0, 1.06), face=(1.0, 1.13), lady=(1.05, 1.10), night=(1.0, 1.06), eye=(1.0, 1.10), roll=(1.0, 1.10), plank=(1.0, 1.07), wait=(1.02, 1.08), tips=(1.0, 1.06), hall=(1.0, 1.16), pay=(1.08, 1.16), arrive=(1.0, 1.04), close_=(1.0, 1.08), longer=(1.0, 1.08), ride=(1.02, 1.02), stand=(1.0, 1.05), fork=(1.0, 1.08), bowtalk=(1.05, 1.10), think=(1.0, 1.16)); NO_COUNT = ("first", "floor", "enter", "roll", "plank", "hall", "push", "try400", "try1600", "try2500")
+CENTRE = dict(roll=(.62, .62), plank=(.42, .42), pay=(.42, .42), hall=(.5, .55), close_=(.45, .55), longer=(.55, .5), think=(.45, .45), wait=(.55, .4), face=(.36, .60), close=(.35, .55), lady=(.5, .25), eye=(.42, .55), night=(.80, .55))
 def repair(d, im, cache={}):
     """A corrected piece of the picture (film.py lap), laid over shots that were filmed before it."""
     if d not in cache:
@@ -30,19 +33,19 @@ def repair(d, im, cache={}):
         if os.path.exists(d + "/lap.json"): b = json.load(open(d + "/lap.json")); w, h = im.size; q = (int(b[0] * w) + 9, int((1 - b[3]) * h) + 9, w if b[1] == 1 else int(b[1] * w) - 9, int((1 - b[2]) * h) - 9); m = Image.new("L", im.size, 0); m.paste(255, q); cache[d] = Image.open(d + "/lap.png").convert("RGB"), m.filter(ImageFilter.BoxBlur(5))
     return im if cache[d] is None else Image.composite(cache[d][0], im, cache[d][1])
 NIGHT = [round(255 * (1 - (1 - v / 255) ** 1.45)) for v in range(256)] * 3             # phones are watched in daylight
-def count(t): n = sum(c <= t for c in J["coins"]); return n + (21600 - 23 if t >= 28.2 else 0), max([c for c in J["coins"] if c <= t], default=-9)
+def count(t): n = sum(c <= t for c in J["coins"]); return n + (21600 - 23 if t >= J["night"] else 0), max([c for c in J["coins"] if c <= t], default=-9)
 
 def picture(t):
-    k, (name, a, b) = next((i, s) for i, s in enumerate(J["shots"]) if s[1] <= t < s[2] or i == len(J["shots"]) - 1)
+    N = round(t * FPS); q = next((s for s in reversed(J["shots"]) if round(s["a"] * FPS) <= N), J["shots"][0]); name, a, b = q["name"], q["a"], q["b"]
     if name == "black": return Image.new("RGB", (W, H), "#000000")
-    f = f"{work}/frames/{k:02d}_{name}/{round(t * FPS):05d}.png"; im = Image.open(f).convert("RGB") if os.path.exists(f) else Image.new("RGB", (648, 1152), "#444444"); im = repair(os.path.dirname(f), im); w, h = im.size; u = (t - a) / (b - a); z0, z1 = PUSH.get(name, (1, 1)); z = (z0 + (z1 - z0) * u) * (1.02 if name in ("over", "first") else 1); cx, cy = CENTRE.get(name, (.5, .5)); sx, sy = shake(t); q = w / W / z
+    k = min(N - round(a * FPS), q["count"] - 1); f = f"{work}/frames/{q['dir']}/f{k:05d}.png"; f = f if os.path.exists(f) else f"{work}/frames/{q['dir']}/{q['first'] + k:05d}.png"; im = Image.open(f).convert("RGB") if os.path.exists(f) else Image.new("RGB", (648, 1152), "#444444"); im = repair(os.path.dirname(f), im); w, h = im.size; u = (t - a) / (b - a); z0, z1 = PUSH.get(name, (1, 1)); z = (z0 + (z1 - z0) * u) * (1.02 if name in ("over", "first", "enter", "push", "try400", "try1600", "try2500") else 1); cx, cy = CENTRE.get(name, (.5, .5)); sx, sy = shake(t); q = w / W / z
     im = im.transform((W, H), Image.AFFINE, (q, 0, cx * w - cx * W * q + sx * q, 0, q, cy * h - cy * H * q + sy * q), Image.BICUBIC).filter(ImageFilter.UnsharpMask(1.6, 55, 2)); im = im.point(NIGHT) if name in ("night", "eye") else im; d = ImageDraw.Draw(im)
     for s in J["say"]:
-        if s["words"] and s["t"] - .02 <= t < (J["slam"] if s["words"].endswith("-") else max(s["end"] + .25, s["t"] + .8)) and not any(o["t"] <= t and o["t"] > s["t"] for o in J["say"] if o["words"]) and t < b and (t < s["end"] or s["t"] >= a - .3): p = clamp((t - s["t"] + .06) / .12); words(d, s["words"], W / 2, 470, 88, WHO[s["who"]], .82 + .18 * p + .05 * math.sin(math.pi * p))
+        if s["words"] and s["t"] - .02 <= t < (s["end"] + .08 if s["words"].endswith("-") else max(s["end"] + .25, s["t"] + .8)) and not any(o["t"] <= t and o["t"] > s["t"] for o in J["say"] if o["words"]) and t < b and (t < s["end"] or s["t"] >= a - .3): p = clamp((t - s["t"] + .06) / .12); words(d, s["words"], W / 2, 470, 88, WHO[s["who"]], .82 + .18 * p + .05 * math.sin(math.pi * p))
     for x, y, l in J["labels"]:
         if x <= t < y: big = not l.startswith("reinf"); words(d, l, W / 2, (470 if "later" in l else 300) if big else 1500, 92 if big else 46, "#ffd257" if big else "#ffffff", 1)
     n, last = count(t)
-    if n and name not in ("first", "floor"):
+    if n and name not in NO_COUNT:
         p = 1 + .22 * math.exp(-10 * (t - last)); y = 215; x = 930; tx = f"{n:,}"; r = 27 * p; wd = font(66).getlength(tx); d.ellipse([x - wd - 62 - r, y - r, x - wd - 62 + r, y + r], fill="#ffc72e", outline="#1a120d", width=6); d.ellipse([x - wd - 62 - r * .55, y - r * .55, x - wd - 62 + r * .55, y + r * .55], outline="#c98a10", width=4); words(d, tx, x, y, 66, "#ffffff", 1, "rm")
     return im
 
@@ -66,11 +69,36 @@ def lounge(d):
     """Restaurant piano, played until the table is hit."""
     b = np.zeros(int(d * SR) + SR); hz = lambda m: 440 * 2 ** ((m - 69) / 12); key = lambda m, x=.9: (lambda t: (np.sin(6.283 * hz(m) * t) + .45 * np.sin(6.283 * 2 * hz(m) * t) * np.exp(-t * 3) + .18 * np.sin(6.283 * 3 * hz(m) * t) * np.exp(-t * 6)) * np.exp(-t * 3.4) * np.minimum(1, t / .004))(T(x))
     for x, m, g in ((0, 45, .5), (0, 72, .35), (.2, 57, .22), (.2, 61, .22), (.2, 64, .22), (.4, 76, .3), (.4, 57, .2), (.4, 61, .2), (.6, 50, .5), (.6, 78, .34), (.8, 57, .22), (.8, 62, .22), (.8, 66, .22), (1.0, 81, .32), (1.0, 57, .2), (1.0, 62, .2), (1.2, 52, .5), (1.2, 80, .34), (1.4, 56, .22), (1.4, 62, .22), (1.4, 68, .22)): y = key(m); i = int(x * SR); b[i:i + len(y)] += y[:len(b) - i] * g
+    if d > 1.8: n = int(1.6 * SR); one = b[:n + SR].copy(); b = np.zeros(int(d * SR) + 3 * SR); [np.add.at(b, slice(i, i + len(one)), one) for i in range(0, int(d * SR), n)]          # round and round
     b = b[:int(d * SR)]; b[-300:] *= np.linspace(1, 0, 300); return b
-SOUND = dict(squeak=squeak, slam=slam, glass=glass, balls=balls, shovel=shovel, clock=clock, blinkopen=wake, crash=crash)
+def squeak2(): return put(.7, *[(x, chirp(1300 + 120 * i, 1750 + 120 * i, .09), .22) for i, x in enumerate((.02, .17, .30))])
+def roll():
+    """A meatball crossing a wooden floor, slower and slower."""
+    d = 2.4; t = T(d); ph = np.cumsum(7.5 * np.exp(-t * .75)) / SR; return lp(noise(d), 520) * (.35 + .65 * np.abs(np.sin(6.283 * ph / 2)) ** 3) * np.minimum(1, t / .08) * np.exp(-t * .55) * 1.1
+def tap(): return put(.5, (0, lp(thud(), 900), .9), (.004, bell(420, .12, 40, 1.8), .25), (.21, lp(thud(), 700), .3))
+def hall():
+    """Twenty waiters, falling."""
+    d = 6.9; r = np.random.default_rng(3); L = []
+    for i in range(20):
+        for n in range(-1, 5):
+            x = (n * 1.75 - .37 * i) % 7 + r.uniform(.6, .95)
+            if x < d - .3: L += [(x, lp(thud(), r.uniform(600, 1300)), r.uniform(.25, .6)), (x + .03, bell(r.uniform(900, 2300), .25, 16), r.uniform(.05, .14))]
+    return put(d, *L)
+def stop(): return put(.4, (0, chirp(1900, 300, .16), .5), (.0, bp(noise(.16), 700, 3500) * np.hanning(int(.16 * SR)), .4))
+def whoosh(): d = .3; return bp(noise(d), 500, 2600) * np.hanning(int(d * SR)) * .8
+def clock3(): return clock()[:int(2.75 * SR)]
+def angels(d):
+    """A choir, for the one time it goes well."""
+    t = T(d); b = np.zeros(len(t)); hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+    for c, (x, C) in enumerate(((0, (50, 57, 62, 66, 69)), (d * .5, (52, 59, 64, 68, 71)))):
+        on = np.clip((t - x) / .6, 0, 1) * (np.clip((d * .5 + .5 - t) / .6, 0, 1) if c == 0 else 1)
+        for m in C:
+            for k in (-.12, .0, .11): f = hz(m + k * .6); w = 6.283 * f * t + .35 * np.sin(6.283 * (5.1 + k) * t + m); b += (np.sin(w) + .5 * np.sin(2 * w) + .3 * np.sin(3 * w) + .12 * np.sin(5 * w)) * on * .055
+    b = lp(b, 2600); b[-int(.05 * SR):] *= np.linspace(1, 0, int(.05 * SR)); return b * np.minimum(1, t / .5)
+SOUND = dict(squeak2=squeak2, roll=roll, tap=tap, hall=hall, stop=stop, whoosh=whoosh, clock3=clock3, squeak=squeak, slam=slam, glass=glass, balls=balls, shovel=shovel, clock=clock, blinkopen=wake, crash=crash)
 
 def audio(path):
-    n = int(END * SR); fx, vo = np.zeros((n + 3 * SR, 2)), np.zeros(n + 3 * SR); room = lp(noise(END), 420); room[int(33.62 * SR):] = 0; mix(fx, room, 0, .022); mix(fx, lounge(J["slam"]), 0, .30)
+    n = int(END * SR); fx, vo = np.zeros((n + 3 * SR, 2)), np.zeros(n + 3 * SR); room = lp(noise(END), 420); room[int(DARK * SR):] = 0; mix(fx, room, 0, .022); [mix(fx, dict(lounge=lounge, angels=angels).get(k)(b - a), a, g) for a, b, k, g in J["music"]]
     for t, k, g in J["fx"]: mix(fx, SOUND[k](), t, g)
     for i, t in enumerate(J["coins"]): mix(fx, ding(i), t, .85, .15)
     for s in J["say"]:

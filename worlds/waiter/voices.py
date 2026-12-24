@@ -10,7 +10,28 @@ LINES = dict(
     g_madam=(DANIEL, "[muffled, face down on a table, dignified] Madam."),
     l_alright=(LILY, "[frail sweet old lady, eighty years old, slow and shaky, concerned] Is he all right, dear?"),
     m_sixty=(WILL, "[sighs] [resigned] He's on sixty coins a minute, Margaret. | [deadpan] He is never getting up."),
-    l_soup=(LILY, "[frail sweet old lady, eighty years old, slow and shaky, cheerful] I'll have the soup."))
+    l_soup=(LILY, "[frail sweet old lady, eighty years old, slow and shaky, cheerful] I'll have the soup."),
+    # the rest of the story
+    m_made=(WILL, "[deadpan] The meatball made it."),
+    m_this=(WILL, "[casual] This is Gerald. | He's an AI, he's my new waiter, | and he has one job. | Five meatballs, for Margaret."),
+    m_tips=(WILL, "[casual] He knows nothing. So he works for tips. | Do something right, get a coin. | He tries it thousands of times, and he keeps whatever paid. | [proud, getting carried away] It's called reinforcement learning, and the cleverest part is, you never have to tell him h-"),
+    g_pay=(DANIEL, "[polite, curious] Does falling pay?"),
+    m_no=(WILL, "[flat] No, Gerald."),
+    g_ah=(DANIEL, "[quiet, disappointed] Ah."),
+    m_first=(WILL, "[confident] First tip. | One coin for every meatball that gets close to Margaret."),
+    m_yes=(WILL, "[excited] Yes! Good! He's going the right w- | [confused] No. | [alarmed] Gerald. Pick them up. | [shouting] Gerald!"),
+    g_bon=(DANIEL, "[very proud] Bon appétit."),
+    m_floor=(WILL, "[exasperated] They're on the floor!"),
+    g_close=(DANIEL, "[smug, quiet] They're close."),
+    l_longer=(LILY, "[frail sweet old lady, eighty years old, slow and shaky, polite] Have you got a longer one?"),
+    m_new=(WILL, "[determined] New tip. | Stay up, and keep the food on the plate."),
+    m_doing=(WILL, "[whispering, amazed] He's doing it. | [whispering] Nobody breathe."),
+    m_joy=(WILL, "[overjoyed, shouting] Gerald!"),
+    g_madam2=(DANIEL, "[dignified, warm] Madam."),
+    l_lovely=(LILY, "[frail sweet old lady, eighty years old, slow and shaky, delighted] Oh, he's lovely."),
+    m_wait=(WILL, "[casual] Wait. One more thing. | It's a nice place. | He should bow."),
+    g_much=(DANIEL, "[suspicious, interested] How much is a bow?"),
+    m_second=(WILL, "[shrugging] I don't know. A coin a second?"))
 
 def say(name, voice, text, out):
     r = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128", data=json.dumps(dict(text=text.replace(" | ", " "), model_id="eleven_v3", seed=11, voice_settings=dict(stability=.5))).encode(), headers={"Content-Type": "application/json"}); d = json.loads(urllib.request.urlopen(r, timeout=90).read()); open(f"{out}/{name}.mp3", "wb").write(base64.b64decode(d["audio_base64"])); a = d.get("alignment") or d.get("normalized_alignment"); json.dump(dict(text=text, letters=a), open(f"{out}/{name}.json", "w")); return a["character_end_times_seconds"][-1]

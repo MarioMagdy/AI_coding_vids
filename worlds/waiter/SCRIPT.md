@@ -2,7 +2,7 @@
 
 **In one sentence:** Gerald is an AI waiter who will do anything for a tip, and Margaret just wants her meatballs.
 
-Length: about 75 seconds. The owner said the idea is OK, but it has to look good and more like people. Part 5, the bow, is made as a separate 35 second scene: `videos/test_gerald_bow.mp4`. The other parts are not made yet. The raw simulation is in `videos/test_gerald_raw.mp4`.
+The whole story is filmed: `videos/gerald_works_for_tips.mp4`, 1:35. The bow was made first, as its own 35 second scene (`videos/test_gerald_bow.mp4`), and the owner approved that look. The raw simulation is in `videos/test_gerald_raw.mp4`. This page is the script as it was filmed.
 
 - **ME**: the narrator, who owns the restaurant. Same voice as the Cairo video.
 - **GERALD**: a small, very proud butler. He thinks it's going brilliantly.
@@ -12,16 +12,18 @@ Length: about 75 seconds. The owner said the idea is OK, but it has to look good
 
 *A small restaurant with one customer. Gerald rolls out of the kitchen on one wheel, holding five meatballs.*
 
-**ME:** This is Gerald. He's an AI, he's my new waiter, and he has one job. Five meatballs, for Margaret.
 **GERALD:** Good evening, mad-
 
-*He falls flat on his face. The meatballs go everywhere. Silence. One meatball rolls across the whole restaurant, on its own, and stops at Margaret's table.*
+*He falls flat on his face. The meatballs go everywhere. Silence. Seen from under Margaret's table: one meatball rolls across the whole restaurant, on its own, and stops at her feet.*
 
 **ME:** ...The meatball made it.
+**ME:** This is Gerald. *(He smiles, from the floor.)* He's an AI, he's my new waiter, and he has one job. Five meatballs, for Margaret.
 
 ## 2. The science
 
-**ME:** Okay. He knows nothing, so he works for tips. Do something right, get a coin. He tries it thousands of times, and he keeps whatever paid. It's called reinforcement learning, and the cleverest part is that you never have to tell him h-
+*Twenty Geralds, all on their first day, falling in a training hall.*
+
+**ME:** So he works for tips. Do something right, get a coin. He tries it thousands of times, and he keeps whatever paid. It's called reinforcement learning, and the cleverest part is that you never have to tell him h-
 **GERALD:** Does falling pay?
 **ME:** No, Gerald.
 **GERALD:** *(from the floor)* Ah.
@@ -48,7 +50,7 @@ Length: about 75 seconds. The owner said the idea is OK, but it has to look good
 
 **ME:** New tip. Stay up, and keep the food on the plate.
 
-*Falls. Falls. Falls into the kitchen. Then: he's up. Wobbling. Crossing the room.*
+*Falls backwards (try 400: he did that every single time). Falls backwards again, much closer. Falls forwards. Then: he's up. Crossing the room, in slow motion, with a choir.*
 
 **ME:** *(whispering)* He's doing it. Nobody breathe.
 
@@ -60,11 +62,11 @@ Length: about 75 seconds. The owner said the idea is OK, but it has to look good
 
 *Her fork goes down towards the plate. Closer. Closer...*
 
-**ME:** Wait. One more thing. It's a nice place. He should bow.
+**ME:** Wait. One more thing. He should bow.
 **GERALD:** How much is a bow?
 **ME:** I don't know. A coin a second?
 
-*Long silence. Gerald looks at the coins. Gerald looks at the table.*
+*Long silence. Gerald looks at the coins. Gerald looks at the table. Gerald looks at us, and smiles.*
 
 ## 5. The bow
 
@@ -84,8 +86,8 @@ Length: about 75 seconds. The owner said the idea is OK, but it has to look good
 
 *Ding.*
 
-**MARGARET:** Is he all right?
-**ME:** He's on sixty coins a minute, Margaret. He's never getting up.
+**MARGARET:** Is he all right, dear?
+**ME:** He's on sixty coins a minute, Margaret. He is never getting up.
 
 *Night. The chairs are on the other tables and the lights are off. Gerald is still bowing. Margaret is still sitting there. Ding.*
 
@@ -105,6 +107,8 @@ Everything Gerald does comes from training him in a physics simulator (`sim.py`,
 | He can do it | Staying up, reaching the table, food on the plate | About 1 run in 5 ends upright at the table, never with more than two meatballs left. The script uses one of those |
 | The bow | The same, plus points for every moment he leans forward at the table | In 95% of runs his face is on the table and stays there. Before this rule it was 55% |
 
-In the filmed scene the simulation moves the wheel, Gerald's body, the arm with the plate, and the meatballs. His face, his head, his legs and his other arm are added on top.
+In the film the simulation moves the wheel, Gerald's body, the arm with the plate, and the meatballs. His face, his head, his legs and his other arm are added on top.
 
-Not from the simulation at all: the voices, the coins, what Margaret does, the night scene and the soup.
+The try numbers on the screen count tries of six seconds: 82 in every round of training. The twenty waiters in the training hall are twenty different first tries.
+
+Not from the simulation at all: the voices, the coins, what Margaret does, Gerald laying his head on the table to talk in part 3, the night scene and the soup.
