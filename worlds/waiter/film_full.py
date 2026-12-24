@@ -17,7 +17,7 @@ def toward(p, eye, tilt=0): d = (p - eye).normalized(); return d, up + V((tilt, 
 def gerald(n, t):
     """What Gerald does with his head, eyes and face, on top of the recording."""
     say = lips(t, "gerald")
-    if n == "enter": u = ease((t - .55) / .3); m, f = dict(eyes=V((4, 0, 1))), {k: lerp(PROUD.get(k, 0), HELP.get(k, 0), u) for k in {*PROUD, *HELP}}
+    if n == "enter": u = ease((t - .55) / .3); m, f = dict(eyes=V((4, 0, 1)), swing=V((.16, .30, -.10))), {k: lerp(PROUD.get(k, 0), HELP.get(k, 0), u) for k in {*PROUD, *HELP}}
     elif n == "roll": m, f = dict(eyes=V((3, 0, .1))), dict(browInnerUp=.7, mouthFrown=.4, eyeWide=.3)
     elif n in ("plank", "pay"):
         cam = V(F.VIEWS["plank"]["pos"]); eye = V((-.36, 0, .87)); d, z = toward(cam, eye, .35); ask = n == "pay"; look = cam if not ask else steps(t, [(0, cam), (24.95, V((.3, -.6, .1)))], .25); m = dict(head=(d, z + V((0, 0 if not ask else .12, 0)), 1), eyes=look); f = dict(SMUG) if not ask else dict(browInnerUp=.75, browOuterUp=.4, mouthSmile=steps(t, [(0, .25), (24.2, 0)]), mouthFrown=steps(t, [(0, 0), (24.2, .35)]), eyeWide=.15); f["eyeBlink"] = blink(t, (5.95, 7.35, 8.2, 22.95, 24.05, 25.1))

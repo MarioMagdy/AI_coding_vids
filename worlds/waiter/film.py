@@ -45,7 +45,7 @@ def gerald(P, t, mood):
     # left arm: behind his back like a good butler, until the table arrives
     sh = P.head_of("upperarm01.L"); back = V((hx, 0, hz)) + body * .16 + V((-.17 * math.cos(a2), .03, .17 * math.sin(a2))); k = ease((after + .04) / .22); land = V((2.80, .235, .80))
     if SLAM > 50: k = 0 if mood.get("butler") else clamp((abs(a2) - .15) / .5); land = (sh + (V((.38, .16, -.30 + .5 * (1 - k))) if a2 > 0 else V((.16, .30, .42)))).lerp(V((2.80, .235, .80)), mood.get("down", 0))
-    mid = V((0, .10, .22 * math.sin(math.pi * k))); P.reach("upperarm01.L", "lowerarm01.L", "wrist.L", back.lerp(land, k) + mid, sh + V((-1, 1.0, -.2)).lerp(V((-.1, .8, .25)), k)); P.hold("L", V((0, -1, .1)).lerp(V((.93, -.25, -.18)), k), V((-.8, 0, .2)).lerp(V((0, 0, -1)), k)); P.curl("L", lerp(25, 14 + 20 * mood.get("grip", 0), k), 8)
+    mid = V((0, .10, .22 * math.sin(math.pi * k))) + mood.get("swing", V()) * math.sin(math.pi * k); P.reach("upperarm01.L", "lowerarm01.L", "wrist.L", back.lerp(land, k) + mid, sh + V((-1, 1.0, -.2)).lerp(V((-.1, .8, .25)), k)); P.hold("L", V((0, -1, .1)).lerp(V((.93, -.25, -.18)), k), V((-.8, 0, .2)).lerp(V((0, 0, -1)), k)); P.curl("L", lerp(25, 14 + 20 * mood.get("grip", 0), k), 8)
 
 
 # ---- Margaret
