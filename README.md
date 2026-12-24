@@ -83,6 +83,20 @@ python episodes/computer_voice.py <kokoro files> out/ex extra_lines && python ep
 
 `episodes/reels.py` holds an earlier attempt, cut from the long video without that structure. They were hard to follow on their own; `parts.py` still uses its camera setups.
 
+## A new world each time: "Technically, it worked"
+
+The main series is not about one character. Every video gives an AI one simple job in a new world, with its own look and its own way of learning, and the AI finds the worst answer that still counts. Each world lives in its own folder in `worlds/`.
+
+**`worlds/office`: Dave has an office job.** Pixel art, drawn on a 216 x 384 canvas. Dave learns with Q-learning and his whole brain is one small table: how close the footsteps are, whether they come closer, and what he is doing now.
+
+```bash
+python worlds/office/learn.py out/office.json                              # 6 seconds: 30 days under rule 1, 12 days under rule 2
+python episodes/computer_voice.py <kokoro folder> out/vo office_lines
+python worlds/office/film.py out/office.json out/vo out/dave.mp4           # 30 seconds
+```
+
+What is real: every visit, nap and phone in the picture comes from those days, and so do the numbers. Rule 1 ("don't get caught doing nothing"): caught 248 times on day 1, never from day 19 on, 56 minutes of work in the 8 hours of day 19. On day 1 half of what he does is a random try, and he tries less at random every day; that is part of why he gets caught less. Nobody told him to swap the nap for the phone when he hears distant footsteps: waking up takes 2 seconds, and he learned to allow for that. Rule 2 ("one point for every key"): after 2 minutes and 52 seconds he prefers his face on the keyboard, and on day 12 he holds the keys down all day (864,000 key presses, no work). What is not real: the boss walks past about 250 times a day, and the thumbs up is only a drawing.
+
 ## Roblox
 
 `roblox/` is the same experiment as a Roblox game that trains live. `blender/` makes the Roblox-style pictures: Roblox's official avatar, dressed as Hamada,

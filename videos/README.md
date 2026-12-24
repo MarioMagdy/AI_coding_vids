@@ -15,8 +15,14 @@
 | `on_his_phone.mp4` | The same AI, now looking at his phone | 0:35 |
 | `ten_days_of_practice.mp4` | What each day of practice changes | 0:35 |
 
+**New series, "Technically, it worked"**: one AI idea per video, a new world, character and look every time (1080x1920, free voice):
+
+| File | World | The idea | Length |
+| --- | --- | --- | --- |
+| `dave_office_job.mp4` | A pixel-art office | You get what you measure (Q-learning) | 0:52 |
+
 To save one on github.com: open the file and press the download button ("Download raw file").
 
 The videos are kept in Git LFS, and a normal clone does not download them. To get them with git: `git lfs pull -I "videos/*" -X ""`
 
-The narrator of the first seven videos was made on ElevenLabs' free plan: the credit has to stay in the title, and no commercial use. The simulator's computer voice, in the Roblox short and in all four extra shorts, is Kokoro (open source, Apache 2.0).
+The narrator of the first seven videos was made on ElevenLabs' free plan: the credit has to stay in the title, and no commercial use. The simulator's computer voice, in the Roblox short, the four extra shorts and the new series, is Kokoro (open source, Apache 2.0).
