@@ -3,7 +3,7 @@
 Small AI experiments that are meant to be fun to watch. First one: **Hamada, an AI, learns to cross the street in Cairo.**
 
 The training is real and it is filmed. Hamada learns with reinforcement learning (PPO) inside a physics engine (MuJoCo),
-and a "tape" writes down what the practising crowd does at chosen batches, from the very first attempt to the last.
+and a "tape" writes down what the practicing crowd does at chosen batches, from the very first attempt to the last.
 The video replays those tapes. Scenery, camera, faces, captions, sound and narrator are added on top.
 
 ## How it works
@@ -120,7 +120,7 @@ node worlds/film.mjs exam out/exam.json out/vk out/kevin --jobs 4          # 35 
 python worlds/exam/noises.py out/kevin/cues.json out/vk out/kevin/silent.mp4 out/kevin.mp4
 ```
 
-What is real: he starts with 11 of 20, has all 20 right from try 17 on, and practises up to try 300. On 2,000 new doodles he then gets 53.3%. Twenty Kevins with different random starts average 53.6% (48% to 61%). When coin flips write the answers, he still reaches 100%, on try 23, and so do nineteen others; on new doodles that Kevin gets 50.8%. He really is 97% sure that the vet's patient is a cat. What I chose: the twenty exam doodles are easy to recognise, and the patient is one of his most confident mistakes. With random exam doodles and shorter or longer practice, thirty other Kevins averaged 55% to 61%. The cure is more drawings: with 16,000 to practise on, he no longer gets 100% (88%), but gets 82% on new ones.
+What is real: he starts with 11 of 20, has all 20 right from try 17 on, and practices up to try 300. On 2,000 new doodles he then gets 53.3%. Twenty Kevins with different random starts average 53.6% (48% to 61%). When coin flips write the answers, he still reaches 100%, on try 23, and so do nineteen others; on new doodles that Kevin gets 50.8%. He really is 97% sure that the vet's patient is a cat. What I chose: the twenty exam doodles are easy to recognise, and the patient is one of his most confident mistakes. With random exam doodles and shorter or longer practice, thirty other Kevins averaged 55% to 61%. The cure is more drawings: with 16,000 to practice on, he no longer gets 100% (88%), but gets 82% on new ones.
 
 `worlds/film.mjs` and `worlds/mixer.py` are shared: a new world needs only its own `page.js` and `noises.py`.
 
