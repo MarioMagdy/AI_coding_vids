@@ -56,7 +56,7 @@ def room():
 def main(voice, out):
     os.makedirs(out, exist_ok=True); two.FILM[:] = [dict(x, say=()) for x in two.FILM]; story.SAY[:] = []; K = two.build(voice, out); S = []
     for l in room():
-        src = f"{voice}/{l['text'][1:] if l['text'][0] == '=' else l['id']}.wav"; n = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src], capture_output=True, text=True).stdout); speed = min(1.3, max(1.0, n / l["room"])); d = min(n / speed, l["room"]); w = f"{out}/{l['id']}.wav"
+        src = f"{voice}/{l['text'][1:] if l['text'][0] == '=' else l['id']}.wav"; src = src if os.path.exists(src) else src[:-3] + "mp3"; n = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", src], capture_output=True, text=True).stdout); speed = min(1.3, max(1.0, n / l["room"])); d = min(n / speed, l["room"]); w = f"{out}/{l['id']}.wav"
         fl = [f"atempo={speed:.4f}", "afade=t=in:d=0.01", f"atrim=0:{d:.3f}", f"afade=t=out:st={d - .03:.3f}:d=0.03"]
         if l["shot"] == "face" and l["who"] == G: fl += ["lowpass=f=1500", "volume=1.5"]                            # with his cheek on a table
         if l["shot"] in ("look2", "look3"): fl += ["aecho=0.9:0.7:35|80|130:0.32|0.22|0.14", "lowpass=f=6000"]      # inside his own head

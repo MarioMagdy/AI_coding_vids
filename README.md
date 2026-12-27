@@ -149,6 +149,8 @@ for k in 1 2 3; do python episodes/voices_eg.py hamada OmniVoice voicetut-model 
 python episodes/pick_eg.py hamada takes picked faster-whisper-large-v3-turbo                        # cuts the phrases, keeps the best take
 ```
 
+The chosen recordings are saved in `episodes/saved_eg/`, so `picked` can also be one of the folders in there.
+
 The long film. `out` holds `data/` and `final.log` of the English one, and `voice/a_ramses.mp3`:
 
 ```bash

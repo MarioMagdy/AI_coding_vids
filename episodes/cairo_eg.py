@@ -24,6 +24,8 @@ class Egyptian(cutter.Edit):
     def shot(self, name, dur=None, say=(), **k):
         if name == "middle": say = [("until", 0, 6.4)]                                  # the sheep, again
         if name == "day": say = [*say, ("day", 1, "+0.55")]
+        if name == "bus": hit = k["speed"][0][0]; rate = min(.85, 4.0 / hit); k.update(t0=round(4.04 - rate * hit, 3), speed=[[hit, rate], *k["speed"][1:]])      # he talks longer here, and the bus still has to arrive on his last word
+        if name == "sheep": k["speed"] = [[99, .72]]
         s = super().shot(name, dur, say, **k); s["lang"] = "ar"
         for w in s.get("text") or []: w["s"] = SCREEN[w["s"]]; w["size"] = round(w.get("size", 50) * 1.18)      # the Arabic letters are smaller at the same size
         if s.get("label"): s["label"] = SCREEN[s["label"]]

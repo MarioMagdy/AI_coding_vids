@@ -5,8 +5,9 @@ The speakers are nobody: all of them were made from a description. speakers_eg/<
 What one person says without a break is recorded in one go, so that it flows; pick_eg.py cuts it into phrases and keeps the best take of each."""
 import os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + "/../worlds/waiter"]
-LOUD = "brain_4 walks_1 yard_3 fear_1 prize_2 rule3_2 judges2_1 push_1 push_2 arrive_2 close__1 stand_0 goal2_2 dish_3".split()       # shouted
-SAID = {"brain_4": "يلا، أول محاولة! ورونا هتعملوا إيه!", "rule3_2": "أيوه! بيعدوا! كلهم بيعدوا!"}      # what is really said where the film cuts him off
+LOUD = "brain_4 walks_1 yard_4 fear_1 prize_2 rule3_2 judges2_1 push_1 push_2 arrive_2 close__1 stand_0 goal2_2 dish_3".split()       # shouted
+SAID = {"brain_4": "يلا، أول محاولة! ورونا هتعملوا إيه!", "rule3_2": "أيوه! بيعدوا! كلهم بيعدوا!",      # what is really said where the film cuts him off
+        "city_1": "بس ماحَدِّش بَلَّغ السَوّاقين.", "brain_2": "ما قُلتِلوش إزّاي.", "judges_0": "تِسْعة."}      # and spelled out where the model stumbles
 def phrases(film):
     """[(id, text, speaker), ...]"""
     if film == "gerald":
