@@ -1,3 +1,4 @@
 videos/*.mp4 filter=lfs diff=lfs merge=lfs -text
 worlds/**/*.blend filter=lfs diff=lfs merge=lfs -text
 worlds/**/*.mp3 filter=lfs diff=lfs merge=lfs -text
+worlds/**/shots/*.mp4 filter=lfs diff=lfs merge=lfs -text

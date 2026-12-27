@@ -18,6 +18,7 @@ Everything behind "I trained an AI to get out of bed. He brought the bed.": the 
 | `finish.py` | Puts the pictures together: captions, the clock, "still in bed", and every sound |
 | `brains/` | The trained brains. `door_early` is halfway through the training, `door_x4` and `door_x10` got four and ten times the points for the door |
 | `still.jpg` | The first test of the look: a real run, 3.6 seconds in |
+| `shots.py` | Keeps every drawn shot as a small clip without captions (`saved/shots/`, 70 MB) and turns the clips back into pictures. With them a new cut, such as a short version or another hook, needs no drawing: `python shots.py unpack work saved/shots`, then `finish.py` |
 | `saved/` | What can't be made twice in exactly the same way: the four characters as Blender files, the recorded runs, every spoken line (`voices/`), two pictures that hang in the film, and the finished timelines, one for every hook (`stories/`) |
 
 ## Do it again
