@@ -17,13 +17,14 @@ WHO = dict(me="#ffffff", brain="#ffd257", mum="#ff9ecb", dennis="#9fd4ff")
 def words(d, text, x, y, z, fill, pop=1.0, anchor="mm"):
     z = max(8, round(z * pop)); L = text.split("|")
     for i, l in enumerate(L): d.text((x, y + (i - (len(L) - 1) / 2) * z * 1.08), l, font=font(z), fill=fill, anchor=anchor, stroke_width=max(2, round(z * .11)), stroke_fill="#1a120d")
+def fit(d, text, z, room=.87): w = max(d.textlength(l, font=font(z)) for l in text.split("|")); return z if w <= room * W else int(z * room * W / w)          # a long line gets smaller letters instead of touching the edge
 def shake(t): L = [(t - a, g, i) for i, (a, g) in enumerate(J["hits"]) if 0 < t - a < 1.5]; return sum(24 * g * math.exp(-9 * u) * math.sin(u * 70 + i) for u, g, i in L), sum(32 * g * math.exp(-9 * u) * math.cos(u * 58 + i) for u, g, i in L)
 # from this second of the shot: zoom from, zoom to, centre. A new entry is a sudden step closer.
 Z = dict(five=[(0, 1.02, 1.10, .5, .55)], feet_land=[(0, 1.03, 1.03, .4, .6)], feet_reveal=[(0, 1.55, 1.55, .62, .82), (.18, 1.55, 1.02, .5, .5)], face=[(0, 1.02, 1.09, .45, .42)], job=[(0, 1.02, 1.10, .5, .45)], training=[(0, 1.18, 1.02, .5, .6)], toe=[(0, 1.02, 1.05, .6, .5), (1.75, 1.45, 1.52, .72, .47)],
-         small=[(0, 1.02, 1.06, .5, .55)], mm_face=[(0, 1.30, 1.36, .40, .40)], soup=[(0, 1.02, 1.05, .5, .5)], on_floor=[(0, 1.02, 1.08, .4, .45)], mm_floor=[(0, 1.75, 1.85, .22, .36)], door=[(0, 1.10, 1.22, .5, .42)], walk=[(0, 1.02, 1.04, .5, .5)], rise=[(0, 1.10, 1.02, .5, .5)], hall=[(0, 1.02, 1.05, .5, .5)], fine=[(0, 1.18, 1.26, .4, .3)], hall4=[(0, 1.02, 1.05, .5, .5)],
+         small=[(0, 1.02, 1.06, .5, .55)], mm_face=[(0, 1.30, 1.36, .40, .40)], soup=[(0, 1.02, 1.05, .5, .5)], on_floor=[(0, 1.02, 1.08, .4, .45)], mm_floor=[(0, 1.75, 1.85, .22, .36)], door=[(0, 1.10, 1.22, .5, .42)], walk=[(0, 1.12, 1.16, .5, .30)], rise=[(0, 1.10, 1.02, .5, .5)], hall=[(0, 1.02, 1.05, .5, .5)], fine=[(0, 1.18, 1.26, .4, .3)], hall4=[(0, 1.02, 1.05, .5, .5)],
          flipflop=[(0, 1.02, 1.05, .5, .6)], mum_door=[(0, 1.0, 1.16, .48, .30)], one_eye=[(0, 1.12, 1.30, .36, .36)], escape=[(0, 1.02, 1.03, .5, .5)], what_pay=[(0, 1.0, 1.08, .55, .40)], and_you=[(0, 1.0, 1.16, .5, .36)], working=[(0, 1.0, 1.06, .5, .45)], up_again=[(0, 1.03, 1.03, .4, .6)],
          b_feet=[(0, 1.02, 1.09, .5, .45)], b_flat=[(0, 1.05, 1.13, .5, .45)], b_wheels=[(0, 1.02, 1.08, .5, .45)], b_four=[(0, 1.0, 1.06, .5, .55)], b_none=[(0, 1.0, 1.08, .5, .42)], b_kept=[(0, 1.0, 1.05, .5, .55)], h_brain=[(0, 1.0, 1.05, .5, .45)], b_seven=[(0, 1.10, 1.18, .5, .42)], h_pull=[(0, 1.02, 1.05, .5, .5)], h_bonk=[(0, 1.02, 1.04, .5, .5)], h_built=[(0, 1.02, 1.08, .45, .42)])
-LOW = ("b_feet", "b_flat", "b_wheels", "b_four", "b_none", "b_seven", "h_brain"); PLACE = dict(on_floor=1500, mm_floor=1500, mum_door=1560, and_you=1500, what_pay=1500, working=1560, one_eye=1500, b_kept=300, small=1500, soup=430, five=420); NOHUD = ("five", "feet_land", "feet_reveal", "face", "training", "toe", "mm_face", "up_again", "black", "h_pull", "h_bonk", "h_brain", "h_built", "b_kept") + LOW
+LOW = ("b_feet", "b_flat", "b_wheels", "b_four", "b_none", "b_seven", "h_brain"); PLACE = dict(walk=1400, on_floor=1500, mm_floor=1500, mum_door=1560, and_you=1500, what_pay=1500, working=1560, one_eye=1500, b_kept=300, small=1500, soup=430, five=420); NOHUD = ("five", "feet_land", "feet_reveal", "face", "training", "toe", "mm_face", "up_again", "black", "h_pull", "h_bonk", "h_brain", "h_built", "b_kept") + LOW
 
 
 def clock_box(d, x, y, s, k=1.):
@@ -70,7 +71,7 @@ def picture(t):
     elif y < 600 and any(x <= t < z_ and l != "watch" for x, z_, l in J["labels"]): y = 520          # below the label
     for s in J["say"]:
         nxt = [o["t"] for o in J["say"] if o["t"] > s["t"] and o["words"]]
-        if s["words"] and s["t"] - .02 <= t < min([s["end"] + (.06 if s["words"].endswith("-") else .35)] + [x - .02 for x in nxt]) and s["t"] >= a - .3: p = clamp((t - s["t"] + .06) / .12); words(d, s["words"], W / 2, y, (74 if WIDE else 88), WHO[s["who"]], .82 + .18 * p + .05 * math.sin(math.pi * p))
+        if s["words"] and s["t"] - .02 <= t < min([s["end"] + (.06 if s["words"].endswith("-") else .35)] + [x - .02 for x in nxt]) and s["t"] >= a - .3: p = clamp((t - s["t"] + .06) / .12); words(d, s["words"], W / 2, y, fit(d, s["words"], 74 if WIDE else 88), WHO[s["who"]], .82 + .18 * p + .05 * math.sin(math.pi * p))
     for x, z_, l in J["labels"]:
         if x <= t < z_:
             if l == "watch": v = min(2.33, max(0, (u - 0) * 2.33 / 1.08)); words(d, f"{v:.2f} s", W / 2, H * .80, 120, "#ffffff"); u > 1.7 and words(d, "last time: 2.36 s", W / 2, H * .80 + 100, 54, "#ffd257")
@@ -162,7 +163,7 @@ def audio(path):
     for t, k, g, *d in J["fx"]: mix(fx, SOUND[k](*d), t, g)
     for k, (a, b, g) in enumerate(J["snore"]): mix(fx, snore(b - a, g, k), a, g * .75 * (.5 if g < .3 else 1))
     for q in J["shots"]:
-        if q.get("steps"): [mix(fx, pat(), t, .55) for t in steps_of(q)]; mix(fx, squeaks(q["b"] - q["a"] - 2.9), q["a"] + 2.9, .42)
+        if q.get("steps"): [mix(fx, pat(), t, .55) for t in steps_of(q)]; mix(fx, squeaks(q["b"] - q["a"] - 3.4), q["a"] + 3.4, .42)
     for s in J["say"]:
         sr, x = wavfile.read(s["wav"] if os.path.isabs(s["wav"]) else HERE + "/saved/voices/" + s["wav"]); x = x.astype(float) / 32768; x = x if x.ndim == 1 else x.mean(1); m = int(len(x) / sr / s["sp"] * SR); x = np.interp(np.linspace(0, len(x) - 1, m), np.arange(len(x)), x); r = np.sqrt((x[np.abs(x) > .02 * np.abs(x).max()] ** 2).mean()); x *= dict(me=.125, brain=.13, mum=.12, dennis=.07)[s["who"]] * s.get("g", 1) / r; i = int(s["t"] * SR); vo[i:i + len(x)] += np.tanh(x * 1.1) / 1.1
     talk = np.clip(sosfilt(butter(1, 5, "low", fs=SR, output="sos"), (np.abs(vo) > .01).astype(float)) * 1.7, 0, 1); o = fx[:n] * (1 - .55 * talk[:n, None]) + vo[:n, None] * 1.25; o = np.tanh(o * 1.15) * .86; wavfile.write(path, SR, (o * 32767).astype(np.int16))

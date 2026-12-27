@@ -55,7 +55,7 @@ FILM = [
     X("mm_floor", [mm("mm2", at=.35)], src="on_floor", loop=0, first=10, tail=.5, snore=0, bed=[(0, 0)]),
     # rule three
     X("door", [me("m_door", at=.10, cap="The DOOR, Dennis!|Points for the DOOR!"), me("m_fall", .18, cap="And if you fall over,|you start again!")], src="job", loop=0, tail=.25, clock=[(0, "8:31")], bed=[(0, 100)], labels=[(.05, 9, "rule 3: the door")], fx=[(0, "tick", .5)], snore=.5),
-    X("walk", [me("m_walk", at=1.55), me("m_walk2", .35), me("m_what", at=5.6)], dur=lambda L: L["m_what"][1] + .15, bed=[(0, None)], snore=.35, steps=1),
+    X("walk", [me("m_walk", at=1.55), me("m_walk2", .35), me("m_what", at=5.2)], dur=lambda L: L["m_what"][1] + .05, bed=[(0, None)], snore=.35, steps=1),
     X("rise", [], dur=3.3, snore=.6, fx=[(0, "squeaks", .5, 3.3)], bed=share("door_slow", 3.0, rate=.55)),
     X("b_wheels", [br("todoor", 0, "To the door.|Without falling.", at=.35), br("keep3", .30, KEEP), br("oh", .85, "Oh."), br("wheels", .55, "It has WHEELS.")], tail=.75, music=[(0, 20, "bass", .28)], snore=.22),
     X("hall", [me("m_fit", at=.12, cap="It won't fit, Dennis."), me("m_okay", at=3.35, cap="Okay."), me("m_ninety", .35, cap="Ninety-one percent|of him is out."), me("m_ninep", at=lambda L: L["again"] + 1.75, cap="The other nine percent|is asleep.")], marks=dict(bonk=1.58, again=lambda L: L["m_ninety"][1] + .10), again=lambda L: L["again"], tail=.35, bed=share("door_slow", 3.5), fx=lambda q: [(0, "squeaks", .5, 1.5), (1.58, "bonk", 1), (q["again"] + .87, "bonk", .8)], hits=lambda q: [(1.58, .9), (q["again"] + .87, .6)], snore=.55),

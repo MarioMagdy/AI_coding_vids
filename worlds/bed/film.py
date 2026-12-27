@@ -158,7 +158,7 @@ class on_floor(Room):                                                        # a
 
 @shot
 class walk(Room):                                                            # the floor again: two feet walk by, and then a wheel
-    def make(s): cam(((2.35, -1.62, .16), (2.35, .05, .34), 30), ((2.35, -1.66, .17), (2.35, .05, .30), 26), None)
+    def make(s): cam(((2.64, -1.62, .20), (2.64, .05, -.06), 58), ((2.60, -1.66, .20), (2.60, .05, .13), 45), None)          # only his feet: that he brings the bed is for later
     def put(s, t): s.dennis("door_slow", s.q.get("from", 1.5) + t * s.q.get("rate", .55), t, still=True)
 
 
@@ -261,7 +261,7 @@ class b_none(Head):                                                          # t
         super().__init__(q); s.o.day.location.z = -5; f = W + "/window.png"
         if os.path.exists(f):
             from office import EYES, WALL, picture; [picture(f, (ex * 1.02, WALL + .06, ez), (.98, .98), None, .72) for ex, ez in EYES]
-    def put(s, t): n = word("brain", "none", s.a) - s.a; c = s.q.get("snap", 1.55); u = ease((t - c) / .12); s.o.open(u, (0,)); s.o.stack("bed", 14); s.o.stack("door", 3); tr = .02 * math.sin(t * 47) * ease((t - c - .2) / .3); s.talk(t, fear=ease((t - c - .10) / .22), look=V((0, -2.2, 1.33)).lerp(V((-1.2, .9, 1.9)), bump(t, c + .02, .12, .45, .2)), tilt=tr, brow=.3, smile=.4)
+    def put(s, t): n = word("brain", "none", s.a) - s.a; c = s.q.get("snap", 1.55); u = ease((t - c) / .12); s.o.open(u, (0,)); s.o.stack("bed", 14); s.o.stack("door", 3); tr = .02 * math.sin(t * 47) * ease((t - c - .2) / .3); s.talk(t, fear=ease((t - c - .10) / .22), look=V((0, -2.2, 1.33)).lerp(V((-1.3, -.28, 1.95)), bump(t, c + .02, .12, .45, .2)), tilt=tr, brow=.3, smile=.4)
 
 
 @shot
@@ -389,7 +389,7 @@ class Watch:
     def __init__(s, sc):
         s.sc = sc; s.w, s.h = SIZE; s.look()
     def look(s):
-        s.count = len(bpy.data.objects); s.L = [o for o in bpy.data.objects if o.type in ("MESH", "FONT")]; s.soft = {o.name for o in s.L if any(m.type == "ARMATURE" for m in o.modifiers)}; s.box = {o.name: np.array([list(c) for c in o.bound_box]) for o in s.L if o.name not in s.soft}; s.sun = next((o.matrix_world.to_3x3() @ V((0, 0, -1)) for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "SUN"), None); s.lamps = [o for o in bpy.data.objects if o.type == "LIGHT"]
+        s.count = len(bpy.data.objects); s.L = [o for o in bpy.data.objects if o.type in ("MESH", "FONT")]; s.soft = {o.name for o in s.L if any(m.type == "ARMATURE" for m in o.modifiers)}; s.box = {o.name: np.array([list(c) for c in o.bound_box]) for o in s.L if o.name not in s.soft}; s.sun = next((o.matrix_world.to_3x3() @ V((0, 0, -1)) for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "SUN"), None); s.lamps = [o for o in bpy.data.objects if o.type == "LIGHT"]; s.copies = [o for o in bpy.data.objects if o.instance_type == "COLLECTION" and o.instance_collection]
     def now(s):
         if len(bpy.data.objects) != s.count: s.look()          # a coin that wasn't there before
         dg = bpy.context.evaluated_depsgraph_get(); out = {}
@@ -398,7 +398,7 @@ class Watch:
             if o.name in s.soft: m = o.evaluated_get(dg).data; c = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get("co", c); c = c.reshape(-1, 3)
             else: c = s.box[o.name]
             M = np.array(o.matrix_world); out[o.name] = (c @ M[:3, :3].T + M[:3, 3]).astype(np.float32)
-        light = tuple(round(o.data.energy, 2) for o in s.lamps) + tuple(round(m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value, 2) for m in bpy.data.materials if m.name.startswith("sky"))
+        light = tuple(round(o.data.energy, 2) for o in s.lamps) + tuple(round(m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value, 2) for m in bpy.data.materials if m.name.startswith("sky")) + tuple(sorted({o.instance_collection.name for o in s.copies}))          # the 81 sleepers are copies: they breathe by swapping the original
         return out, light
     def sign(s, st): import hashlib; h = hashlib.md5(repr(st[1]).encode()); [h.update(k.encode() + (b"-" if v is None else np.round(v[::7], 3).tobytes())) for k, v in st[0].items()]; return h.hexdigest()
     def pix(s, P):

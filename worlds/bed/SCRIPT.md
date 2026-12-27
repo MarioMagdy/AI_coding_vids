@@ -83,7 +83,7 @@ Two things stay on the screen: **the clock**, from 7:00 to 8:59, and **still in 
 
 *The clock: 8:31.*
 **ME:** The DOOR, Dennis! Points for the DOOR! And if you fall over, you start again!
-*The floor. The same low camera as at the beginning. Two bare feet walk past. Left. Right. Left. Right.*
+*The floor, from close up. Nothing. Then two bare feet walk past. Left. Right. Left. Right.*
 **ME, whispering:** He's walking. ...He's WALKING!
 *Behind the feet comes a wheel. It squeaks.*
 *(Nobody speaks. Squeak. Squeak. A second wheel.)*
@@ -150,12 +150,12 @@ Two things stay on the screen: **the clock**, from 7:00 to 8:59, and **still in 
 
 | | |
 | --- | --- |
-| Lines I say | 25 |
-| Of those, reactions (hoping, begging, being proven wrong) | 19 |
+| Things I say | 39 short lines |
+| Of those, reactions (hoping, begging, being proven wrong) | 24 |
 | Different failures, each worse | four: only the feet get up; he moves to the floor; he brings the bed; more pay gets the same nap |
-| Moments when nobody speaks | eight |
+| Moments when nobody speaks for more than a second | 21 |
 | Looks inside | the training room, his brain after every failure, the two piles of coins |
-| Length | 2:51 |
+| Length | 2:50 |
 
 ## Against the 20 rules
 
