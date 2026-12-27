@@ -5,44 +5,64 @@
 **The goal, from the first ten seconds to the last ten:** all of him, through that door, before nine.
 **The idea you leave with:** I kept making the door better. She just made the bed worse.
 
-This is a draft, waiting for a yes or no. The film has not been made. What Dennis does in it is real: `videos/test_bed_raw.mp4` shows it in simple shapes, 27 seconds, no sound. `still.jpg` shows how the film would look.
+The idea was approved on December 27, with one wish: a better hook, about something human (it really is hard to wake up) or something weird and funny. So there are three hooks now, and any of them can stand in front of the same film. What Dennis does in it is real: `videos/test_bed_raw.mp4` shows it in simple shapes, 27 seconds, no sound.
 
 **Who talks**
 
-- **ME.** The narrator from the Cairo and Gerald films.
+- **ME.** The narrator. You never see me, only an arm and two feet.
 - **DENNIS.** A man in striped pyjamas. He sleeps through the whole film. All he ever says is "Mm-hm."
 - **HIS BRAIN.** Wide awake. A calm, expensive lawyer who asks the same question every time.
 - **MY MOTHER.**
 
 Two things stay on the screen: **the clock**, from 7:00 to 8:59, and **still in bed: 100%**, which is how much of Dennis is on the mattress.
 
-## The hook
+## The hook, three times
 
-*A bedroom floor, early light. An alarm rings. Two bare feet land on the floor, side by side. Perfect.*
+**1. Five more minutes** (the one in the film)
+
+*My bed, seen from my pillow. 7:00. The alarm. An arm comes out of the blanket, hits the table, knocks over the water, hits the clock.*
+**ME:** Five more minutes.
+*7:05. Hit.*
+**ME:** Five more.
+*7:10. The hand takes the clock and pulls it under the blanket. It goes on ringing in there.*
+**ME:** I can't get out of bed. So I built a man who can.
+*A bedroom floor. Two bare feet land on it, side by side. Perfect. A choir.*
 **ME:** YES! He's up!
-*The camera follows the legs. Knees. Striped pyjamas. The rest of him is still in bed, asleep, with his mouth open.*
-*(Nobody speaks. He snores.)*
+*The rest of him is still in bed, asleep, with his mouth open. The choir stops. He snores.*
 **ME:** ...His FEET are up.
+
+**2. This man is asleep**
+
+*A man in striped pyjamas walks through a room bent over backwards, asleep, pulling his bed along with his head.*
+**ME:** This man is asleep. He's also on his way to work.
+*BONK. The bed doesn't fit through the door.*
+**ME:** I can explain.
+
+**3. The lawyer in your head**
+
+*An office made of brain. A lawyer looks up.*
+**ME:** There's a small lawyer in your head. He wakes up before you do.
+**HIM:** Seven o'clock. ...Objection.
+**ME:** I wanted to beat him. So I built my own.
 
 ## The problem
 
-**ME:** This is Dennis. He's an AI. I built him because I can't get out of bed.
-*My phone. Nine alarms. 7:00 "Up". 7:05 "UP". 7:10 "Get up". ... 7:40 "Please".*
-**ME:** I have nine alarms. The last one is called "Please".
-**ME:** So he's going to find out how it's done. All of him. Through that door. Before nine.
-*The door. The clock: 7:00. Still in bed: 100%.*
+*Dennis, asleep, from close up.*
+**ME:** This is Dennis. He's an AI. ...He can't either.
+*From behind his bed: the room, and the door at the other end. The clock: 7:00. Still in bed: 100%.*
+**ME:** The job is simple. All of him. Through that door. Before nine.
 
 ## The plan
 
-**THE TRAINING ROOM.** *Forty bedrooms. Forty alarms. Forty Dennises.*
-**ME:** Reinforcement learning. He tries things, and the good ones get points.
+**THE TRAINING ROOM.** *Beds as far as you can see. Each one has a door. Each one has a Dennis. They all snore.*
+**ME:** This is reinforcement learning. He tries things. What pays, he does again.
 *(Nobody moves. In one of the beds, a toe.)*
 **ME:** He does have to TRY things.
 *Try 819. Still in bed: 100%.*
 
 ## Rule one: feet
 
-**ME:** Okay. Small steps. A point for every foot on the floor.
+**ME:** Okay. Small steps. One point for every foot on the floor.
 *The feet from the beginning. Ding. Ding. Still in bed: 66%.*
 **INSIDE DENNIS'S HEAD.** *Outside, he snores. In here there's a desk, a lamp and a good suit.*
 **HIS BRAIN:** Two feet, on the floor. And how much of the bed can we keep? ...Most of it. Lovely.

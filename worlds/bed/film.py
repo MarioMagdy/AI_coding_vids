@@ -13,7 +13,7 @@ from office import DESK as DESK_, Office, camera, studio
 from bedroom import BED, TOP, DOOR, WIDE, GAP, TALL
 FPS = 24; UP = V((0, 0, 1)); X, Y = V((1, 0, 0)), V((0, 1, 0)); REST = DOOR - BED - .03
 W = os.path.abspath(sys.argv[1]); opt = lambda k, d: type(d)(sys.argv[sys.argv.index(k) + 1]) if k in sys.argv else d; WIDEF = "--wide" in sys.argv
-TAKES = json.load(open(W + "/take.json")); J = json.load(open(W + "/story.json")) if os.path.exists(W + "/story.json") else dict(shots=[], say=[])
+TAKES = json.load(open(W + "/take.json")); J = json.load(open(opt("--story", W + "/story.json"))) if os.path.exists(opt("--story", W + "/story.json")) else dict(shots=[], say=[])
 def bump(t, a, up=.12, stay=0., down=.25): return ease((t - a) / up) * (1 - ease((t - a - up - stay) / down))
 
 
@@ -25,19 +25,24 @@ def bring(name):
     bpy.context.view_layer.update()
 
 
-def snore(t, T=2.7):
+BREATH = 2.75                                                                 # one breath is 66 pictures, and then they can start over
+def snore(t, T=BREATH):
     """One breath: in through an open mouth, out through loose lips."""
     u = (t / T) % 1; i = clamp(u / .42); o = clamp((u - .5) / .45); breath = ease(i) * (1 - ease(o)); return breath, dict(eyeBlink=1.0, jawOpen=.26 + .22 * breath, browInnerUp=.15 + .15 * breath, mouthPucker=.35 * math.sin(math.pi * o) if 0 < o < 1 else 0, noseSneer=.25 * math.sin(math.pi * i) if 0 < i < 1 else 0, mouthLowerDown=.15)
 
 
 class Dennis(B.Dennis):
     def __init__(s): super().__init__("dennis", 1.0); L = lambda a, b: (s.rest[a].translation - s.rest[b].translation).length; s.leg = (L("upperleg01.L", "lowerleg01.L") + L("lowerleg01.L", "foot.L")) / .84; s.arm = (L("upperarm01.L", "lowerarm01.L") + L("lowerarm01.L", "wrist.L")) / .59
-    def at(s, run, sec, face=None, look=None, t=0., still=False):
-        """The recorded body at any moment of a run. In bed he also breathes."""
-        r = TAKES[run]; n = len(r["bed"]); i = clamp(sec * 50, 0, n - 1.001); j = int(i); f = i - j; mix = lambda a, b: a + (b - a) * f; ang = lambda a, b: a + ((b - a + math.pi) % (2 * math.pi) - math.pi) * f
-        q = dict(at={b: [[mix(x, y) for x, y in zip(v[j], v[j + 1])]] for b, v in r["at"].items()}, turn={b: [ang(v[j], v[j + 1])] for b, v in r["turn"].items()}); br, F = snore(t)
-        if not still: q["turn"]["torso"][0] += .018 * (br - .5); q["at"]["head"][0][1] += .006 * br
-        s.pose_from(q, 0, look=look, face={**F, **(face or {})}); return min(mix(r["bed"][j], r["bed"][j + 1]), REST)
+    def moment(s, run, sec):
+        """The recorded body at any moment of a run, between two recorded pictures if need be."""
+        r = TAKES[run]; n = len(r["bed"]); i = clamp(sec * 50, 0, n - 1.001); j = int(i); f = i - j; mix = lambda a, b: a + (b - a) * f
+        return dict(at={b: [mix(x, y) for x, y in zip(v[j], v[j + 1])] for b, v in r["at"].items()}, turn={b: turned(v[j], v[j + 1], f) for b, v in r["turn"].items()}, bed=mix(r["bed"][j], r["bed"][j + 1]))
+    def at(s, run, sec, face=None, look=None, t=0., still=0., to=None):
+        """still: 1 holds his breath. to: (another second of the run, how far on the way there)."""
+        m = s.moment(run, sec); br, F = snore(t); br = (br - .5) * (1 - still)
+        if to: o, u = s.moment(run, to[0]), to[1]; m = dict(at={b: [x + (y - x) * u for x, y in zip(m["at"][b], o["at"][b])] for b in m["at"]}, turn={b: turned(m["turn"][b], o["turn"][b], u) for b in m["turn"]}, bed=m["bed"] + (o["bed"] - m["bed"]) * u)
+        m["turn"]["torso"] += .018 * br; m["at"]["head"][1] += .006 * br; s.pose_from(dict(at={b: [v] for b, v in m["at"].items()}, turn={b: [v] for b, v in m["turn"].items()}), 0, look=look, face={**F, **(face or {})}); return min(m["bed"], REST)
+def turned(a, b, f): return a + ((b - a + math.pi) % (2 * math.pi) - math.pi) * f
 
 
 def slipper(name="slipper"):
@@ -112,43 +117,43 @@ class Room:
 @shot
 class feet_land(Room):                                                       # the floor: two bare feet land, side by side
     def make(s): cam(((1.86, -1.02, .13), (.98, .03, .235), 38), ((2.25, -1.75, .20), (.95, .05, .36), 34), (1.02, -.05, .1))
-    def put(s, t): s.dennis("feet", min(.30 + 1.15 * max(0, t - .10), 1.60) if t < 1.5 else 1.60 + .8 * (t - 1.5) if t < 3 else 2.8, t, still=t < 1)
+    def put(s, t): s.dennis("feet", min(.30 + 1.15 * max(0, t - .10), 1.60) if t < 1.5 else 1.60 + .8 * (t - 1.5) if t < 3 else 2.8, t, still=1 - ease((t - 1.2) / .5))
 
 
 @shot
 class feet_reveal(Room):                                                     # and the rest of him
     def make(s): cam(((2.95, -1.62, 1.42), (.40, .06, .60), 36), ((2.35, -1.70, 1.45), (.12, .08, .62), 26), None)
-    def put(s, t): s.dennis("feet", 4.6, t + s.a)
+    def put(s, t): s.dennis("feet", 4.6, t)
 
 
 @shot
 class face(Room):                                                            # Dennis asleep, close
     def make(s): s.dennis("mum", .3, 0); h = s.D.head_of("head"); s.h = h; cam(((h.x + .55, -.80, 1.12), (h.x + .07, .02, .66), 50), ((h.x + .75, -.95, 1.05), (h.x + .16, .02, .66), 42), h + V((0, 0, .08)), 2.4)
-    def put(s, t): s.dennis("mum", .3, t + s.a)
+    def put(s, t): s.dennis("mum", .3, t)
 
 
 @shot
 class job(Room):                                                             # from behind his bed to the door
     def make(s): cam(((-1.62, -1.12, 1.92), (2.35, .06, .72), 26), ((-1.55, -1.30, 1.75), (2.2, .12, .70), 24), None)
-    def put(s, t): s.dennis("mum", .3, t + s.a)
+    def put(s, t): s.dennis("mum", .3, t)
 
 
 @shot
 class small(Room):                                                           # rule one: the feet find the floor
     def make(s): cam(((2.60, -1.62, 1.05), (.55, .02, .50), 36), ((2.45, -1.72, 1.05), (.35, .05, .48), 26), None)
-    def put(s, t): u = t - s.q.get("go", 2.4); s.dennis("feet", .10 + max(0, u) if u < 1.9 else 2.0 + min(2.8, u - 1.9), t + s.a, still=0 < u < 2)
+    def put(s, t): u = t - s.q.get("go", 2.4); s.dennis("feet", .10 + max(0, u) if u < 1.9 else 2.0 + min(2.8, u - 1.9), t, still=0 < u < 2)
 
 
 @shot
 class soup(Room):                                                            # rule two: over the end of the mattress, like soup off a spoon
     def make(s): cam(((3.10, -1.60, 1.15), (1.05, .02, .46), 33), ((3.0, -1.72, 1.2), (.75, .05, .45), 26), None)
-    def put(s, t): u = t - s.q.get("go", 1.6); s.dennis("up", clamp(u * s.q.get("rate", 1.0), 0, 3.6) if u > 0 else 0, t + s.a, still=0 < u < 3)
+    def put(s, t): u = t - s.q.get("go", 1.6); s.dennis("up", clamp(u * s.q.get("rate", 1.0), 0, 3.6) if u > 0 else 0, t, still=0 < u < 3)
 
 
 @shot
 class on_floor(Room):                                                        # and there he is
     def make(s): cam(((2.35, -1.22, 1.35), (1.42, .02, .06), 34), ((2.5, -1.45, 1.05), (1.45, .02, .12), 32), None)
-    def put(s, t): s.dennis("up", 5.6, t + s.a)
+    def put(s, t): s.dennis("up", 5.6, t)
 
 
 @shot
@@ -160,13 +165,16 @@ class walk(Room):                                                            # t
 @shot
 class rise(Room):                                                            # what is that
     def make(s): cam(((1.35, -1.66, 1.62), (2.55, .06, .52), 26), ((1.70, -1.72, 1.50), (2.35, .10, .55), 24), None)
-    def put(s, t): s.dennis("door_slow", min(s.q.get("from", 3.0) + t * s.q.get("rate", .55), 4.6), t + s.a, still=True)
+    def put(s, t): s.dennis("door_slow", min(s.q.get("from", 3.0) + t * s.q.get("rate", .55), 4.6), t, still=True)
 
 
 @shot
 class hall(Room):                                                            # the doorway, from the hall
     def make(s): cam(((5.85, -.72, 1.62), (3.72, .03, .70), 31), ((6.05, -.95, 1.45), (3.85, .06, .72), 30), None)
-    def put(s, t): s.dennis(s.q.get("run", "door_slow"), min(s.q.get("from", 4.2) + t * s.q.get("rate", 1.0), s.q.get("till", 6.6)), t + s.a, still=t < 1)
+    def put(s, t):
+        run, a, z, back = s.q.get("run", "door_slow"), s.q.get("from", 3.5), s.q.get("till", 7.8), s.q.get("again"); sec = min(a + t, z)
+        if back is None or t < back: s.dennis(run, sec, t, still=1 - ease((t - (z - a)) / .6))
+        else: u = t - back; h = s.q.get("hit", 5.06); s.dennis(run, *(min(z, a + back), t) if u < .55 else (min(h - .32 + (u - .55), h + .9), t), still=1 - ease((u - 1.8) / .6), to=(h - .32, ease(u / .5)) if u < .55 else None)
 
 
 class WithMum(Room):
@@ -176,19 +184,19 @@ class WithMum(Room):
 @shot
 class flipflop(WithMum):                                                     # the hall floor: one slipper, one bare foot
     def view(s): cam(((4.55, -1.10, .13), (4.95, .06, .30), 32), ((4.45, -1.25, .15), (4.95, .06, .30), 28), None)
-    def put(s, t): s.dennis("mum", .3, t + s.a); s.U.stand((5.75 - .62 * t, .05), math.pi, t, walk=t)
+    def put(s, t): s.dennis("mum", .3, t); s.U.stand((5.75 - .62 * t, .05), math.pi, t, walk=t)
 
 
 @shot
 class mum_door(WithMum):                                                     # my mother
     def view(s): cam(((1.35, -.42, 1.02), (3.66, .02, 1.00), 34), ((.55, -.62, 1.00), (3.66, .10, .95), 32), (3.6, 0, 1.3), 4)
-    def put(s, t): s.dennis("mum", .3, t + s.a); s.U.stand((3.66, .02), math.pi, t, look=(-.55, .02, .75), say={**lips("mum", t + s.a), "eyeBlink": blink(t, 1)}, arm=.0)
+    def put(s, t): s.dennis("mum", .3, t); s.U.stand((3.66, .02), math.pi, t, look=(-.55, .02, .75), say={**lips("mum", t + s.a), "eyeBlink": blink(t, 1)}, arm=.0)
 
 
 @shot
 class one_eye(Room):                                                         # one of his eyes opens
     make = face.make
-    def put(s, t): u = ease((t - .55) / .16); l = ease((t - .95) / .10); s.dennis("mum", .3, t + s.a, face=dict(eyeBlinkLeft=1 - u, eyeBlinkRight=1.0, eyeBlink=0, eyeWideLeft=.5 * l, browOuterUpLeft=.8 * u, jawOpen=lerp(.42, .05, u))); s.D.gaze(V((3.6, .3, 1.35))); s.D.show()
+    def put(s, t): u = ease((t - .55) / .16); l = ease((t - .95) / .10); s.dennis("mum", .3, t, face=dict(eyeBlinkLeft=1 - u, eyeBlinkRight=1.0, eyeBlink=0, eyeWideLeft=.5 * l, browOuterUpLeft=.8 * u, jawOpen=lerp(.42, .05, u))); s.D.gaze(V((3.6, .3, 1.35))); s.D.show()
 
 
 @shot
@@ -250,8 +258,8 @@ class b_none(Head):                                                          # t
 
 @shot
 class b_kept(Head):                                                          # what she did to the two piles
-    def view(s): s.o.open(1); s.o.sun.data.energy = 30; cam(((.10, -1.95, 1.22), (0, -.40, .92), 50), ((.10, -2.05, 1.25), (0, -.35, .98), 46), (0, -.5, .9), 4)
-    def put(s, t): d = s.q.get("drop", 2.3); u = max(0, t - d); s.o.stack("door", 3); s.o.stack("bed", 14, 0 if t < d else min(1.2, .10 * u + 1.9 * u * u)); [c.__setattr__("hide_render", c.hide_render or (t > d and c.location.z < DESK_)) for c in s.o.coins["bed"]]; T = t + s.a; s.o.pose(T, fear=.5, brow=.8, look=(-.285 + .57 * (1 - ease((t - d + .6) / .3)), -.6, .72), smile=0, blink=blink(T, 3)); s.o.P.root.translation.z -= .30; s.o.P.memo = {}; s.o.P.show(); s.o.pen.hide_render = True
+    def view(s): s.o.open(1); s.o.sun.data.energy = 30; cam(((.0, -1.95, 1.60), (0, -.42, .90), 47), ((.0, -2.05, 1.52), (0, -.40, .95), 44), (0, -.5, .9), 4)
+    def put(s, t): d = s.q.get("drop", 2.3); u = max(0, t - d); s.o.stack("door", 3); s.o.stack("bed", 14, 0 if t < d else min(1.2, .10 * u + 1.9 * u * u)); [c.__setattr__("hide_render", c.hide_render or (t > d and c.location.z < DESK_)) for c in s.o.coins["bed"]]; T = t + s.a; s.o.pose(T, fear=.5, brow=.8, look=(-.285 + .57 * (1 - ease((t - d + .6) / .3)), -.6, .72), smile=0, blink=blink(T, 3)); s.o.pen.hide_render = True
 
 
 # ---- the training room: forty beds, forty doors, forty Dennises
@@ -270,17 +278,17 @@ class Hall40:
         s.q, s.a, s.b = q, q["a"], q["b"]; F = W + "/ph"; bring("dennis"); s.D = Dennis(); before = set(bpy.data.objects); M = dict(sheet=B.cloth_mat("sheet", F, (.86, .85, .83)), pillow=B.cloth_mat("pillow", F, (.90, .89, .86)), duvet=B.cloth_mat("duvet", F, (.62, .15, .05), .9), bedwood=R.surface("bedwood", F, "wood_table_001", .9, gain=1.0, rough=.42), steel=mat("steel", (.6, .6, .62), .3, 1), rubber=mat("rubber", (.03, .03, .035), .55), white=mat("white", (.80, .78, .73), .42), brass=mat("brass", (.83, .55, .22), .25, 1), dark=mat("dark", (.025, .025, .03), .35), led=mat("led", (1, .06, .03), 1, emit=7)); s.M = M; B.bed(F, M, 0); D = 2.05
         for y in (-GAP - .04, GAP + .04): R.box((.12, .09, TALL + .08), (D, y, TALL / 2 + .04), M["white"], .008)
         R.box((.12, 2 * GAP + .17, .09), (D, 0, TALL + .045), M["white"], .008); d = R.box((.80, .04, TALL - .02), (D + .42, GAP + .02, TALL / 2), M["white"], .006); R.ball(.03, (D + .75, GAP - .03, 1.0), M["brass"]); R.box((.17, .10, .08), (-.98, -.80, .62), M["dark"], .01); R.box((.34, .30, .58), (-.98, -.80, .29), M["bedwood"], .012); t = R.sign("7:00", (-.892, -.80, .622), 90, .062, M["led"], W + "/Fredoka.ttf")
-        things = [o for o in bpy.data.objects if o not in before and o.type in ("MESH", "FONT")]; people = [o for o in bpy.data.objects if o in before and o.type == "MESH" and o.parent == s.D.rig]; s.PH = 10 if q.get("live", 1) else 1; bpy.context.view_layer.update(); SET = bake("set", things); s.C = []
-        for k in range(s.PH): s.D.at("mum", .3, t=2.7 * k / s.PH); bpy.context.view_layer.update(); s.C.append(bake(f"man{k}", people))
+        things = [o for o in bpy.data.objects if o not in before and o.type in ("MESH", "FONT")]; people = [o for o in bpy.data.objects if o in before and o.type == "MESH" and o.parent == s.D.rig]; s.PH = 22 if q.get("live", 1) else 1; bpy.context.view_layer.update(); SET = bake("set", things); s.C = []
+        for k in range(s.PH): s.D.at("mum", .3, t=BREATH * k / s.PH); bpy.context.view_layer.update(); s.C.append(bake(f"man{k}", people))
         [setattr(o, "hide_render", True) for o in things + (people if not q.get("star") else [])]; s.I = []; NX, NY = 9, 9
         for i in range(NX):
             for j in range(NY):
                 at = V(((i - 1) * 3.55, (j - (NY - 1) / 2) * 2.05, 0)); a = bpy.data.objects.new("i", None); a.instance_type = "COLLECTION"; a.instance_collection = SET; a.location = at; bpy.context.scene.collection.objects.link(a)
                 if q.get("star") and i == 1 and j == (NY - 1) // 2: continue
                 b = bpy.data.objects.new("m", None); b.instance_type = "COLLECTION"; b.instance_collection = s.C[0]; b.location = at; bpy.context.scene.collection.objects.link(b); s.I.append((b, (i * 7 + j * 3) % s.PH if q.get("mixed") else 0))
-        R.box((60, 60, .1), (8, 0, -.05), R.surface("floor", F, "wood_floor", 1.7, gain=.8, bump=.6), 0); sc = bpy.context.scene; w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = (.62, .74, 1, 1); b.inputs[1].default_value = .35; l = bpy.data.lights.new("sun", "SUN"); l.energy, l.color, l.angle = 5.5, (1, .78, .52), .02; o = bpy.data.objects.new("sun", l); sc.collection.objects.link(o); o.rotation_euler = V((.55, .8, -.62)).to_track_quat("-Z", "Y").to_euler(); s.view()
-    def view(s): cam(((-3.9, -3.3, 3.5), (3.6, .35, .35), 30), ((-4.6, -3.4, 3.3), (4.2, .2, .2), 30), None)
-    def put(s, t): k = int(((t + s.a) / 2.7 % 1) * s.PH); [setattr(b, "instance_collection", s.C[(k + p) % s.PH]) for b, p in s.I]
+        R.box((60, 60, .1), (8, 0, -.05), R.surface("floor", F, "wood_floor", 1.7, gain=.8, bump=.6), 0); sc = bpy.context.scene; w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes["Background"]; b.inputs[0].default_value = (.62, .74, 1, 1); b.inputs[1].default_value = .75; l = bpy.data.lights.new("sun", "SUN"); l.energy, l.color, l.angle = 3.2, (1, .82, .60), .12; o = bpy.data.objects.new("sun", l); sc.collection.objects.link(o); o.rotation_euler = V((.55, .8, -.62)).to_track_quat("-Z", "Y").to_euler(); s.view()
+    def view(s): cam(((2.1, -13.2, 7.4), (4.3, 1.2, .2), 46), ((1.2, -13.2, 5.6), (5.2, .6, .2), 40), None)
+    def put(s, t): k = int((t / BREATH % 1) * s.PH); [setattr(b, "instance_collection", s.C[(k + p) % s.PH]) for b, p in s.I]
 
 
 @shot
@@ -292,7 +300,7 @@ class toe(Hall40):                                                           # i
     def __init__(s, q): super().__init__(dict(q, live=0, star=1))
     def view(s): cam(((1.95, -1.05, 1.02), (.55, .10, .56), 34), ((2.15, -1.35, 1.0), (.45, .12, .58), 32), (.75, .05, .62), 3)
     def put(s, t):
-        s.D.at("mum", .3, t=t + s.a); u = bump(t, s.q.get("move", 1.1), .10, .05, .16) + .7 * bump(t, s.q.get("move", 1.1) + .42, .10, .04, .3); s.D.turn("foot.R", Quaternion(Y, .55 * u)); s.D.turn("foot.R", Quaternion(UP, -.22 * u)); s.D.show()
+        s.D.at("mum", .3, t=t); u = bump(t, s.q.get("move", 1.1), .10, .05, .16) + .7 * bump(t, s.q.get("move", 1.1) + .42, .10, .04, .3); s.D.turn("foot.R", Quaternion(Y, .55 * u)); s.D.turn("foot.R", Quaternion(UP, -.22 * u)); s.D.show()
 
 
 # ---- my own bed
@@ -348,7 +356,9 @@ class five(Mine):                                                            # f
 @shot
 class working(Mine):                                                         # where I have been the whole time
     def make(s):
-        s.clock((.72, -.86, .565), 180 + 62, ("8:59",)); lap = R.model(W + "/furn", "classic_laptop", (.62, .02, .70), 90, .27); s.lap = lap; bring("mum"); s.U = Mum(); f = W + "/laptop.png"; cam(((-.34, .0, 1.24), (1.75, .0, .86), 27), ((-.30, .0, 1.20), (1.7, 0, .88), 24), None)
+        s.clock((.72, -.86, .565), 180 + 62, ("8:59",)); x, z = .55, .672; R.model(W + "/furn", "classic_laptop", (x, .02, z), 270, .27); bring("mum"); s.U = Mum(); f = W + "/laptop.png"
+        if os.path.exists(f): from office import picture; picture(f, (x + .1015, .02, z + .164), (.216, .176), None, 1.1).rotation_euler = (math.pi / 2, 0, -math.pi / 2)          # what I have been looking at all morning
+        cam(((-.36, .0, 1.36), (1.72, .0, .86), 27), ((-.34, .0, 1.30), (1.7, 0, .88), 24), None)
     def put(s, t): r = s.q.get("raise", 1.55); s.U.stand((2.62, .0), math.pi, t, look=(-.34, 0, 1.24), arm=ease((t - r) / .45), lift=1, say={"eyeBlink": blink(t, 4)}, frown=.75)
 
 
@@ -358,9 +368,84 @@ class up_again(Room):                                                        # t
     put = feet_land.put
 
 
+# ---- filming: the place is drawn once; after that only the parts of the picture where something moved
+class Watch:
+    """Knows where everything is in the picture, and so what has changed."""
+    def __init__(s, sc):
+        s.sc = sc; s.w, s.h = SIZE; s.L = [o for o in bpy.data.objects if o.type in ("MESH", "FONT")]; s.soft = {o.name for o in s.L if any(m.type == "ARMATURE" for m in o.modifiers)}; s.box = {o.name: np.array([list(c) for c in o.bound_box]) for o in s.L if o.name not in s.soft}; s.sun = next((o.matrix_world.to_3x3() @ V((0, 0, -1)) for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "SUN"), None); s.lamps = [o for o in bpy.data.objects if o.type == "LIGHT"]
+    def now(s):
+        dg = bpy.context.evaluated_depsgraph_get(); out = {}
+        for o in s.L:
+            if o.hide_render: out[o.name] = None; continue
+            if o.name in s.soft: m = o.evaluated_get(dg).data; c = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get("co", c); c = c.reshape(-1, 3)
+            else: c = s.box[o.name]
+            M = np.array(o.matrix_world); out[o.name] = (c @ M[:3, :3].T + M[:3, 3]).astype(np.float32)
+        light = tuple(round(o.data.energy, 2) for o in s.lamps) + tuple(round(m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value, 2) for m in bpy.data.materials if m.name.startswith("sky"))
+        return out, light
+    def sign(s, st): import hashlib; h = hashlib.md5(repr(st[1]).encode()); [h.update(k.encode() + (b"-" if v is None else np.round(v[::7], 3).tobytes())) for k, v in st[0].items()]; return h.hexdigest()
+    def pix(s, P):
+        cam = s.sc.camera; M = np.array(cam.calc_matrix_camera(bpy.context.evaluated_depsgraph_get(), x=s.w, y=s.h)) @ np.array(cam.matrix_world.inverted()); q = np.c_[P, np.ones(len(P))] @ M.T; return q[:, :2] / np.maximum(1e-4, q[:, 3:]) * .5 + .5, q[:, 3]
+    def changed(s, a, b):
+        """The part of the picture that differs between two moments, as boxes (0..1). None: draw everything."""
+        if a[1] != b[1]: return None
+        GX, GY = 36, 36; grid = np.zeros((GY, GX), bool)
+        for k in a[0]:
+            p, q = a[0][k], b[0][k]
+            if p is None and q is None: continue
+            if p is None or q is None: mv = [x for x in (p, q) if x is not None]
+            else:
+                far = np.abs(p - q).max(1) > .0006
+                if not far.any(): continue
+                mv = [p[far], q[far]] if k in s.soft else [p, q]
+            for x in mv:
+                P = [x]
+                if s.sun is not None and s.sun.z < -.1: d = np.array(s.sun); P.append(x + d * (np.maximum(0, x[:, 2:]) / -d[2]))
+                for i, y in enumerate(P):
+                    uv, z = s.pix(y); ok = z > .08
+                    if not i and (~ok).any() and k in s.soft: return None
+                    uv = uv[ok]
+                    if not len(uv): continue
+                    if k not in s.soft or i: x0, y0, x1, y1 = *uv.min(0), *uv.max(0); grid[max(0, int(y0 * GY)):max(0, int(y1 * GY) + 1), max(0, int(x0 * GX)):max(0, int(x1 * GX) + 1)] = True
+                    else: c = (uv * (GX, GY)).astype(int); c = c[(c >= 0).all(1) & (c[:, 0] < GX) & (c[:, 1] < GY)]; grid[c[:, 1], c[:, 0]] = True
+        from scipy import ndimage; grid = ndimage.binary_dilation(grid, np.ones((5, 5)), iterations=1); lab, n = ndimage.label(grid, np.ones((3, 3))); B = [[sl[1].start / GX, sl[1].stop / GX, sl[0].start / GY, sl[0].stop / GY] for sl in ndimage.find_objects(lab)]
+        area = lambda g: (g[1] - g[0]) * (g[3] - g[2]) + .03
+        while True:
+            for i in range(len(B)):
+                j = next((j for j in range(i) if area(u := [min(B[i][0], B[j][0]), max(B[i][1], B[j][1]), min(B[i][2], B[j][2]), max(B[i][3], B[j][3])]) <= area(B[i]) + area(B[j])), None)
+                if j is not None: B[j] = u; del B[i]; break
+            else: break
+        return None if sum(map(area, B)) > .80 else B
+
+
+def film(S, sc, q, spp, plate_spp):
+    from PIL import Image, ImageFilter
+    d = f"{W}/frames/{'wide' if WIDEF else 'tall'}/{q['name']}"; os.makedirs(d, exist_ok=True); n = round(q["b"] * FPS) - round(q["a"] * FPS); on = q.get("on", 1); w, h = SIZE; r = sc.render; T0 = time.time(); eye = None; plates = {}; seen = {}; N = A = 0; last = None; tmp = f"{d}/drawing.png"; sc.cycles.use_adaptive_sampling = False; sc.cycles.denoising_prefilter = "FAST"; sc.cycles.denoising_quality = "BALANCED"
+    def draw(k, box=None):
+        r.use_border = r.use_crop_to_border = box is not None; r.use_persistent_data = k == spp              # keeping the scene in memory is faster, but then Blender ignores a new number of samples
+        if box: r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = box
+        sc.cycles.samples = k; r.filepath = tmp; bpy.ops.render.render(write_still=True); return Image.open(tmp).convert("RGB")
+    for i in range(n):
+        f = f"{d}/{i:04d}.png"
+        if os.path.exists(f): continue
+        S.put((i - i % on) / FPS); bpy.context.view_layer.update(); eye = eye or Watch(sc); now = eye.now(); g = eye.sign(now)
+        if g not in seen:
+            L = now[1]; whole = [None] if L not in plates else eye.changed(plates[L][0], now)
+            if L not in plates or whole is None:
+                steady = L not in plates and (i == 0 or L == last)                                    # a lamp that is still changing gets no plate of its own
+                im = draw(plate_spp if steady else spp); A += 1
+                if steady: plates[L] = now, im
+            else:
+                im = plates[L][1]
+                for x0, x1, y0, y1 in whole: X0, X1, Y0, Y1 = round(x0 * w), round(x1 * w), round(y0 * h), round(y1 * h); new = im.copy(); new.paste(draw(spp, (X0 / w, X1 / w, Y0 / h, Y1 / h)), (X0, h - Y1)); e = w // 90; m = Image.new("L", (w, h), 0); inner = (0 if x0 <= 0 else int(x0 * w) + 2 * e, 0 if y1 >= 1 else int((1 - y1) * h) + 2 * e, w if x1 >= 1 else int(x1 * w) - 2 * e, h if y0 <= 0 else int((1 - y0) * h) - 2 * e); m.paste(255, inner); im = Image.composite(new, im, m.filter(ImageFilter.BoxBlur(e))); A += (x1 - x0) * (y1 - y0)
+            seen[g] = im; N += 1; last = L
+        seen[g].save(f + ".tmp", "PNG"); os.replace(f + ".tmp", f)
+    print(f"DONE {q['name']}: {n} frames, {N} drawn, {A / max(1, N):.0%} of the picture on average, {time.time() - T0:.0f} s", flush=True)
+
+
 if __name__ == "__main__" and len(sys.argv) > 2:
     what, name = sys.argv[2:4]; z = opt("--size", 60 if what == "shot" else 40); SIZE = (round(1920 * z / 100) // 2 * 2, round(1080 * z / 100) // 2 * 2) if WIDEF else (round(1080 * z / 100) // 2 * 2, round(1920 * z / 100) // 2 * 2)
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     q = next((x for x in J["shots"] if x["name"] == name), dict(name=name, a=0, b=4)); sc = studio(SIZE, opt("--spp", 8 if what == "shot" else 10)); S = SHOTS[q.get("film", name)](q)
     if what == "still":
         T = [a for a in sys.argv[4:] if a.replace(".", "").isdigit()][:1]; out = next((a for a in sys.argv[4:] if a.endswith(".png")), f"{W}/still_{name}.png"); S.put(float(T[0]) if T else 1.0); sc.render.filepath = os.path.abspath(out); bpy.ops.render.render(write_still=True); print("still", name)
+    if what == "shot": film(S, sc, q, opt("--spp", 5), opt("--plate", 32))
