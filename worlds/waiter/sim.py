@@ -7,6 +7,7 @@ import os, sys, numpy as np, mujoco, torch
 from mujoco import rollout
 sys.path.append(os.path.dirname(os.path.abspath(__file__)) + "/../../sim"); import ppo
 FULL = mujoco.mjtState.mjSTATE_FULLPHYSICS; SUB, DT, NB, TX, BR = 5, .02, 5, 3.0, .037; TIME = 6.0; STOP = TX - .95                                            # where he should stop: the plate then reaches the table
+# Careful: MuJoCo reads the joint ranges below as degrees, so Gerald's joints are stiff springs around REST. The brains were trained like that, so leave it; a new body should start with <compiler angle="radian"/>
 PLATE = np.array([TX + .12, .78])                                          # where the food belongs: in front of Margaret
 DISH = TX + .24                                                            # her plate, where it stands in the film (rule 4)
 GAIN = dict(waist=(160, 8, 90, .9), shoulder=(90, 3.5, 60, 2.2), elbow=(70, 2.2, 40, 1.8), wrist=(14, .45, 9, 1.4)); JN = list(GAIN); REST = np.array([.0, -.1, -.55, .65])
