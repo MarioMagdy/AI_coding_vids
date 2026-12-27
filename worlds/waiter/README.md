@@ -19,6 +19,10 @@ Gerald's movement comes from training him in a physics simulator. The people are
 | `brain.py` | Three short looks inside Gerald, drawn from what his real networks do |
 | `two.py`, `film_two.py`, `finish_two.py` | Version 2: its timeline, its new shots and its cut. The script is [SCRIPT_2.md](SCRIPT_2.md) |
 
+## Saved, so that the film can be cut again
+
+`saved/` holds what can't be made twice in exactly the same way: every recorded line with the timing of its letters (`voices/`), Gerald and Margaret as Blender files, and the recordings and timelines of all three films (`takes/`). The voices were recorded on the free plan of elevenlabs.io. The Blender files look for their textures in the MakeHuman packs below. The single drawn pictures (2.6 GB) are not in the repository; `film.py`, `film_full.py` and `film_two.py` draw them again.
+
 ## Making the film again
 
 It needs Python with `bpy`, `mujoco`, `torch` and `pillow`, the [MPFB add-on](https://extensions.blender.org/add-ons/mpfb/) and these [MakeHuman packs](https://static.makehumancommunity.org/assets/assetpacks.html), unpacked in the add-on's data folder: `makehuman_system_assets`, `suits01`, `hair01`, `glasses01`, `eyebrows01`, `faceunits01` and `visemes02`. `BLENDER_USER_RESOURCES` points at the folder with the add-on. The work folder also needs `eye_blue.png` from the system assets.
