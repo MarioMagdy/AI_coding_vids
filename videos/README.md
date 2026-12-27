@@ -15,14 +15,15 @@
 | `on_his_phone.mp4` | The same AI, now looking at his phone | 0:35 |
 | `ten_days_of_practice.mp4` | What each day of practice changes | 0:35 |
 
-**The first full video of the new series, "Technically, it worked"** (1080x1920):
+**The full videos of the new series, "Technically, it worked"** (1080x1920):
 
 | File | World | The idea | Length |
 | --- | --- | --- | --- |
-| `gerald_works_for_tips_v2.mp4` | A restaurant, real-looking people | **The one to watch.** One customer, one plate, and an AI waiter who does exactly what he is paid for (reinforcement learning). With a plot, and three looks inside his head. Script: `worlds/waiter/SCRIPT_2.md` | 2:24 |
+| `dennis_brought_the_bed.mp4` | A bedroom, a hallway, and a lawyer's office inside a head | **The newest.** I can't get out of bed, so I train an AI to do it. All of him, through the door, before nine. He brings the bed (reinforcement learning: a better reward against a better penalty). Script: `worlds/bed/SCRIPT.md` | 2:50 |
+| `gerald_works_for_tips_v2.mp4` | A restaurant, real-looking people | One customer, one plate, and an AI waiter who does exactly what he is paid for (reinforcement learning). With a plot, and three looks inside his head. Script: `worlds/waiter/SCRIPT_2.md` | 2:24 |
 | `gerald_works_for_tips.mp4` | The same | Version 1. The owner would keep watching, but missed a plot and an idea at the end. Script: `worlds/waiter/SCRIPT.md` | 1:35 |
 
-The voices are from elevenlabs.io, on the free plan: the title has to contain "elevenlabs.io", and no commercial use.
+Dennis's voices are open source (Qwen3-TTS, Apache 2.0): no credit in the title needed, and it may earn money. Gerald's voices are from elevenlabs.io, on the free plan: the title has to contain "elevenlabs.io", and no commercial use.
 
 **Tests for the new series**. They do not pass [RULES.md](../RULES.md) yet, so do not post them (1080x1920):
 

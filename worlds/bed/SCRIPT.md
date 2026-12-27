@@ -160,7 +160,7 @@ Two things stay on the screen: **the clock**, from 7:00 to 8:59, and **still in 
 ## Against the 20 rules
 
 - **Yes, already on the page:** 1 (it works with the sound off), 2 and 17 (the problem and the plan are out in the first 25 seconds), 3, 4, 5, 6, 11, 12, 13 (a bedroom), 16 (half a man gets up in the first two seconds), 18 (all of him, through the door, before nine), 19, 20.
-- **Only the finished film can show it:** 7, 8, 9, 14, 15.
+- **Checked in the finished film:** 7, 8, 9, 14, 15. The table in [RULES.md](../../RULES.md) has all 20.
 - **10, real training in stages:** yes. See the next table, also for what helped him.
 
 ## What is real

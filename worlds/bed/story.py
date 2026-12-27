@@ -33,9 +33,9 @@ HOOKS = dict(
     five=[X("five", [me("m_five", at=.80), me("m_five2", at=2.12), me("m_cant", at=3.70)], tail=.12, fx=[(0, "alarm", .55, .62), (.24, "tap", .5), (.30, "glass", .5), (.62, "slap", .9), (1.65, "alarm", .55, .30), (1.95, "slap", .9), (2.43, "alarm", .55, .35), (2.78, "slap", .5), (3.0, "rustle", .5), (3.10, "buried", .5, 2.2)]),
           X("feet_land", [me("m_built", at=.10), me("m_up", at=lambda L: L["land"] + .22)], wait=.75, marks=dict(land=1.93), tail=.25, music=[(.2, 9, "angels", .30)], fx=[(1.93, "pat", .9), (2.03, "pat", .8)]),
           X("feet_reveal", [me("m_hisfeet", at=1.95, cap="...His FEET are up.")], loop=0, tail=.45, fx=[(0, "stop", .5)], snore=.9)],
-    asleep=[X("h_pull", [me("m_asleep", at=.25), me("m_work", gap=.35)], src="rise", first=20, tail=.1, fx=[(.0, "squeaks", .45, 3)], snore=.6),
+    asleep=[X("h_pull", [me("m_asleep", at=.25), me("m_work", gap=.35, cap="He's also on his way|to work.")], src="rise", first=20, tail=.1, fx=[(.0, "squeaks", .45, 3)], snore=.6),
             X("h_bonk", [me("m_explain", at=1.55)], src="hall", first=12, tail=.35, fx=[(1.06, "bonk", 1)], hits=[(1.06, .8)], snore=.6)],
-    lawyer=[X("h_brain", [me("m_lawyer", at=.15), me("m_before", gap=.25)], film="b_seven", up=lambda L: L["m_before"][0] - .1, tail=.0, music=[(0, 9, "bass", .28)]),
+    lawyer=[X("h_brain", [me("m_lawyer", at=.15, cap="There's a small lawyer|in your head."), me("m_before", gap=.25, cap="He wakes up|before you do.")], film="b_seven", up=lambda L: L["m_before"][0] - .1, tail=.0, music=[(0, 9, "bass", .28)]),
             X("b_seven", [br("seven", 0, "Seven o'clock.", at=.15), br("objection", .55, "Objection.")], tail=.45, music=[(0, 9, "bass", .28)]),
             X("h_built", [me("m_beat", at=.15, cap="I wanted to beat him.|So I built my own.")], src="face", loop=0, tail=.3, snore=.8)], none=[])
 

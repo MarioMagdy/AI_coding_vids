@@ -61,7 +61,7 @@ N_ = {}
 
 
 def picture(t):
-    N = round(t * FPS); t = N / FPS; q = next(s for s in reversed(J["shots"]) if round(s["a"] * FPS) <= N); name, a, b = q["name"], q["a"], q["b"]; u = t - a
+    N = round(t * FPS); t = N / FPS; q = next(s for s in reversed(J["shots"]) if round(s["a"] * FPS) <= N); name, a, b = q["name"], q["a"], q["b"]; u = max(0, t - a)
     if name == "black": return Image.new("RGB", (W, H))
     im = frame(q, u); w, h = im.size; S = Z.get(name, [(0, 1, 1.04, .5, .5)]); i = max(j for j, s in enumerate(S) if s[0] <= u + 1e-6); e = S[i + 1][0] if i + 1 < len(S) else b - a
     if name == "feet_reveal": e = min(e, 1.35)

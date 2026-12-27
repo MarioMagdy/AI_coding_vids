@@ -18,7 +18,7 @@ Everything behind "I trained an AI to get out of bed. He brought the bed.": the 
 | `finish.py` | Puts the pictures together: captions, the clock, "still in bed", and every sound |
 | `brains/` | The trained brains. `door_early` is halfway through the training, `door_x4` and `door_x10` got four and ten times the points for the door |
 | `still.jpg` | The first test of the look: a real run, 3.6 seconds in |
-| `saved/` | What can't be made twice in exactly the same way: the four characters as Blender files, the recorded runs, every spoken line (`voices/`) and two pictures that hang in the film |
+| `saved/` | What can't be made twice in exactly the same way: the four characters as Blender files, the recorded runs, every spoken line (`voices/`), two pictures that hang in the film, and the finished timelines, one for every hook (`stories/`) |
 
 ## Do it again
 
