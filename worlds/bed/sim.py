@@ -7,7 +7,7 @@ python sim.py <rule> <out folder> <minutes> [start.pt]      trains him under one
   safe   the same, but effort costs a little and hitting the floor costs a lot
   feet   a coin for each foot on the floor
   door   coins for getting closer to the door, and if anything but his feet touches the floor, the try is over
-  mum    after a while his mother appears in the doorway, with a slipper
+  mum    after a while his mother appears in the doorway, with a slipper. The door pays the same as under `door`, but from then on every moment in the room costs him
 brains/ holds the trained networks the script uses.
 """
 import os, sys, numpy as np, mujoco, torch
@@ -78,7 +78,8 @@ class Bedroom:
         if s.rule == "feet": r += .04 * foot.sum(1) - .5 * bump - .03 * other + (s.warm(s.P, q[:, s.ibed]) - s.warm(s.old, bed0))          # and warmer, warmer, colder: his feet past the end of the bed, then down
         if s.rule == "door": r += 2.5 * s.pay * (np.minimum(x, DOOR + .3) - np.minimum(x0, DOOR + .3)) + .01 * cosy + .004 * foot.sum(1) - 1. * other; end = end | other
         if s.rule == "mum":
-            here = s.t > s.mum; gone = x > DOOR + .3; r += np.where(here, -.06 - .03 * cosy + 3. * (np.minimum(x, DOOR + .3) - np.minimum(x0, DOOR + .3)), .02 * cosy - .05 * other); r += 2. * (gone & here); end = end | (gone & here) | (here & (s.t > s.mum + 4)); s.out = gone & here
+            here = s.t > s.mum; gone = x > DOOR + .3; r += np.where(here, -.09 + 2.5 * (np.minimum(x, DOOR + .3) - np.minimum(x0, DOOR + .3)), .01 * cosy - .05 * other)          # the door pays what it paid before; only the bed has a price now
+            end = end | (gone & here) | (here & (s.t > s.mum + 4)); s.out = gone & here
         r[bad] = 0; end = bad if s.endless else end | bad
         if end.any(): e = end; s.rep.append([x[e].mean(), q[e, s.ibed].mean(), foot[e].mean(), s.in_bed()[e][:, :3].all(1).mean(), (head[e] > 1.3).mean(), other[e].mean(), s.out[e].mean(), (s.t - np.where(s.mum > 1e8, 0, s.mum))[e].mean()])
         if end.any(): s.reset(np.flatnonzero(end))

@@ -35,6 +35,7 @@ The voices are from elevenlabs.io, on the free plan: the title has to contain "e
 | `test_gerald_raw.mp4` | A restaurant, simple shapes | The silent simulation behind the next script: a waiter on one wheel who works for tips. Script: `worlds/waiter/SCRIPT.md` | 0:18 |
 | `test_gerald_brain.mp4` | Inside Gerald's head | A first try at the looks inside for version 2, cut out of the film. On its own it isn't funny and makes no sense; version 2 has better ones. Voices: elevenlabs.io | 0:38 |
 | `test_gerald_bow.mp4` | A restaurant at night, real-looking people | The bow scene of "Gerald works for tips", made first as a test of the look: he is paid to bow, so he puts his face on the table and leaves it there. Voices: elevenlabs.io | 0:35 |
+| `test_bed_raw.mp4` | A bedroom, simple shapes | The silent simulation behind the next script: a man who has to get out of bed, and brings the bed. 1080x560. Script: `worlds/bed/SCRIPT.md` | 0:27 |
 
 The cats and dogs in Kevin's exam come from Google's Quick, Draw! dataset (CC BY 4.0). Say so in the description when you post it.
 
