@@ -39,3 +39,4 @@ class Egyptian(cutter.Edit):
 if __name__ == "__main__":
     cutter.Edit, cairo_lines.LINES = Egyptian, cairo_lines_eg.LINES
     sys.argv = [HERE + "/cairo.py", sys.argv[1]]; runpy.run_path(sys.argv[0], run_name="__main__")
+    srt = sys.argv[1] + "/cairo.srt"; s = open(srt).read(); open(srt, "w").write(s.replace("هتعملوا إ\n", "هتعملوا إيه…\n").replace("كلهم بيعدو\n", "كلهم بيعدوا…\n"))      # a bus cuts him off here; half a word looks like a mistake in Arabic
