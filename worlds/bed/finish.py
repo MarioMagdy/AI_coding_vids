@@ -23,7 +23,7 @@ Z = dict(five=[(0, 1.02, 1.10, .5, .55)], feet_land=[(0, 1.03, 1.03, .4, .6)], f
          small=[(0, 1.02, 1.06, .5, .55)], mm_face=[(0, 1.30, 1.36, .40, .40)], soup=[(0, 1.02, 1.05, .5, .5)], on_floor=[(0, 1.02, 1.08, .4, .45)], mm_floor=[(0, 1.75, 1.85, .22, .36)], door=[(0, 1.10, 1.22, .5, .42)], walk=[(0, 1.02, 1.04, .5, .5)], rise=[(0, 1.10, 1.02, .5, .5)], hall=[(0, 1.02, 1.05, .5, .5)], fine=[(0, 1.18, 1.26, .4, .3)], hall4=[(0, 1.02, 1.05, .5, .5)],
          flipflop=[(0, 1.02, 1.05, .5, .6)], mum_door=[(0, 1.0, 1.16, .48, .30)], one_eye=[(0, 1.12, 1.30, .36, .36)], escape=[(0, 1.02, 1.03, .5, .5)], what_pay=[(0, 1.0, 1.08, .55, .40)], and_you=[(0, 1.0, 1.16, .5, .36)], working=[(0, 1.0, 1.06, .5, .45)], up_again=[(0, 1.03, 1.03, .4, .6)],
          b_feet=[(0, 1.02, 1.09, .5, .45)], b_flat=[(0, 1.05, 1.13, .5, .45)], b_wheels=[(0, 1.02, 1.08, .5, .45)], b_four=[(0, 1.0, 1.06, .5, .55)], b_none=[(0, 1.0, 1.08, .5, .42)], b_kept=[(0, 1.0, 1.05, .5, .55)], h_brain=[(0, 1.0, 1.05, .5, .45)], b_seven=[(0, 1.10, 1.18, .5, .42)], h_pull=[(0, 1.02, 1.05, .5, .5)], h_bonk=[(0, 1.02, 1.04, .5, .5)], h_built=[(0, 1.02, 1.08, .45, .42)])
-LOW = ("b_feet", "b_flat", "b_wheels", "b_four", "b_none", "b_seven", "h_brain"); PLACE = dict(on_floor=1500, mm_floor=1500, mum_door=1560, and_you=1500, what_pay=1500, working=1560, one_eye=1500, b_kept=300, small=430, soup=430, five=420); NOHUD = ("five", "feet_land", "feet_reveal", "face", "training", "toe", "mm_face", "up_again", "black", "h_pull", "h_bonk", "h_brain", "h_built", "b_kept") + LOW
+LOW = ("b_feet", "b_flat", "b_wheels", "b_four", "b_none", "b_seven", "h_brain"); PLACE = dict(on_floor=1500, mm_floor=1500, mum_door=1560, and_you=1500, what_pay=1500, working=1560, one_eye=1500, b_kept=300, small=1500, soup=430, five=420); NOHUD = ("five", "feet_land", "feet_reveal", "face", "training", "toe", "mm_face", "up_again", "black", "h_pull", "h_bonk", "h_brain", "h_built", "b_kept") + LOW
 
 
 def clock_box(d, x, y, s, k=1.):
@@ -43,15 +43,19 @@ def frame(q, u):
     f = q.get("first", 0); f = n - LOOP if f == -1 else f; k = f + max(0, int((u - q.get("wait", 0)) * FPS * q.get("speed", 1) + 1e-6)); L = q.get("loop")
     if k >= n: L = f if L else 0 if L is not None else None; k = (n - LOOP + (k - n) % LOOP) if (L is not None and n >= LOOP) else (k % n if L is not None else n - 1)
     return between(d, k, n)
-def between(d, k, n):
+def between(d, k, n, bad=False):
     """Quiet shots are drawn six to twelve times a second. The pictures in between: both neighbours moved towards each other, by optical flow."""
     raw = lambda i: open(f"{d}/{i:04d}.png", "rb").read(); step = lambda i: i + 1 if i + 1 < n else n - LOOP if n == LOOP else i; me = raw(k); s = k; e = step(k); m = 1
     while s and k - s < 4 and raw(s - 1) == me: s -= 1
     while m < 4 and step(e) != e and raw(e) == me: e = step(e); m += 1
     b = np.array(Image.open(f"{d}/{k:04d}.png").convert("RGB")); f = (k - s) / (k - s + m)
-    if k == s or raw(e) == me: return Image.fromarray(b)
+    if k == s or raw(e) == me: return 0. if bad else Image.fromarray(b)
     import cv2; cv2.setNumThreads(1); c = np.array(Image.open(f"{d}/{e:04d}.png").convert("RGB")); G = [cv2.cvtColor(x, cv2.COLOR_RGB2GRAY) for x in (b, c)]; F = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); h, w = G[0].shape; X, Y = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); go = lambda x, v, u: cv2.remap(x, X - v[..., 0] * u, Y - v[..., 1] * u, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
-    return Image.fromarray(np.clip(go(b, F.calc(G[0], G[1], None), f) * (1 - f) + go(c, F.calc(G[1], G[0], None), 1 - f) * f + .5, 0, 255).astype(np.uint8))
+    p, q = go(b, F.calc(G[0], G[1], None), f), go(c, F.calc(G[1], G[0], None), 1 - f)
+    off = cv2.GaussianBlur(cv2.dilate((np.abs(p - q).max(2) > 26).astype(np.float32), np.ones((15, 15))), (0, 0), 4)[..., None]          # where the two disagree, something moved too fast to follow: keep the nearer one, or it would be seen twice
+    if bad: return float((off > .5).mean())
+    u = f * (1 - off) + (f >= .5) * off; return Image.fromarray(np.clip(p * (1 - u) + q * u + .5, 0, 255).astype(np.uint8))
+def guess(d, k, n): return between(d, k, n, True)
 N_ = {}
 
 
@@ -166,6 +170,11 @@ def raw(k): return picture(k / FPS).tobytes()
 
 
 if __name__ == "__main__":
+    if "--guess" in ARGS:          # which of the pictures in between are bad guesses? notes them in must.json and deletes them, so that film.py draws them
+        L = [(q["name"], f"{work}/frames/{'wide' if WIDE else 'tall'}/{q['name']}") for q in J["shots"] if not q.get("src") and q["name"] != "black" and q["name"] in os.environ.get("ONLY", q["name"]).split()]; L = [(a, d, len([x for x in os.listdir(d) if x[0] == "0" and x.endswith(".png")])) for a, d in L if os.path.isdir(d)]; V = Pool(int(os.environ.get("N", 4))).starmap(guess, [(d, k, n) for _, d, n in L for k in range(n)]); P = work + "/must.json"; M = json.load(open(P)) if os.path.exists(P) else {}; j = 0
+        for a, d, n in L:
+            v = V[j:j + n]; j += n; B = [k for k in range(n) if v[k] > .045]; M[a] = sorted(set(M.get(a, [])) | set(B)); print(a, n, "worst %.3f" % max(v), "bad guesses", len(B)); [os.remove(f"{d}/{k:04d}.png") for k in B]
+        json.dump(M, open(P, "w")); sys.exit()
     if "--sheet" in ARGS:
         i = ARGS.index("--sheet"); ts = [float(x) for x in ARGS[i + 2:] if x.replace(".", "").isdigit()]; s0 = (512, 288) if WIDE else (324, 576); L = Pool(3).map(picture, ts); L = [x.resize(s0) for x in L]; n = min(4 if WIDE else 8, len(L)); s = Image.new("RGB", (s0[0] * n, s0[1] * math.ceil(len(L) / n))); [s.paste(x, (j % n * s0[0], j // n * s0[1])) for j, x in enumerate(L)]; s.save(ARGS[i + 1]); sys.exit()
     wav = out + ".wav"; audio(wav)

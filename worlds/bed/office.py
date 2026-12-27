@@ -68,9 +68,10 @@ class Office:
     def lamp(s):
         M, x, y = s.M, .50, -.14; R.tube(.075, .02, (x, y, DESK + .01), M["brass"], bevel=.005); R.tube(.010, .30, (x, y, DESK + .16), M["brass"]); o = R.tube(.062, .27, (x - .02, y - .05, DESK + .335), M["green"], n=40); o.rotation_euler = (0, math.pi / 2, 0); o.scale = (.75, 1, 1); l = bpy.data.lights.new("desk", "AREA"); l.energy, l.size, l.color = 8, .20, (1, .80, .50); s.desk = bpy.data.objects.new("desk", l); bpy.context.scene.collection.objects.link(s.desk); s.desk.location = (x - .04, y - .06, DESK + .255); s.desk.rotation_euler = (0, math.radians(-24), 0)
     def plate(s):
-        y = -.755; f = s.W + "/Fredoka.ttf"; R.box((.355, .035, .090), (0, y + .02, DESK + .045), s.M["wood"], .006); R.box((.335, .004, .072), (0, y, DESK + .045), s.M["tag"], .002); R.sign("DENNIS'S BRAIN", (0, y - .004, DESK + .059), 0, .037, s.M["ink"], f); R.sign("ATTORNEY AT NAP", (0, y - .004, DESK + .028), 0, .0225, s.M["ink"], f)
+        y = -.755; f = s.W + "/Fredoka.ttf"; R.box((.355, .035, .090), (0, y + .02, DESK + .045), s.M["wood"], .006); R.box((.335, .004, .072), (0, y, DESK + .045), s.M["tag"], .002); L = [R.sign("DENNIS'S BRAIN", (0, y - .0032, DESK + .060), 0, .046, s.M["ink"], f), R.sign("ATTORNEY AT NAP", (0, y - .0032, DESK + .027), 0, .0325, s.M["ink"], f)]
+        for o in L: o.data.extrude = 0; o.data.space_character = 1.06; o.visible_shadow = False          # flat, or the letters shade each other
     def card(s, k):
-        x, y = STACK[k]; c = R.box((.13, .006, .058), (x, y - .085, DESK + .030), s.M["card"], .002); c.rotation_euler.x = math.radians(-14); t = R.sign(k.upper(), (x, y - .0895, DESK + .031), 0, .036, s.M["red"] if k == "bed" else s.M["ink"], s.W + "/Fredoka.ttf"); t.rotation_euler.x += math.radians(-14); return c, t
+        x, y = STACK[k]; c = R.box((.13, .006, .058), (x, y - .085, DESK + .030), s.M["card"], .002); c.rotation_euler.x = math.radians(-14); t = R.sign(k.upper(), (x, y - .0888, DESK + .031), 0, .044, s.M["red"] if k == "bed" else s.M["ink"], s.W + "/Fredoka.ttf"); t.rotation_euler.x += math.radians(-14); t.data.extrude = 0; t.visible_shadow = False; return c, t
     def stack(s, k, n, drop=0.):
         """n coins on the pile (a fraction is a coin on its way down). drop: how far the pile has gone through the desk."""
         C = s.coins[k]; x, y = STACK[k]; rnd = random.Random(k)

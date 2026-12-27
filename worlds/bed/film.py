@@ -222,7 +222,7 @@ class and_you(what_pay):                                                     # s
 # ---- inside his head
 class Head:
     def __init__(s, q): s.q, s.a, s.b = q, q["a"], q["b"]; s.o = Office(W); s.o.open(0); s.view(); s.o.stack("bed", 0); s.o.stack("door", 0)
-    def view(s): h = (0, .05, 1.32); cam(((.10, -2.35, 1.46), (0, 0, 1.21), 45), ((.10, -2.35, 1.42), (0, .02, 1.22), 46), h, 2.8)
+    def view(s): h = (0, .05, 1.32); cam(((.10, -2.35, 1.46), (0, 0, 1.21), 45), ((.10, -2.35, 1.42), (0, .02, 1.22), 46), h, 5.6)
     def talk(s, t, **k): T = t + s.a; return s.o.pose(T, say=lips("brain", T), blink=k.pop("shut", blink(T, 3)), **k)
 
 
@@ -387,8 +387,11 @@ class up_again(Room):                                                        # t
 class Watch:
     """Knows where everything is in the picture, and so what has changed."""
     def __init__(s, sc):
-        s.sc = sc; s.w, s.h = SIZE; s.L = [o for o in bpy.data.objects if o.type in ("MESH", "FONT")]; s.soft = {o.name for o in s.L if any(m.type == "ARMATURE" for m in o.modifiers)}; s.box = {o.name: np.array([list(c) for c in o.bound_box]) for o in s.L if o.name not in s.soft}; s.sun = next((o.matrix_world.to_3x3() @ V((0, 0, -1)) for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "SUN"), None); s.lamps = [o for o in bpy.data.objects if o.type == "LIGHT"]
+        s.sc = sc; s.w, s.h = SIZE; s.look()
+    def look(s):
+        s.count = len(bpy.data.objects); s.L = [o for o in bpy.data.objects if o.type in ("MESH", "FONT")]; s.soft = {o.name for o in s.L if any(m.type == "ARMATURE" for m in o.modifiers)}; s.box = {o.name: np.array([list(c) for c in o.bound_box]) for o in s.L if o.name not in s.soft}; s.sun = next((o.matrix_world.to_3x3() @ V((0, 0, -1)) for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "SUN"), None); s.lamps = [o for o in bpy.data.objects if o.type == "LIGHT"]
     def now(s):
+        if len(bpy.data.objects) != s.count: s.look()          # a coin that wasn't there before
         dg = bpy.context.evaluated_depsgraph_get(); out = {}
         for o in s.L:
             if o.hide_render: out[o.name] = None; continue
@@ -404,8 +407,8 @@ class Watch:
         """The part of the picture that differs between two moments, as boxes (0..1). None: draw everything."""
         if a[1] != b[1]: return None
         GX, GY = 36, 36; grid = np.zeros((GY, GX), bool)
-        for k in a[0]:
-            p, q = a[0][k], b[0][k]
+        for k in {**a[0], **b[0]}:
+            p, q = a[0].get(k), b[0].get(k)
             if p is None and q is None: continue
             if p is None or q is None: mv = [x for x in (p, q) if x is not None]
             else:
@@ -435,15 +438,16 @@ class Watch:
 LOOPED = 66          # a shot of a sleeping man: one breath, over and over
 def film(S, sc, q, spp, plate_spp):
     from PIL import Image, ImageFilter
-    d = f"{W}/frames/{'wide' if WIDEF else 'tall'}/{q['name']}"; os.makedirs(d, exist_ok=True); n = LOOPED if q.get("loop") == 0 else round(q["b"] * FPS) - round(q["a"] * FPS); on = q.get("on", 1); w, h = SIZE; r = sc.render; T0 = time.time(); eye = None; plates = {}; seen = {}; N = A = 0; last = None; tmp = f"{d}/drawing.png"; sc.cycles.use_adaptive_sampling = False; sc.cycles.denoising_prefilter = "FAST"; sc.cycles.denoising_quality = "BALANCED"
+    d = f"{W}/frames/{'wide' if WIDEF else 'tall'}/{q['name']}"; os.makedirs(d, exist_ok=True); n = LOOPED if q.get("loop") == 0 else round(q["b"] * FPS) - round(q["a"] * FPS); on = q.get("on", 1); w, h = SIZE; r = sc.render; T0 = time.time(); eye = None; plates = {}; seen = {}; N = A = 0; last = None; tmp = f"{d}/drawing.png"; must = set(json.load(open(W + "/must.json")).get(q["name"], ())) if os.path.exists(W + "/must.json") else (); sc.cycles.use_adaptive_sampling = False; sc.cycles.denoising_prefilter = "FAST"; sc.cycles.denoising_quality = "BALANCED"
     def draw(k, box=None):
         r.use_border = r.use_crop_to_border = box is not None; r.use_persistent_data = k == spp              # keeping the scene in memory is faster, but then Blender ignores a new number of samples
         if box: r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = box
         sc.cycles.samples = k; r.filepath = tmp; bpy.ops.render.render(write_still=True); return Image.open(tmp).convert("RGB")
+    if os.path.exists(f"{d}/0000.png"): S.put(0); bpy.context.view_layer.update(); eye = Watch(sc); now = eye.now(); plates[now[1]] = now, Image.open(f"{d}/0000.png").convert("RGB")          # going on with a shot: the same background as before
     for i in range(n):
         f = f"{d}/{i:04d}.png"
         if os.path.exists(f): continue
-        k = i if any(a <= i / FPS < b for a, b in q.get("fast", ())) else i - i % on; S.put(k / FPS); bpy.context.view_layer.update(); eye = eye or Watch(sc); now = eye.now(); g = eye.sign(now)
+        k = i if i in must or any(a <= i / FPS < b for a, b in q.get("fast", ())) else i - i % on; S.put(k / FPS); bpy.context.view_layer.update(); eye = eye or Watch(sc); now = eye.now(); g = eye.sign(now)
         if g not in seen:
             L = now[1]; whole = [None] if L not in plates else eye.changed(plates[L][0], now)
             if L not in plates or whole is None:
