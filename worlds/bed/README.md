@@ -1,17 +1,24 @@
 # The man who has to get out of bed
 
-The simulation, the training and the look for "I trained an AI to get out of bed. He brought the bed." The script is in [SCRIPT.md](SCRIPT.md). It is waiting for a yes or no, so the film itself has not been made.
+Everything behind "I trained an AI to get out of bed. He brought the bed.": the simulation, the training, the characters, the voices and the film (`videos/dennis_brought_the_bed.mp4`). The script is in [SCRIPT.md](SCRIPT.md).
 
 | File | What it does |
 | --- | --- |
 | `sim.py` | The bedroom in MuJoCo: Dennis, a bed on wheels, a door. Holds the rules (`feet`, `up`, `door`, `mum`) and trains him with PPO (`sim/ppo.py`) |
 | `raw.py` | Plays a trained brain and draws it in simple shapes, without sound |
 | `take.py` | Saves the movements of real runs, for the film |
-| `cast.py` | Dennis with a face, hair and striped pyjamas (MakeHuman, through MPFB in Blender) |
+| `share.py` | Works out how much of Dennis is still in bed, by weight, at every recorded moment |
+| `cast.py` | Dennis in striped pyjamas, his brain in a good suit, my mother, and me (MakeHuman, through MPFB in Blender) |
 | `bedroom.py` | The bedroom and the hallway in Blender, and one picture of a recorded moment |
+| `office.py` | The law office inside Dennis's head |
+| `voices.py` | Records every line with Qwen3-TTS, which is open source and runs on this computer. Every line has a direction, like a note to an actor |
+| `pick.py` | Listens to every take, then cuts out the chosen ones |
+| `story.py` | The film to the second: who says what when, what is seen, and the three hooks |
+| `film.py` | Films it, shot by shot. The room is drawn once; after that only what moved is drawn again |
+| `finish.py` | Puts the pictures together: captions, the clock, "still in bed", and every sound |
 | `brains/` | The trained brains. `door_early` is halfway through the training, `door_x4` and `door_x10` got four and ten times the points for the door |
-| `still.jpg` | How the film would look: a real run, 3.6 seconds in |
-| `saved/` | Dennis as a Blender file, and the recorded runs that the script describes |
+| `still.jpg` | The first test of the look: a real run, 3.6 seconds in |
+| `saved/` | What can't be made twice in exactly the same way: the four characters as Blender files, the recorded runs, every spoken line (`voices/`) and two pictures that hang in the film |
 
 ## Do it again
 
@@ -47,6 +54,31 @@ python cast.py dennis work/dennis.blend
 python bedroom.py work door 3.6 hall still.png 1080 1920 48
 ```
 
+Then the film. The work folder also needs `brain.blend`, `mum.blend`, `me.blend`, `folds.npy`, `laptop.png` and `window.png` from `saved/`, and the font `Fredoka.ttf`:
+
+```bash
+python story.py saved/voices work/story.json --hook five
+```
+
+One shot at a time (about 30 of them; two at once is fine on four cores):
+
+```bash
+python film.py work shot hall --story work/story.json
+```
+
+```bash
+python finish.py work work/story.json film.mp4
+```
+
+To see single pictures first, name some seconds: `--sheet look.png 12 47.5`. `--sound` makes only the sound. `--wide` films and finishes it in 16:9.
+
+## How it is drawn without a graphics card
+
+- Each shot has a still camera. `finish.py` moves it a little afterwards, by cropping.
+- The room is drawn once per shot. After that, only the boxes in which something moved.
+- A shot in which everybody just breathes is one breath, 2.75 seconds, played again and again.
+- Slow shots are drawn six to twelve times a second, and the pictures in between are worked out from their neighbours. Falls and bumps are drawn picture by picture.
+
 ## Made with
 
-Dennis, his clothes and hair: the MakeHuman community, CC0. Furniture and surfaces: [Poly Haven](https://polyhaven.com), CC0. Physics: MuJoCo. Drawing: Blender.
+Dennis, his clothes and hair: the MakeHuman community, CC0. Furniture and surfaces: [Poly Haven](https://polyhaven.com), CC0. Physics: MuJoCo. Drawing: Blender. Voices: [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), Apache 2.0: its own speaker "Ryan" for the narrator, voices made from a description for everybody else. Nobody's real voice was copied.
