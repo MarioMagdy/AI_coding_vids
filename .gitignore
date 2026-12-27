@@ -3,3 +3,4 @@ node_modules/
 __pycache__/
 *.mp4
 !videos/*.mp4
+!worlds/**/saved/shots/*.mp4
