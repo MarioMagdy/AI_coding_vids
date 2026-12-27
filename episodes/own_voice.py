@@ -1,7 +1,7 @@
 """Cuts somebody's own recording of the script into phrases: python own_voice.py <hamada|gerald> <out> <listener model> <recording> [more recordings]      writes <out>/<phrase>.wav, like pick_eg.py
 
 One long file is enough: read the script from top to bottom, stumble, swear, say a line again. A speech recognizer writes down every word with its time, the words are laid along the script,
-and of every line the LAST good attempt is used. Lines it cannot find are listed at the end. Then: pack_eg.py <out> <voice> as-is, and cairo_eg.py as usual."""
+and of every line the LAST good attempt is used. Lines it cannot find are listed at the end. A file from the script page's recorder has the start and end of every line written into it, so there it only checks the words. Then: pack_eg.py <out> <voice> as-is, and cairo_eg.py as usual."""
 import difflib, json, os, subprocess, sys
 import librosa, numpy as np, soundfile as sf
 from faster_whisper import WhisperModel
@@ -41,7 +41,28 @@ def lay(W, T):
         i, p = a, b
     return out[::-1]
 
+def marks(f):
+    """[[phrase, start, end, what the browser heard]] from the recorder on the script page, or nothing."""
+    t = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format_tags=lines", "-of", "json", f], capture_output=True, check=True).stdout).get("format", {}).get("tags", {}).get("lines"); return json.loads(t) if t else []
+
+def save(x, id, out):
+    y = trim(x); y = y[:-1500 - int(CUT[id] * SR)] if id in CUT else y; v = np.abs(y) > .1 * np.abs(y).max(); y = np.tanh(y * .11 / np.sqrt(np.mean(y[v] ** 2)) / .9) * .9
+    n = min(len(y) // 4, 400); y[-n:] *= np.linspace(1, 0, n); sf.write(f"{out}/{id}.wav", y, SR); return len(y) / SR
+
+def marked(film, out, model, files):
+    """Cut at the marks, then listen to the file once: "?" = the words differ from the script, so change the caption or ask."""
+    M, P, got = WhisperModel(model, device="cpu", compute_type="int8", cpu_threads=int(os.environ.get("TH", 4))), {i: t for i, t, _ in phrases(film)}, {}
+    for f in files:
+        x = load(f); W = [w for s in M.transcribe(librosa.resample(x, orig_sr=SR, target_sr=16000), language="ar", beam_size=2, word_timestamps=True, condition_on_previous_text=False)[0] for w in s.words]
+        for id, a, b, h in marks(f): got[id] = (x[int(max(0, a - .05) * SR):int((b + .15) * SR)], h, "".join(w.word for w in W if a - .3 < max((w.start + w.end) / 2, w.end - .25) < b + .3).strip())
+    for id, t in P.items():
+        if id not in got: print(f"MISSING     {id:11s} {t}"); continue
+        x, h, w = got[id]; r = max(like(norm(w), norm(t)), like(norm(h), norm(t)))
+        print(f"{'  ' if r > .8 else '? '}{id:11s} {r:.2f}  {save(x, id, out):.2f} s | {t} | {w} | {h}", flush=True)
+    print(f"{len(got)} of {len(P)} lines in the file")
+
 def main(film, out, model, files):
+    if all(marks(f) for f in files): os.makedirs(out, exist_ok=True); return marked(film, out, model, files)
     os.makedirs(out, exist_ok=True); P = phrases(film); T = [norm(t) for _, t, _ in P]; M = WhisperModel(model, device="cpu", compute_type="int8", cpu_threads=int(os.environ.get("TH", 4))); X, W, t = [], [], 0.
     for n, f in enumerate(files):
         x = load(f); X += [x, np.zeros(SR, np.float32)]; w = f"{out}/heard_{n}.json"                                                       # listened to once; delete it for a new recording
@@ -68,7 +89,6 @@ def main(film, out, model, files):
         if C: keep[q] = [c for c in C if c[0] > max(C)[0] - .12][-1]
     for q, (id, text, who) in enumerate(P):
         if q not in keep: print(f"MISSING     {id:11s} {text}"); continue
-        r, a, b, h = keep[q]; y = trim(x[int(max(0, a) * SR):int(b * SR)]); y = y[:-1500 - int(CUT[id] * SR)] if id in CUT else y; v = np.abs(y) > .1 * np.abs(y).max(); y = np.tanh(y * .11 / np.sqrt(np.mean(y[v] ** 2)) / .9) * .9
-        n = min(len(y) // 4, 400); y[-n:] *= np.linspace(1, 0, n); sf.write(f"{out}/{id}.wav", y, SR); print(f"{'  ' if r > .8 else '? '}{int(a // 60)}:{a % 60:04.1f}  {id:11s} {r:.2f} of {len(done.get(q, [0]))}  {len(y) / SR:.2f} s | {text} | {h}")
+        r, a, b, h = keep[q]; d = save(x[int(max(0, a) * SR):int(b * SR)], id, out); print(f"{'  ' if r > .8 else '? '}{int(a // 60)}:{a % 60:04.1f}  {id:11s} {r:.2f} of {len(done.get(q, [0]))}  {d:.2f} s | {text} | {h}")
     json.dump({P[q][0]: keep[q][1:3] for q in keep}, open(f"{out}/where.json", "w")); print(f"{len(keep)} of {len(P)} lines found"); return keep
 if __name__ == "__main__": main(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:])
