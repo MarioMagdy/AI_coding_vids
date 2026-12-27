@@ -76,7 +76,7 @@ Two things stay on the screen: **the clock**, from 7:00 to 8:59, and **still in 
 *The camera looks down. He's on the floor, asleep, with his head against the wheel of the bed.*
 *(Nobody speaks.)*
 **ME:** Dennis. That's the floor.
-**HIS BRAIN:** How much of the bed can we keep? None. ...Is there anything else flat?
+**HIS BRAIN:** And how much of the bed can we keep? None. ...Is there anything else... flat?
 **DENNIS:** Mm-hm.
 
 ## Rule three: the door
@@ -100,13 +100,13 @@ Two things stay on the screen: **the clock**, from 7:00 to 8:59, and **still in 
 
 ## I raise the offer
 
-*The clock: 8:52. Two columns, side by side: THE BED and THE DOOR.*
+*The clock: 8:52.*
 **ME:** Fine! FOUR times the points!
-*The door's column shoots up. The bed's column doesn't move.*
+*Two piles of coins on the lawyer's desk: BED and DOOR. The door's pile shoots up. The bed's pile stays as it is.*
+**HIS BRAIN:** Four times. Wonderful. And how much of the bed can we keep? ...The same. Lovely.
 *Squeak squeak squeak squeak squeak. BONK. The same door. The same head on the same bed.*
-*(Nobody speaks. A stopwatch on the screen.)*
+*(Nobody speaks. A stopwatch on the screen: 2.33 seconds. Last time: 2.36.)*
 **ME:** ...He's three hundredths of a second faster.
-**HIS BRAIN:** More for the door. Wonderful. And how much of the bed can we keep? ...The same. Lovely.
 **DENNIS:** Mm-hm.
 
 ## My mother
@@ -119,15 +119,16 @@ Two things stay on the screen: **the clock**, from 7:00 to 8:59, and **still in 
 **MY MOTHER, very softly:** It's almost noon.
 *The clock: 8:57.*
 *One of Dennis's eyes opens. It looks at the slipper.*
-**HIS BRAIN:** And how much of the bed can we-
-**HIS BRAIN:** None. None of the bed.
+**HIS BRAIN:** And how much of the bed can we k-
+*The blind in his office flies up. She looks in.*
+**HIS BRAIN, in a tiny voice:** None. None of the bed.
 *He shoots off the bed feet first, lands on his backside, bounces, bounces again, and is out of the door under her arm. It takes two seconds. The slipper lands on his pillow. Far away, something breaks.*
 *Still in bed: 0%. The clock: 8:58.*
 *(Nobody speaks.)*
 **ME:** He didn't even stand up.
 **ME:** What did you PAY him?
 **MY MOTHER:** Pay?
-*The two columns again. The door's column is back to its first, small size. The bed's column drops through the floor.*
+*The two piles again. The door's pile is back to its first, small size. The bed's pile falls through the desk, and through whatever is under it.*
 **ME:** I kept making the door better. She just made the bed worse.
 
 ## The last joke
@@ -153,8 +154,8 @@ Two things stay on the screen: **the clock**, from 7:00 to 8:59, and **still in 
 | Of those, reactions (hoping, begging, being proven wrong) | 19 |
 | Different failures, each worse | four: only the feet get up; he moves to the floor; he brings the bed; more pay gets the same nap |
 | Moments when nobody speaks | eight |
-| Looks inside | the training room, his brain after every failure, the two columns |
-| Length, a guess | about two minutes |
+| Looks inside | the training room, his brain after every failure, the two piles of coins |
+| Length | 2:51 |
 
 ## Against the 20 rules
 

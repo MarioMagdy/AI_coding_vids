@@ -443,7 +443,7 @@ def film(S, sc, q, spp, plate_spp):
     for i in range(n):
         f = f"{d}/{i:04d}.png"
         if os.path.exists(f): continue
-        S.put((i - i % on) / FPS); bpy.context.view_layer.update(); eye = eye or Watch(sc); now = eye.now(); g = eye.sign(now)
+        k = i if any(a <= i / FPS < b for a, b in q.get("fast", ())) else i - i % on; S.put(k / FPS); bpy.context.view_layer.update(); eye = eye or Watch(sc); now = eye.now(); g = eye.sign(now)
         if g not in seen:
             L = now[1]; whole = [None] if L not in plates else eye.changed(plates[L][0], now)
             if L not in plates or whole is None:

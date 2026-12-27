@@ -8,8 +8,9 @@ def me(k, gap=.12, cap=None, **o): return dict(who="me", id=k, gap=gap, cap=cap 
 def br(k, gap, cap, **o): return dict(who="brain", id=k, gap=gap, cap=cap, **o)
 def mu(k, gap, cap, **o): return dict(who="mum", id=k, gap=gap, cap=cap, **o)
 def mm(k="mm1", gap=.35, **o): return dict(who="dennis", id=k, gap=gap, cap="Mm-hm.", **o)
-TWOS = "b_feet b_flat b_wheels b_four b_seven h_brain b_none b_kept mum_door what_pay and_you one_eye face job feet_reveal on_floor training toe working".split()          # drawn twelve times a second: little moves in them
-X = lambda name, say=(), **o: dict(name=name, say=list(say), **({"on": 2} if name in TWOS else {}), **o)
+ON = {2: "b_feet b_flat b_wheels b_four b_seven h_brain b_none b_kept five feet_land up_again soup flipflop", 3: "small walk rise hall hall4 toe mum_door one_eye what_pay and_you working", 4: "face job feet_reveal on_floor training"}          # only every second, third or fourth picture is drawn, except where something is `fast`; finish.py makes the ones in between
+ON = {n: k for k, v in ON.items() for n in v.split()}
+X = lambda name, say=(), **o: dict(name=name, say=list(say), **({"on": ON[name]} if name in ON else {}), **({"fast": FAST[name]} if name in FAST else {}), **o)
 TAKES = json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/saved/take.json"))
 def share(run, sec, start=0., rate=1., every=.14, dur=6.):
     """The real number from the simulation, all through a shot: from this second of the run, starting at this second of the shot."""
@@ -19,6 +20,13 @@ def share(run, sec, start=0., rate=1., every=.14, dur=6.):
         if v != out[-1][1]: out.append((start + u, v))
         u += every
     return out
+FAST = dict(five=[(0, .75), (1.80, 2.10), (2.62, 3.70)],
+            feet_land=[(0, 2.2)],
+            small=lambda L: [(L["m_point"][1] - .55 + .35, L["m_point"][1] - .55 + 1.7)],
+            soup=lambda L: [(L["m_no"][1] - .25 + .9, L["m_no"][1] - .25 + 2.6)],
+            hall=lambda L: [(1.4, 1.9), (L["again"] + .65, L["again"] + 1.05)],
+            hall4=[(.9, 1.4)],
+            up_again=[(0, 1.0)])
 KEEP = "And how much of the bed|can we keep?"
 
 HOOKS = dict(

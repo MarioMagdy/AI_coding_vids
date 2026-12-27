@@ -42,7 +42,16 @@ def frame(q, u):
     if not n: return Image.new("RGB", (1152, 648) if WIDE else (648, 1152), "#445")
     f = q.get("first", 0); f = n - LOOP if f == -1 else f; k = f + max(0, int((u - q.get("wait", 0)) * FPS * q.get("speed", 1) + 1e-6)); L = q.get("loop")
     if k >= n: L = f if L else 0 if L is not None else None; k = (n - LOOP + (k - n) % LOOP) if (L is not None and n >= LOOP) else (k % n if L is not None else n - 1)
-    return Image.open(f"{d}/{k:04d}.png").convert("RGB")
+    return between(d, k, n)
+def between(d, k, n):
+    """Quiet shots are drawn six to twelve times a second. The pictures in between: both neighbours moved towards each other, by optical flow."""
+    raw = lambda i: open(f"{d}/{i:04d}.png", "rb").read(); step = lambda i: i + 1 if i + 1 < n else n - LOOP if n == LOOP else i; me = raw(k); s = k; e = step(k); m = 1
+    while s and k - s < 4 and raw(s - 1) == me: s -= 1
+    while m < 4 and step(e) != e and raw(e) == me: e = step(e); m += 1
+    b = np.array(Image.open(f"{d}/{k:04d}.png").convert("RGB")); f = (k - s) / (k - s + m)
+    if k == s or raw(e) == me: return Image.fromarray(b)
+    import cv2; cv2.setNumThreads(1); c = np.array(Image.open(f"{d}/{e:04d}.png").convert("RGB")); G = [cv2.cvtColor(x, cv2.COLOR_RGB2GRAY) for x in (b, c)]; F = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); h, w = G[0].shape; X, Y = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); go = lambda x, v, u: cv2.remap(x, X - v[..., 0] * u, Y - v[..., 1] * u, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+    return Image.fromarray(np.clip(go(b, F.calc(G[0], G[1], None), f) * (1 - f) + go(c, F.calc(G[1], G[0], None), 1 - f) * f + .5, 0, 255).astype(np.uint8))
 N_ = {}
 
 
@@ -54,13 +63,14 @@ def picture(t):
     t0, z0, z1, cx, cy = S[i]; v = clamp((u - t0) / max(.01, e - t0)); v = ease(v) if name in ("feet_reveal", "mum_door", "training") else v; z = z0 + (z1 - z0) * v; sx, sy = shake(t); m = w / W / z; cx, cy = (lerp(.62, .5, v), lerp(.82, .5, v)) if name == "feet_reveal" and i else (cx, cy)
     im = im.transform((W, H), Image.AFFINE, (m, 0, cx * w - cx * W * m + sx * m, 0, m, cy * h - cy * H * m + sy * m), Image.BICUBIC).filter(ImageFilter.UnsharpMask(1.6, 55, 2)); d = ImageDraw.Draw(im); top = 420 if name not in LOW else 330; y = PLACE.get(name, top)
     if WIDE: y = H - 150
+    elif y < 600 and any(x <= t < z_ and l != "watch" for x, z_, l in J["labels"]): y = 520          # below the label
     for s in J["say"]:
         nxt = [o["t"] for o in J["say"] if o["t"] > s["t"] and o["words"]]
         if s["words"] and s["t"] - .02 <= t < min([s["end"] + (.06 if s["words"].endswith("-") else .35)] + [x - .02 for x in nxt]) and s["t"] >= a - .3: p = clamp((t - s["t"] + .06) / .12); words(d, s["words"], W / 2, y, (74 if WIDE else 88), WHO[s["who"]], .82 + .18 * p + .05 * math.sin(math.pi * p))
     for x, z_, l in J["labels"]:
         if x <= t < z_:
             if l == "watch": v = min(2.33, max(0, (u - 0) * 2.33 / 1.08)); words(d, f"{v:.2f} s", W / 2, H * .80, 120, "#ffffff"); u > 1.7 and words(d, "last time: 2.36 s", W / 2, H * .80 + 100, 54, "#ffd257")
-            else: words(d, l, W / 2 if not WIDE else 60, 330 if not WIDE else 90, 74, "#ffd257", 1 + .3 * math.exp(-12 * (t - x)), "mm" if not WIDE else "lm")
+            else: words(d, l, W / 2 if not WIDE else 60, 342 if not WIDE else 90, 66, "#ffd257", 1 + .3 * math.exp(-12 * (t - x)), "mm" if not WIDE else "lm")
     if name not in NOHUD: hud(d, t)
     return im
 
@@ -86,6 +96,7 @@ def choir(d):
     for k in range(16): s = snore(d + 3, 1, k); o = int(rng.uniform(0, 2.7) * SR); v = rng.uniform(.8, 1.25); x = np.interp(np.arange(len(y)) * v, np.arange(len(s) - o), s[o:]); y += x * rng.uniform(.10, .34)
     return fade(y, .15, .1)
 def pat(): return put(.25, (0, lp(thud(), 900), .9), (0, bp(noise(.03), 700, 3500) * np.exp(-T(.03) * 90), .5))
+def tap(): return put(.2, (0, lp(thud(), 1400), .7), (0, bp(noise(.02), 900, 4500) * np.exp(-T(.02) * 130), .5))
 def slap(): return put(.4, (0, bp(noise(.05), 500, 4200) * np.exp(-T(.05) * 80), 1.3), (0, lp(thud(), 900), .9), (.012, bell(240, .10, 40, 1.7), .3))
 def smack(): return put(.5, (0, bp(noise(.07), 700, 6000) * np.exp(-T(.07) * 60), 2.0), (0, lp(thud(), 700), .9), (.03, lp(noise(.2), 500) * np.exp(-T(.2) * 18), .5))
 def glass(): return put(1.0, (0, bell(2900, .3, 14, 1.6), .5), (.22, bell(2500, .3, 14, 1.6), .5), (.30, bp(noise(.35), 900, 4500) * np.exp(-T(.35) * 9), .5), (.45, bell(2700, .15, 26, 1.6), .3), (.60, bell(2650, .12, 30, 1.6), .2))
@@ -136,7 +147,7 @@ def steps_of(q):
     """When a foot comes down in the shot with the walking feet, from the recording."""
     r = json.load(open(work + "/take.json"))["door_slow"]["at"]; L = []; rate, a = .55, 1.5
     for f in ("foot_l", "foot_r"):
-        z = np.array([p[2] for p in r[f]]); up = z > np.percentile(z[75:260], 20) + .02; L += [(i / 50 - a) / rate for i in range(75, 262) if up[i - 1] and not up[i]]
+        z = np.array([p[1] for p in r[f]]); up = z > np.percentile(z[75:260], 20) + .02; L += [(i / 50 - a) / rate for i in range(75, 262) if up[i - 1] and not up[i]]
     return sorted(q["a"] + u for u in L if 0 < u < q["b"] - q["a"])
 
 
