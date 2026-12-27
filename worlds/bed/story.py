@@ -29,15 +29,18 @@ FAST = dict(five=[(0, .75), (1.80, 2.10), (2.62, 3.70)],
             up_again=[(0, 1.0)])
 KEEP = "And how much of the bed|can we keep?"
 
+# the end of the alarm clock shot. The other two hooks need it: "he can't either" only works after "I can't get out of bed"
+CANT = X("h_cant", [me("m_cant", at=1.32)], src="five", first=57, tail=.12, fx=[(.05, "alarm", .55, .35), (.40, "slap", .6), (.62, "rustle", .5), (.72, "buried", .5, 2.0)])
 HOOKS = dict(
     five=[X("five", [me("m_five", at=.80), me("m_five2", at=2.12), me("m_cant", at=3.70)], tail=.12, fx=[(0, "alarm", .55, .62), (.24, "tap", .5), (.30, "glass", .5), (.62, "slap", .9), (1.65, "alarm", .55, .30), (1.95, "slap", .9), (2.43, "alarm", .55, .35), (2.78, "slap", .5), (3.0, "rustle", .5), (3.10, "buried", .5, 2.2)]),
           X("feet_land", [me("m_built", at=.10), me("m_up", at=lambda L: L["land"] + .22)], wait=.75, marks=dict(land=1.93), tail=.25, music=[(.2, 9, "angels", .30)], fx=[(1.93, "pat", .9), (2.03, "pat", .8)]),
           X("feet_reveal", [me("m_hisfeet", at=1.95, cap="...His FEET are up.")], loop=0, tail=.45, fx=[(0, "stop", .5)], snore=.9)],
     asleep=[X("h_pull", [me("m_asleep", at=.25), me("m_work", gap=.35, cap="He's also on his way|to work.")], src="rise", first=20, tail=.1, fx=[(.0, "squeaks", .45, 3)], snore=.6),
-            X("h_bonk", [me("m_explain", at=1.55)], src="hall", first=12, tail=.35, fx=[(1.06, "bonk", 1)], hits=[(1.06, .8)], snore=.6)],
+            X("h_bonk", [me("m_explain", at=1.55)], src="hall", first=12, tail=.35, fx=[(1.06, "bonk", 1)], hits=[(1.06, .8)], snore=.6), CANT,
+            X("h_man", [me("m_built", at=.12, cap="So I built|a man who can.")], src="job", loop=0, tail=.3, snore=.8)],
     lawyer=[X("h_brain", [me("m_lawyer", at=.15, cap="There's a small lawyer|in your head."), me("m_before", gap=.25, cap="He wakes up|before you do.")], film="b_seven", up=lambda L: L["m_before"][0] - .1, tail=.0, music=[(0, 9, "bass", .28)]),
             X("b_seven", [br("seven", 0, "Seven o'clock.", at=.15), br("objection", .55, "Objection.")], tail=.45, music=[(0, 9, "bass", .28)]),
-            X("h_built", [me("m_beat", at=.15, cap="I wanted to beat him.|So I built my own.")], src="face", loop=0, tail=.3, snore=.8)], none=[])
+            CANT, X("h_built", [me("m_beat", at=.15, cap="I wanted to beat him.|So I built my own.")], src="job", loop=0, tail=.3, snore=.8)], none=[])
 
 FILM = [
     X("face", [me("m_dennis", at=.25, cap="This is Dennis.|He's an AI."), me("m_either", .65)], loop=0, tail=.35, snore=.75),

@@ -20,6 +20,8 @@
 | File | World | The idea | Length |
 | --- | --- | --- | --- |
 | `dennis_brought_the_bed.mp4` | A bedroom, a hallway, and a lawyer's office inside a head | **The newest.** I can't get out of bed, so I train an AI to do it. All of him, through the door, before nine. He brings the bed (reinforcement learning: a better reward against a better penalty). Script: `worlds/bed/SCRIPT.md` | 2:50 |
+| `dennis_hook_2_asleep.mp4` | The same | The same film with another opening: "This man is asleep. He's also on his way to work." Shows the best picture first, and so gives it away | 2:52 |
+| `dennis_hook_3_lawyer.mp4` | The same | The same film with another opening: "There's a small lawyer in your head." | 2:52 |
 | `gerald_works_for_tips_v2.mp4` | A restaurant, real-looking people | One customer, one plate, and an AI waiter who does exactly what he is paid for (reinforcement learning). With a plot, and three looks inside his head. Script: `worlds/waiter/SCRIPT_2.md` | 2:24 |
 | `gerald_works_for_tips.mp4` | The same | Version 1. The owner would keep watching, but missed a plot and an idea at the end. Script: `worlds/waiter/SCRIPT.md` | 1:35 |
 

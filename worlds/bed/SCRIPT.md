@@ -37,12 +37,19 @@ Two things stay on the screen: **the clock**, from 7:00 to 8:59, and **still in 
 **ME:** This man is asleep. He's also on his way to work.
 *BONK. The bed doesn't fit through the door.*
 **ME:** I can explain.
+*My bed. 7:10. The hand takes the clock and pulls it under the blanket.*
+**ME:** I can't get out of bed.
+*Dennis, from behind his bed. Asleep.*
+**ME:** So I built a man who can.
 
 **3. The lawyer in your head**
 
 *An office made of brain. A lawyer looks up.*
 **ME:** There's a small lawyer in your head. He wakes up before you do.
 **HIM:** Seven o'clock. ...Objection.
+*My bed. 7:10. The hand takes the clock and pulls it under the blanket.*
+**ME:** I can't get out of bed.
+*Dennis, from behind his bed. Asleep.*
 **ME:** I wanted to beat him. So I built my own.
 
 ## The problem
@@ -155,7 +162,7 @@ Two things stay on the screen: **the clock**, from 7:00 to 8:59, and **still in 
 | Different failures, each worse | four: only the feet get up; he moves to the floor; he brings the bed; more pay gets the same nap |
 | Moments when nobody speaks for more than a second | 21 |
 | Looks inside | the training room, his brain after every failure, the two piles of coins |
-| Length | 2:50 |
+| Length | 2:50 (with hook 2 or 3: 2:52) |
 
 ## Against the 20 rules
 
