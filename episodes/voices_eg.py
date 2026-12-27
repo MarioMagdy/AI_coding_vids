@@ -7,11 +7,11 @@ import os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + "/../worlds/waiter"]
 LOUD = "brain_4 walks_1 yard_4 fear_1 prize_2 rule3_2 judges2_1 push_1 push_2 arrive_2 close__1 stand_0 goal2_2 dish_3".split()       # shouted
 SAID = {"brain_4": "يلا، أول محاولة! ورونا هتعملوا إيه!", "rule3_2": "أيوه! بيعدوا! كلهم بيعدوا!",      # what is really said where the film cuts him off
-        "city_1": "بس ماحَدِّش بَلَّغ السَوّاقين.", "brain_2": "ما قُلتِلوش إزّاي.", "judges_0": "تِسْعة."}      # and spelled out where the model stumbles
+        "city_1": "بس ماحَدِّش بَلَّغ السَوّاقين.", "brain_2": "ما قُلتِلوش إزّاي.", "judges_0": "تِسْعة.", "goal2_0": "آخِر بَقْشِيش.", "dish_4": "الكُفتايَة..."}      # and spelled out where the model stumbles
 def phrases(film):
     """[(id, text, speaker), ...]"""
     if film == "gerald":
-        import two_eg; return [(l["id"], l["text"], {"me": "n_loud" if l["id"] in LOUD else "n_calm", "gerald": "butler", "margaret": "lady"}[l["who"]]) for l in two_eg.room() if l["text"][0] != "="]
+        import two_eg; return [(l["id"], SAID.get(l["id"], l["text"]), {"me": "n_loud" if l["id"] in LOUD else "n_calm", "gerald": "butler", "margaret": "lady"}[l["who"]]) for l in two_eg.room() if l["text"][0] != "="]
     from cairo_lines_eg import LINES; return [(f"{i}_{k}", SAID.get(f"{i}_{k}", p.strip()), "n_loud" if f"{i}_{k}" in LOUD else "n_calm") for i, t in LINES.items() for k, p in enumerate(t.split("|"))]
 def groups(film):
     """[[phrase, ...], ...]: the same speaker in the same line or shot"""

@@ -6,7 +6,7 @@
 | `roblox_nobody_crosses_this_road.mp4` | The Roblox short, 1080x1920 | 1:30 |
 | `part_1.mp4` to `part_5.mp4` | The five shorts cut from the story, 1080x1920 | 0:33 to 0:50 |
 
-**In Egyptian Arabic**, to test on the Mario channel. New jokes, not a translation, and everything on the screen in Arabic. The voice model is for non-commercial use only: fine for a test, but a video that earns money needs another voice (see "In Egyptian Arabic" in the main README):
+**In Egyptian Arabic**, to test on the Mario channel. New jokes, not a translation, and everything on the screen in Arabic. **Do not post it yet:** the owner finds the AI voice bad and plans to record the narrator. The model is for non-commercial use only anyway:
 
 | File | What it is | Length |
 | --- | --- | --- |

@@ -140,7 +140,14 @@ The same pictures, new words: jokes for people who cross that road every day, no
 film, `worlds/waiter/two_eg.py` the one of Gerald (he only speaks formal Arabic, like the butler of an old dubbed film, and works for baksheesh).
 The screen is Arabic too: right to left, Arabic digits, and crashes that say "معلش!".
 
-The voices are made on this computer with [VoiceTuT-TTS](https://huggingface.co/mohammedaly22/VoiceTut-TTS), a fine-tune of OmniVoice on Egyptian speech. **Its base
+**The owner doesn't like this AI voice** and plans to record the narrator themselves. One long phone recording is enough, with stumbles and repeats:
+
+```bash
+python episodes/own_voice.py hamada picked faster-whisper-large-v3-turbo recording.m4a              # finds every line, keeps the last good try
+python episodes/pack_eg.py picked out/voice as-is && python episodes/cairo_eg.py out                # the film follows their timing
+```
+
+The AI voices, still useful as a stand-in: they are made on this computer with [VoiceTuT-TTS](https://huggingface.co/mohammedaly22/VoiceTut-TTS), a fine-tune of OmniVoice on Egyptian speech. **Its base
 weights are for non-commercial use only**, so these films are for trying out; record the lines again before one of them earns money. The speakers are
 nobody: they were made from a description (`episodes/speakers_eg/`).
 
