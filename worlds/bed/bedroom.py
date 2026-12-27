@@ -66,7 +66,7 @@ def build(F, furn, bed_x, open_door=True, clock="8:52"):
         for a, b in ((Y0, -GAP), (GAP, Y1 + 1)): box((.06, b - a, H), (side, (a + b) / 2, H / 2), m, 0)
         box((.06, 2 * GAP, H - TALL), (side, 0, (H + TALL) / 2), m, 0); f = side + s * .035
         for y in (-GAP - .04, GAP + .04): box((.03, .09, TALL + .08), (f, y, TALL / 2 + .04), M["white"], .008)
-        box((.03, 2 * GAP + .17, .09), (f, 0, TALL + .045), M["white"], .008)
+        box((.034, 2 * GAP + .174, .094), (f, 0, TALL + .045), M["white"], .008)
     for y in (-GAP + .008, GAP - .008): box((.125, .02, TALL), (DOOR + .06, y, TALL / 2), M["white"], .003)
     for a, b in ((Y0, -GAP - .09), (GAP + .09, Y1)): box((.02, b - a, .10), (DOOR - .01, (a + b) / 2, .05), M["white"], .005); box((.02, b - a, .10), (DOOR + .13, (a + b) / 2, .05), M["white"], .005)
     box((mid - X0, .02, .10), ((X0 + mid) / 2, Y1 - .01, .05), M["white"], .005)
