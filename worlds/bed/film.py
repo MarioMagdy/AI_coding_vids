@@ -248,17 +248,25 @@ class b_four(Head):
 
 
 @shot
+class b_seven(Head):                                                         # hook 3: he is up before you are
+    def view(s): s.o.open(.35); cam(((.12, -2.30, 1.42), (0, -.12, 1.17), 45), ((.12, -2.30, 1.42), (0, -.05, 1.20), 44), (0, -.2, 1.2), 4)
+    def put(s, t):
+        n, o = word("brain", "seven", s.a) - s.a, word("brain", "objection", s.a) - s.a; s.o.stack("bed", 14); s.o.stack("door", 1); down = V((-.35, -.9, .78)); up = V((0, -2.2, 1.33))          # he counts, he notices you, he objects
+        u = ease((t - s.q.get("up", 0)) / .35); g = ease((t - o + .12) / .16); s.talk(t, look=down.lerp(up, u), brow=.55 * u * (1 - g) + .9 * g, hand=.95 * g, smile=.15 + .45 * ease((t - o - .55) / .3), tilt=.05 * u, lean=.12 * g)
+
+
+@shot
 class b_none(Head):                                                          # the blind goes up, and there she is
     def __init__(s, q):
         super().__init__(q); s.o.day.location.z = -5; f = W + "/window.png"
         if os.path.exists(f):
-            from office import EYES, WALL, picture; [picture(f, (ex * 1.02, WALL + .06, ez), (.98, .98), None, 1.5) for ex, ez in EYES]
+            from office import EYES, WALL, picture; [picture(f, (ex * 1.02, WALL + .06, ez), (.98, .98), None, .72) for ex, ez in EYES]
     def put(s, t): n = word("brain", "none", s.a) - s.a; c = s.q.get("snap", 1.55); u = ease((t - c) / .12); s.o.open(u, (0,)); s.o.stack("bed", 14); s.o.stack("door", 3); tr = .02 * math.sin(t * 47) * ease((t - c - .2) / .3); s.talk(t, fear=ease((t - c - .10) / .22), look=V((0, -2.2, 1.33)).lerp(V((-1.2, .9, 1.9)), bump(t, c + .02, .12, .45, .2)), tilt=tr, brow=.3, smile=.4)
 
 
 @shot
 class b_kept(Head):                                                          # what she did to the two piles
-    def view(s): s.o.open(1); s.o.sun.data.energy = 30; cam(((.0, -1.95, 1.60), (0, -.42, .90), 47), ((.0, -2.05, 1.52), (0, -.40, .95), 44), (0, -.5, .9), 4)
+    def view(s): s.o.open(1); s.o.sun.data.energy = 30; cam(((.0, -1.95, 1.60), (0, -.42, .90), 39), ((.0, -2.05, 1.52), (0, -.40, .95), 42), (0, -.5, .9), 4)
     def put(s, t): d = s.q.get("drop", 2.3); u = max(0, t - d); s.o.stack("door", 3); s.o.stack("bed", 14, 0 if t < d else min(1.2, .10 * u + 1.9 * u * u)); [c.__setattr__("hide_render", c.hide_render or (t > d and c.location.z < DESK_)) for c in s.o.coins["bed"]]; T = t + s.a; s.o.pose(T, fear=.5, brow=.8, look=(-.285 + .57 * (1 - ease((t - d + .6) / .3)), -.6, .72), smile=0, blink=blink(T, 3)); s.o.pen.hide_render = True
 
 
@@ -324,7 +332,7 @@ class Mine:
         g = mat("water", (1, 1, 1), .02); g.node_tree.nodes["Principled BSDF"].inputs["Transmission Weight"].default_value = 1; g.node_tree.nodes["Principled BSDF"].inputs["IOR"].default_value = 1.33; M["glass"] = g; box = R.box
         box((7, 5, .1), (1.6, 0, -.05), M["floor"], 0); box((7, 5, .1), (1.6, 0, 2.75), M["white"], 0); box((7, .1, 2.8), (1.6, -1.55, 1.35), M["wall"], 0); box((7, .1, 2.8), (1.6, 1.9, 1.35), M["wall"], 0)
         for a, b in ((-1.6, -GAP), (GAP, 1.9)): box((.1, b - a, 2.8), (3.35, (a + b) / 2, 1.35), M["wall"], 0)
-        box((.1, 2 * GAP, .75), (3.35, 0, TALL + .37), M["wall"], 0); [box((.14, .09, TALL + .08), (3.33, y, TALL / 2 + .04), M["white"], .008) for y in (-GAP - .04, GAP + .04)]; box((.14, 2 * GAP + .17, .09), (3.33, 0, TALL + .045), M["white"], .008); box((.1, 4, 2.8), (4.9, 0, 1.35), M["hall"], 0)
+        box((.1, 2 * GAP, .75), (3.35, 0, TALL + .37), M["wall"], 0); [box((.14, .09, TALL + .08), (3.33, y, TALL / 2 + .04), M["white"], .008) for y in (-GAP - .04, GAP + .04)]; box((.156, 2 * GAP + .20, .12), (3.33, 0, TALL + .055), M["white"], .008); box((.1, 4, 2.8), (4.9, 0, 1.35), M["hall"], 0)
         q_ = box((2.2, 1.24, .22), (.92, 0, TOP - .11), M["sheet"], .055); s.blanket = blanket(.02, 2.02, M["duvet"]); box((.06, 1.36, .62), (2.06, 0, .31), M["wood"], .015); N = R.model(furn, "painted_wooden_nightstand", (.62, -.93, 0), 180, .56); s.make(); s.light()
     def clock(s, at, turn, texts):
         root = bpy.data.objects.new("clock", None); bpy.context.scene.collection.objects.link(root); body = R.box((.20, .085, .092), (0, 0, .048), s.M["dark"], .014); T = {}
@@ -339,15 +347,22 @@ class Mine:
 @shot
 class five(Mine):                                                            # five more minutes
     def make(s):
-        s.clock((.60, -.86, .565), 180 + 28, ("7:00", "7:05", "7:10")); s.glass = R.lathe([(0, .004), (.026, .004), (.031, .10), (.029, .10), (.025, .010), (0, .010)], (.42, -.84, .565), s.M["glass"]); s.water = R.lathe([(0, .012), (.0245, .012), (.027, .062), (0, .062)], (.42, -.84, .565), s.M["glass"]); n = R.box((.075, .075, .002), (.80, -.80, .567), s.M["paper"], 0); bring("me"); s.P = Puppet("me", 1.0); cam(((-.02, .34, 1.02), (.60, -.86, .62), 34), ((-.10, .52, 1.02), (.62, -.80, .60), 34), (.6, -.86, .62), 4)
+        s.clock((.60, -.86, .565), 180 + 28, ("7:00", "7:05", "7:10")); s.glass = R.lathe([(0, .004), (.026, .004), (.031, .10), (.029, .10), (.025, .010), (0, .010)], (.42, -.84, .565), s.M["glass"]); s.water = R.lathe([(0, .012), (.0245, .012), (.027, .062), (0, .062)], (.42, -.84, .565), s.M["glass"]); n = R.box((.075, .075, .002), (.80, -.80, .567), s.M["paper"], 0); bring("me"); s.P = Puppet("me", 1.0); cam(((-.02, .30, 1.00), (.555, -.86, .665), 46), ((-.10, .52, 1.02), (.62, -.80, .64), 42), (.6, -.86, .62), 4); s.morning()
+    def morning(s):
+        """Sun through a blind, on the wall behind the clock."""
+        l = bpy.data.lights.new("sun", "AREA"); l.energy, l.color, l.size = 120, (1, .70, .36), .008; o = bpy.data.objects.new("sun", l); bpy.context.scene.collection.objects.link(o); at, to = V((-.75, 1.7, 2.35)), V((.62, -1.5, .95)); o.location = at; o.rotation_euler = (to - at).to_track_quat("-Z", "Y").to_euler(); d = (to - at).normalized(); m = at + d * 1.1
+        for i in range(-3, 9): k = R.box((.9, .003, .022), (0, 0, 0), s.M["white"], 0); k.location = m + V((0, 0, 1)) * (.046 * i - .10); k.rotation_euler = (0, 0, math.atan2(d.y, d.x) + math.pi / 2); k.visible_camera = False
+        for z, h in ((m.z - .52, .56), (m.z + .55, .56)): k = R.box((1.5, .003, h), (m.x, m.y, z), s.M["white"], 0); k.rotation_euler.z = math.atan2(d.y, d.x) + math.pi / 2; k.visible_camera = False
+        for q in (-1, 1): k = R.box((.5, .003, 1.5), tuple(m + V((-d.y, d.x, 0)).normalized() * .50 * q), s.M["white"], 0); k.rotation_euler.z = math.atan2(d.y, d.x) + math.pi / 2; k.visible_camera = False
     def put(s, t):
         h1, h2, h3 = s.q.get("hits", (.62, 1.95, 2.75)); al = [(0, h1), (h2 - .30, h2), (h3 - .32, 99)]; on = any(a <= t < b for a, b in al); txt = "7:00" if t < h2 - .30 else "7:05" if t < h3 - .32 else "7:10"
         for k, o in s.T.items(): o.hide_render = k != txt or (on and int(t * 8) % 2 == 1)
         c = s.home.copy(); grab = ease((t - h3 - .28) / .55); jig = (.006 * math.sin(t * 95), .004 * math.cos(t * 83)) if on and t < h3 + .1 else (0, 0); c.x += jig[0]; c.y += jig[1]; pull = V((.10, -.12, .60)); c = c.lerp(pull, grab); c.z += .16 * math.sin(math.pi * clamp(grab)) * (grab < 1); s.C.location = c; s.C.rotation_euler = (.5 * grab, 0, s.turned + 6 * jig[0] + .4 * grab); s.C.hide_render = grab >= 1
         # the hand: first the table, then the water, then the clock
         top = .60; K = [(-.30, (.22, -.38, .50)), (.12, (.36, -.66, .92)), (.24, (.50, -.70, top)), (.38, (.44, -.74, .84)), (h1 - .06, (.60, -.86, .86)), (h1, (.60, -.85, .690)), (h1 + .10, (.60, -.85, .695)), (h1 + .9, (.61, -.83, .700)), (h2 - .10, (.61, -.83, .705)), (h2 - .05, (.60, -.85, .90)), (h2, (.60, -.85, .688)), (h2 + .5, (.60, -.84, .695)), (h3 - .06, (.60, -.84, .70)), (h3 + .02, (.60, -.84, .80)), (h3 + .22, (.60, -.85, .690)), (h3 + .28, (.60, -.85, .690)), (h3 + .83, tuple(pull + V((0, .01, .125)))), (99, tuple(pull + V((0, .01, .10))))]
+        K = [(a, V(p) + (V((-.003, -.112, .055)) if .45 < a < h3 + .3 else V((0, 0, 0)))) for a, p in K]          # beside the numbers, not in front of them
         j = max(i for i, k in enumerate(K) if k[0] <= t) if t >= K[0][0] else 0; a, b = K[j], K[min(j + 1, len(K) - 1)]; u = clamp((t - a[0]) / max(.01, b[0] - a[0])); at = V(a[1]).lerp(V(b[1]), ease(u) if b[0] - a[0] > .12 else u); at = V(c) + V((0, .01, .125)) if grab > 0 else at
-        P = s.P; hip = (P.rest["upperleg01.L"].translation + P.rest["upperleg01.R"].translation) / 2; P.start(V((.52, .06, .50)), Quaternion(UP, math.radians(90)) @ Quaternion(X, math.radians(-90)) @ Quaternion(), hip); sh = P.head_of("upperarm01.R"); d = (at - sh); f = V((d.x * .5 + .15, d.y, -.18)); wr = at - f.normalized() * .085; P.reach("upperarm01.R", "lowerarm01.R", "wrist.R", wr, sh + V((.55, -.2, .55))); P.hold("R", f, V((0, 0, -1))); P.curl("R", 22 + 34 * ease((t - h3 - .1) / .15), 14); P.show()
+        P = s.P; hip = (P.rest["upperleg01.L"].translation + P.rest["upperleg01.R"].translation) / 2; P.start(V((.58, -.07, .47)), Quaternion(UP, math.radians(90)) @ Quaternion(X, math.radians(-90)) @ Quaternion(), hip); sh = P.head_of("upperarm01.R"); d = (at - sh); f = V((d.x * .5 + .15, d.y, -.18)); wr = at - f.normalized() * .085; P.reach("upperarm01.R", "lowerarm01.R", "wrist.R", wr, sh + V((.55, -.2, .55))); P.hold("R", f, V((0, 0, -1))); P.curl("R", 22 + 34 * ease((t - h3 - .1) / .15), 14); P.show()
         g = ease((t - .24) / .10) if t < .34 else 1; fall = clamp((t - .26) / .34); k = Quaternion(V((.8, .6, 0)), 1.62 * fall ** 1.6)
         for o in (s.glass, s.water): o.rotation_mode = "QUATERNION"; o.rotation_quaternion = k; o.location = V((.42, -.84, .565)) + V((-.10 * fall, .05 * fall, .028 * math.sin(math.pi * min(1, fall)) + (.024 if fall >= 1 else .024 * fall)))
         s.water.hide_render = fall > .6
@@ -364,7 +379,7 @@ class working(Mine):                                                         # w
 
 @shot
 class up_again(Room):                                                        # the first picture of the film again, only the trousers are mine
-    def __init__(s, q): s.q, s.a, s.b = q, q["a"], q["b"]; s.M, s.bed = B.build(W + "/ph", W + "/furn", 0); B.lamps(); bring("me"); s.D = B.Dennis("me", 1.0); L = lambda a, b: (s.D.rest[a].translation - s.D.rest[b].translation).length; s.D.leg = (L("upperleg01.L", "lowerleg01.L") + L("lowerleg01.L", "foot.L")) / .84; s.D.arm = (L("upperarm01.L", "lowerarm01.L") + L("lowerarm01.L", "wrist.L")) / .59; s.D.at = lambda *a, **k: Dennis.at(s.D, *a, **k); feet_land.make(s)
+    def __init__(s, q): s.q, s.a, s.b = q, q["a"], q["b"]; s.M, s.bed = B.build(W + "/ph", W + "/furn", 0); B.lamps(); bring("me"); s.D = B.Dennis("me", 1.0); L = lambda a, b: (s.D.rest[a].translation - s.D.rest[b].translation).length; s.D.leg = (L("upperleg01.L", "lowerleg01.L") + L("lowerleg01.L", "foot.L")) / .84; s.D.arm = (L("upperarm01.L", "lowerarm01.L") + L("lowerarm01.L", "wrist.L")) / .59; s.D.moment = lambda *a, **k: Dennis.moment(s.D, *a, **k); s.D.at = lambda *a, **k: Dennis.at(s.D, *a, **k); feet_land.make(s)
     put = feet_land.put
 
 
@@ -417,9 +432,10 @@ class Watch:
         return None if sum(map(area, B)) > .80 else B
 
 
+LOOPED = 66          # a shot of a sleeping man: one breath, over and over
 def film(S, sc, q, spp, plate_spp):
     from PIL import Image, ImageFilter
-    d = f"{W}/frames/{'wide' if WIDEF else 'tall'}/{q['name']}"; os.makedirs(d, exist_ok=True); n = round(q["b"] * FPS) - round(q["a"] * FPS); on = q.get("on", 1); w, h = SIZE; r = sc.render; T0 = time.time(); eye = None; plates = {}; seen = {}; N = A = 0; last = None; tmp = f"{d}/drawing.png"; sc.cycles.use_adaptive_sampling = False; sc.cycles.denoising_prefilter = "FAST"; sc.cycles.denoising_quality = "BALANCED"
+    d = f"{W}/frames/{'wide' if WIDEF else 'tall'}/{q['name']}"; os.makedirs(d, exist_ok=True); n = LOOPED if q.get("loop") == 0 else round(q["b"] * FPS) - round(q["a"] * FPS); on = q.get("on", 1); w, h = SIZE; r = sc.render; T0 = time.time(); eye = None; plates = {}; seen = {}; N = A = 0; last = None; tmp = f"{d}/drawing.png"; sc.cycles.use_adaptive_sampling = False; sc.cycles.denoising_prefilter = "FAST"; sc.cycles.denoising_quality = "BALANCED"
     def draw(k, box=None):
         r.use_border = r.use_crop_to_border = box is not None; r.use_persistent_data = k == spp              # keeping the scene in memory is faster, but then Blender ignores a new number of samples
         if box: r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = box

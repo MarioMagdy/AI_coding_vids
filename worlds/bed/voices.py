@@ -28,6 +28,7 @@ LAWYER = "A calm, very expensive British lawyer in his fifties. Deep, smooth, qu
 BRAIN = "Two feet. On the floor. And how much of the bed can we keep? ... Most of it. ... Lovely.\nAnd how much of the bed can we keep? ... None. ... Is there anything else... flat?\nTo the door. Without falling. And how much of the bed can we keep? ... Oh. ... It has wheels.\nFour times. Wonderful. And how much of the bed can we keep? ... The same. ... Lovely.\nSeven o'clock. ... Objection.\nAnd how much of the bed can we k- ... None. ... None of the bed."
 OTHERS = dict(
     mum=("It's almost noon.\n\nPay?\n\nAnd you?", "A mother in her late fifties, speaking very softly and sweetly, dangerously calm, in a warm low voice that makes everyone nervous. Slow, with a long silence between the sentences. 'Pay?' is honestly confused. 'And you?' is slow and threatening."),
+    scared=("None... None of the bed.", "A posh British lawyer in his fifties with a deep voice, who has just seen something terrifying. He whispers in a tiny, trembling, high, breathless voice, close to tears, swallowing hard between the words."),
     mm1=("Mm-hm.", "A man who is fast asleep, mumbling happily into his pillow. Low, breathy, content."), mm2=("Mmmm-hm.", "A man who is fast asleep, deeply content, a long low hum through his nose, almost a snore."))
 
 if __name__ == "__main__":

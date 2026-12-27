@@ -8,7 +8,8 @@ def me(k, gap=.12, cap=None, **o): return dict(who="me", id=k, gap=gap, cap=cap 
 def br(k, gap, cap, **o): return dict(who="brain", id=k, gap=gap, cap=cap, **o)
 def mu(k, gap, cap, **o): return dict(who="mum", id=k, gap=gap, cap=cap, **o)
 def mm(k="mm1", gap=.35, **o): return dict(who="dennis", id=k, gap=gap, cap="Mm-hm.", **o)
-X = lambda name, say=(), **o: dict(name=name, say=list(say), **o)
+TWOS = "b_feet b_flat b_wheels b_four b_seven h_brain b_none b_kept mum_door what_pay and_you one_eye face job feet_reveal on_floor training toe working".split()          # drawn twelve times a second: little moves in them
+X = lambda name, say=(), **o: dict(name=name, say=list(say), **({"on": 2} if name in TWOS else {}), **o)
 TAKES = json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/saved/take.json"))
 def share(run, sec, start=0., rate=1., every=.14, dur=6.):
     """The real number from the simulation, all through a shot: from this second of the run, starting at this second of the shot."""
@@ -26,8 +27,8 @@ HOOKS = dict(
           X("feet_reveal", [me("m_hisfeet", at=1.95, cap="...His FEET are up.")], loop=0, tail=.45, fx=[(0, "stop", .5)], snore=.9)],
     asleep=[X("h_pull", [me("m_asleep", at=.25), me("m_work", gap=.35)], src="rise", first=20, tail=.1, fx=[(.0, "squeaks", .45, 3)], snore=.6),
             X("h_bonk", [me("m_explain", at=1.55)], src="hall", first=12, tail=.35, fx=[(1.06, "bonk", 1)], hits=[(1.06, .8)], snore=.6)],
-    lawyer=[X("h_brain", [me("m_lawyer", at=.15), me("m_before", gap=.25)], src="b_seven", tail=.0, music=[(0, 9, "bass", .28)]),
-            X("b_seven", [br("seven", 0, "Seven o'clock.", at=.10), br("objection", .55, "Objection.")], tail=.45, music=[(0, 9, "bass", .28)]),
+    lawyer=[X("h_brain", [me("m_lawyer", at=.15), me("m_before", gap=.25)], film="b_seven", up=lambda L: L["m_before"][0] - .1, tail=.0, music=[(0, 9, "bass", .28)]),
+            X("b_seven", [br("seven", 0, "Seven o'clock.", at=.15), br("objection", .55, "Objection.")], tail=.45, music=[(0, 9, "bass", .28)]),
             X("h_built", [me("m_beat", at=.15, cap="I wanted to beat him.|So I built my own.")], src="face", loop=0, tail=.3, snore=.8)], none=[])
 
 FILM = [
