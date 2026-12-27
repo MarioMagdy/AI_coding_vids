@@ -28,6 +28,14 @@ A video needs **yes on all of these**. One "no" and it is not ready, however goo
 19. **The viewer leaves with one idea.** Said once, in one short line, before the last joke. Never after it.
 20. **Look inside, two or three times.** Three to seven seconds each: the brain or the training behind what we just saw, drawn from the real numbers. It answers "why does he do that?", so it comes right after a failure.
 
+### Unexpected (added after Dennis)
+
+Dennis passed the first 20 rules, and the owner still didn't find him funny: "it feels like it's expected and you're trying to make it funny." What went wrong: he also earned points for staying in bed, and the film never says so. So it looks as if the narrator wants him to fail. The wheels under the bed were my idea, not his. And the lawyer announces every joke before it happens.
+
+21. **The goal makes sense, and I really want it to work.** The viewer can say in one sentence what I'm trying to do and why it's hard. Nothing in my own rules secretly pays for the opposite.
+22. **The surprise comes from the simulation.** Train first, write second. If I knew the twist before the training, the viewer will know it too. No title, line or character gives it away.
+23. **You see him learn.** The same problem at an early, a middle and a late try, with the number of the try on the screen. That is the algorithm. A sentence about it is not.
+
 ### Looks and sounds good
 
 7. **It is a simulation.** Bodies move in a world, nearly all the time. Score sheets, tables and text cards are never the main picture.
@@ -54,10 +62,10 @@ People scroll past in a second, so a good idea in ugly clothes doesn't exist.
 Stop at the first step that fails. Nothing gets animated before step 3 is approved.
 
 1. **The sentence.** "X wants Y, but Z." If it doesn't make you smile, drop the idea. Start from a funny failure and find the AI lesson in it, never the other way round.
-2. **The silent clip.** Ten seconds of raw training, no words, no edit. If it isn't funny, change the character, the body or the rule.
+2. **The silent clip.** Ten seconds of raw training, no words, no edit. No script exists yet, and nobody has decided what the AI will do. The owner sees this clip and says whether it made them laugh. If it isn't funny, change the character, the body or the rule.
 3. **The script, read as plain text.** Count the reactions, the failures and the silences. The channel's owner says yes or no here.
 4. **One scene with the real voice.**
-5. **The full video,** then the 20 checks above, then a friend watches it without any explanation.
+5. **The full video,** then the 23 checks above, then a friend watches it without any explanation.
 
 ## How our videos score
 
@@ -85,6 +93,8 @@ Checked on December 24, 2026, and Dennis on December 27. The reactions were coun
 | 18. One goal to the end | not scored | not scored | not scored | not scored | **no**, reached halfway | yes, reached ten seconds before the end | yes: all of him, through the door, before nine |
 | 19. One idea to leave with | not scored | not scored | not scored | not scored | **no** | yes: "He did exactly what I paid for" | yes: "I kept making the door better. She just made the bed worse" |
 | 20. Looks inside | not scored | not scored | not scored | not scored | **no**, one sentence | yes, three: 7, 5 and 7 seconds | yes: the training room, then his brain after every failure |
+
+**Dennis has a column full of yes, and the owner's answer was no** (December 27). Rules 21 to 23 come from that. He fails all three.
 
 Dave, Susan and Kevin are tests, not finished videos. Rules 17 to 20 came later, from what the owner said about Gerald; the older videos were not scored on them. Version 2 of Gerald (`worlds/waiter/SCRIPT_2.md`) was made for them. Whether it is funny is the owner's call, not this table's.
 
