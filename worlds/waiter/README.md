@@ -71,6 +71,8 @@ for k in problem goal pay keep lean give1 give2 goal2 last ask; do python film_t
 python finish_two.py work gerald_works_for_tips_v2.mp4
 ```
 
+In Egyptian Arabic: `two_eg.py` (script and timing), `arabic.py` (the words drawn on the pictures) and `finish_eg.py`. How to record it is in the main README.
+
 The furniture and surfaces go in `work/ph`: run `furniture.py` there with the names used in `restaurant.py`, and `blender/textures.py` with the surfaces.
 
 ## Who made what

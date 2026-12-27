@@ -134,6 +134,33 @@ What is real: he starts with 11 of 20, has all 20 right from try 17 on, and prac
 in the same Cairo street with real textures and light. The first story, "Nobody Crosses This Road", is written in `episodes/nobody_crosses.py` and filmed
 in `blender/nobody_crosses.py`. Its "science break" shows the real training inside a simulator window (`render/lab.js`), explained by a free computer voice (`episodes/computer_voice.py`). What the popular Roblox shorts do, and the next stories: `episodes/roblox_plan.md`.
 
+## In Egyptian Arabic
+
+The same pictures, new words: jokes for people who cross that road every day, not a translation. `episodes/cairo_lines_eg.py` is the script of the long
+film, `worlds/waiter/two_eg.py` the one of Gerald (he only speaks formal Arabic, like the butler of an old dubbed film, and works for baksheesh).
+The screen is Arabic too: right to left, Arabic digits, and crashes that say "معلش!".
+
+The voices are made on this computer with [VoiceTuT-TTS](https://huggingface.co/mohammedaly22/VoiceTut-TTS), a fine-tune of OmniVoice on Egyptian speech. **Its base
+weights are for non-commercial use only**, so these films are for trying out; record the lines again before one of them earns money. The speakers are
+nobody: they were made from a description (`episodes/speakers_eg/`).
+
+```bash
+for k in 1 2 3; do python episodes/voices_eg.py hamada OmniVoice voicetut-model takes $k; done      # or: gerald
+python episodes/pick_eg.py hamada takes picked faster-whisper-large-v3-turbo                        # cuts the phrases, keeps the best take
+```
+
+The long film. `out` holds `data/` and `final.log` of the English one, and `voice/a_ramses.mp3`:
+
+```bash
+python episodes/pack_eg.py picked out/voice && python episodes/cairo_eg.py out                      # then render.mjs, sound.py and build.sh as above
+```
+
+Gerald. `work` is the folder of the English version 2, with all its frames:
+
+```bash
+python worlds/waiter/two_eg.py picked work/story_eg && python worlds/waiter/finish_eg.py work gerald_eg.mp4
+```
+
 ## Voice
 
 The narrator in episode 1 was made with elevenlabs.io on a free plan. That plan does not allow commercial use, so record the lines yourself
