@@ -28,7 +28,7 @@
 | `dennis_brought_the_bed.mp4` | A bedroom, a hallway, and a lawyer's office inside a head | **The newest.** I can't get out of bed, so I train an AI to do it. All of him, through the door, before nine. He brings the bed (reinforcement learning: a better reward against a better penalty). Script: `worlds/bed/SCRIPT.md` | 2:50 |
 | `dennis_hook_2_asleep.mp4` | The same | The same film with another opening: "This man is asleep. He's also on his way to work." Shows the best picture first, and so gives it away | 2:52 |
 | `dennis_hook_3_lawyer.mp4` | The same | The same film with another opening: "There's a small lawyer in your head." | 2:52 |
-| `gerald_works_for_tips_v2.mp4` | A restaurant, real-looking people | One customer, one plate, and an AI waiter who does exactly what he is paid for (reinforcement learning). With a plot, and three looks inside his head. Script: `worlds/waiter/SCRIPT_2.md` | 2:24 |
+| `gerald_works_for_tips_v2.mp4` | A restaurant, real-looking people | One customer, one plate, and an AI waiter who does exactly what he is paid for (reinforcement learning). With a plot, and three looks inside his head. Goes out first. With subtitles to upload in English and Egyptian Arabic (`.srt`), and a cover for TikTok (`gerald_cover.jpg`). Script: `worlds/waiter/SCRIPT_2.md` | 2:24 |
 | `gerald_works_for_tips.mp4` | The same | Version 1. The owner would keep watching, but missed a plot and an idea at the end. Script: `worlds/waiter/SCRIPT.md` | 1:35 |
 
 Dennis's voices are open source (Qwen3-TTS, Apache 2.0): no credit in the title needed, and it may earn money. Gerald's voices are from elevenlabs.io, on the free plan: the title has to contain "elevenlabs.io", and no commercial use.
@@ -53,3 +53,7 @@ To save one on github.com: open the file and press the download button ("Downloa
 The videos are kept in Git LFS, and a normal clone does not download them. To get them with git: `git lfs pull -I "videos/*" -X ""`
 
 The narrator of the first seven videos was made on ElevenLabs' free plan: the credit has to stay in the title, and no commercial use. The simulator's computer voice, in the Roblox short, the four extra shorts and the new series, is Kokoro (open source, Apache 2.0).
+
+## For the new channel
+
+`channel_banner.jpg` (2560x1440, the words stay inside the part that phones show) and `channel_picture.jpg` (800x800).

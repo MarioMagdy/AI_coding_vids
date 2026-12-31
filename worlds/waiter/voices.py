@@ -1,6 +1,7 @@
 """The three voices, from elevenlabs.io, with the moment of every letter so that lips can move: python voices.py <out folder> [line ...]"""
 import base64, json, os, sys, urllib.request
 WILL, DANIEL, LILY = "bIHbv24MWmeRgasZH58o", "onwK4e9ZLuTAKqWW03F9", "pFZP5JQG7iQjIQuC4Bku"
+SEED = 11
 LINES = dict(
     g_evening=(DANIEL, "[pompous butler, very proud] Good evening, mad-"),
     m_thats=(WILL, "[deadpan] That's Gerald. | [casual] He's an AI. | He tries things... | [short pause] and he keeps whatever pays."),
@@ -60,7 +61,7 @@ LINES = dict(
     g_soup=(DANIEL, "[curious, businesslike] How much is soup?"))
 
 def say(name, voice, text, out):
-    r = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128", data=json.dumps(dict(text=text.replace(" | ", " "), model_id="eleven_v3", seed=11, voice_settings=dict(stability=.5))).encode(), headers={"Content-Type": "application/json"}); d = json.loads(urllib.request.urlopen(r, timeout=90).read()); open(f"{out}/{name}.mp3", "wb").write(base64.b64decode(d["audio_base64"])); a = d.get("alignment") or d.get("normalized_alignment"); json.dump(dict(text=text, letters=a), open(f"{out}/{name}.json", "w")); return a["character_end_times_seconds"][-1]
+    r = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128", data=json.dumps(dict(text=text.replace(" | ", " "), model_id="eleven_v3", seed=SEED, voice_settings=dict(stability=.5))).encode(), headers={"Content-Type": "application/json"}); d = json.loads(urllib.request.urlopen(r, timeout=90).read()); open(f"{out}/{name}.mp3", "wb").write(base64.b64decode(d["audio_base64"])); a = d.get("alignment") or d.get("normalized_alignment"); json.dump(dict(text=text, letters=a), open(f"{out}/{name}.json", "w")); return a["character_end_times_seconds"][-1]
 
 if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)

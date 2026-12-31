@@ -18,6 +18,8 @@ Gerald's movement comes from training him in a physics simulator. The people are
 | `finish.py` | Captions, coin counter and sound |
 | `brain.py` | Three short looks inside Gerald, drawn from what his real networks do |
 | `two.py`, `film_two.py`, `finish_two.py` | Version 2: its timeline, its new shots and its cut. The script is [SCRIPT_2.md](SCRIPT_2.md) |
+| `again.py` | Records all voices again and fits them to the finished pictures, so nothing is drawn again |
+| `subtitles.py` | Subtitle files in English and Egyptian Arabic for version 2 |
 
 ## Saved, so that the film can be cut again
 
@@ -81,3 +83,17 @@ The furniture and surfaces go in `work/ph`: run `furniture.py` there with the na
 - Furniture and surfaces: [Poly Haven](https://polyhaven.com), CC0
 - Caption font: Fredoka, Open Font License
 - Voices: elevenlabs.io
+
+## New voices for version 2
+
+The saved recordings come from the free plan, so the film may not earn money with them. On a paid plan, three takes of every line cost about 9,700 credits:
+
+```bash
+python again.py record work/takes
+```
+
+```bash
+python again.py fit saved/voices work/takes work/story_two <faster-whisper model folder> && python finish_two.py work gerald.mp4
+```
+
+It picks the best take of each line and keeps every phrase at its old place and length. It lists the lines that should be listened to.

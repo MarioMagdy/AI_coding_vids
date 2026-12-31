@@ -1,0 +1,279 @@
+1
+00:00:00,040 --> 00:00:01,270
+Good evening, mad-
+
+2
+00:00:04,142 --> 00:00:05,402
+The meatball made it.
+
+3
+00:00:05,442 --> 00:00:07,202
+This is Gerald. He's an AI,
+
+4
+00:00:07,242 --> 00:00:09,118
+he's my new waiter, and this...
+
+5
+00:00:09,158 --> 00:00:10,265
+is my problem.
+
+6
+00:00:10,608 --> 00:00:12,488
+Margaret. My only customer.
+
+7
+00:00:12,528 --> 00:00:14,728
+She ordered meatballs on Tuesday.
+
+8
+00:00:14,908 --> 00:00:15,977
+It's Thursday.
+
+9
+00:00:16,017 --> 00:00:17,177
+So I need one thing.
+
+10
+00:00:17,217 --> 00:00:19,056
+Meatballs. On that plate.
+
+11
+00:00:19,100 --> 00:00:21,040
+I can't teach a robot to be a waiter.
+
+12
+00:00:21,080 --> 00:00:22,901
+But I can pay him.
+
+13
+00:00:23,100 --> 00:00:24,910
+This is reinforcement learning.
+
+14
+00:00:24,950 --> 00:00:26,240
+This one fell on his face.
+
+15
+00:00:26,280 --> 00:00:28,560
+Plus three. This one fell on his back.
+
+16
+00:00:28,600 --> 00:00:29,671
+Minus four.
+
+17
+00:00:29,828 --> 00:00:31,238
+Does falling pay?
+
+18
+00:00:31,328 --> 00:00:32,382
+No, Gerald.
+
+19
+00:00:32,658 --> 00:00:34,968
+Well... on your face. A bit.
+
+20
+00:00:35,008 --> 00:00:35,768
+Aah.
+
+21
+00:00:35,808 --> 00:00:39,468
+One coin for every meatball that gets close to Margaret.
+
+22
+00:00:39,508 --> 00:00:40,508
+Yes! Good!
+
+23
+00:00:40,548 --> 00:00:41,685
+He's going the right w-
+
+24
+00:00:41,725 --> 00:00:43,335
+No. Pick them up.
+
+25
+00:00:43,375 --> 00:00:45,214
+Why is he DOING that?
+
+26
+00:00:45,342 --> 00:00:46,802
+Am I lying on the floor?
+
+27
+00:00:46,842 --> 00:00:48,802
+Yes. Does that cost me anything?
+
+28
+00:00:48,842 --> 00:00:50,512
+No. Splendid.
+
+29
+00:00:52,575 --> 00:00:53,885
+Bon appétit.
+
+30
+00:00:53,925 --> 00:00:55,585
+They're on the floor!
+
+31
+00:00:55,625 --> 00:00:56,655
+They're close.
+
+32
+00:00:58,753 --> 00:01:00,654
+Have you got a longer one?
+
+33
+00:01:00,717 --> 00:01:03,384
+Stay up, and keep the food on the plate.
+
+34
+00:01:04,133 --> 00:01:05,323
+He's doing it.
+
+35
+00:01:05,633 --> 00:01:07,023
+Nobody breathe.
+
+36
+00:01:07,917 --> 00:01:08,917
+GERALD!
+
+37
+00:01:09,067 --> 00:01:10,027
+Madam.
+
+38
+00:01:10,067 --> 00:01:12,450
+Oh, he's lovely.
+
+39
+00:01:14,037 --> 00:01:15,822
+Gerald. Give her the food.
+
+40
+00:01:16,113 --> 00:01:19,246
+You are paying me to keep it on the plate, sir.
+
+41
+00:01:19,325 --> 00:01:21,835
+Not THAT plate. Okay.
+
+42
+00:01:21,875 --> 00:01:22,785
+He leans forward,
+
+43
+00:01:22,825 --> 00:01:23,935
+and they roll onto hers.
+
+44
+00:01:23,975 --> 00:01:24,677
+Easy.
+
+45
+00:01:24,717 --> 00:01:25,997
+How much is leaning?
+
+46
+00:01:26,037 --> 00:01:27,237
+I don't know.
+
+47
+00:01:27,277 --> 00:01:28,473
+A coin a second?
+
+48
+00:01:32,015 --> 00:01:33,245
+Good evening, mad-
+
+49
+00:01:35,558 --> 00:01:37,858
+Very polite. You can get up now.
+
+50
+00:01:39,608 --> 00:01:40,588
+Gerald.
+
+51
+00:01:40,628 --> 00:01:41,628
+Madam.
+
+52
+00:01:41,720 --> 00:01:43,342
+Is he all right, dear?
+
+53
+00:01:44,080 --> 00:01:46,360
+He's on sixty coins a minute, Margaret.
+
+54
+00:01:46,400 --> 00:01:48,090
+He is never getting up.
+
+55
+00:01:48,208 --> 00:01:49,268
+Standing nicely.
+
+56
+00:01:49,308 --> 00:01:50,478
+Half a coin.
+
+57
+00:01:50,558 --> 00:01:52,288
+Face on the table...
+
+58
+00:01:52,678 --> 00:01:54,408
+a whole coin.
+
+59
+00:01:55,250 --> 00:01:57,583
+That's the best idea he's ever had.
+
+60
+00:01:58,167 --> 00:01:59,857
+He never got it wrong.
+
+61
+00:01:59,897 --> 00:02:02,038
+He did exactly what I paid for.
+
+62
+00:02:02,078 --> 00:02:04,438
+Last tip. One coin. ONE.
+
+63
+00:02:04,478 --> 00:02:06,849
+For a meatball on HER plate.
+
+64
+00:02:07,142 --> 00:02:09,392
+Come on. Come on.
+
+65
+00:02:10,162 --> 00:02:11,652
+No. Stay.
+
+66
+00:02:11,692 --> 00:02:13,892
+Stay. Staaay.
+
+67
+00:02:14,542 --> 00:02:15,522
+The meatball...
+
+68
+00:02:15,562 --> 00:02:16,562
+made it.
+
+69
+00:02:17,792 --> 00:02:19,414
+I ordered the soup.
+
+70
+00:02:21,400 --> 00:02:22,610
+How much is soup?
