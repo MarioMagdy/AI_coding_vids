@@ -62,9 +62,8 @@ def fit(old, takes, out, asr=None):
             n = letters(p + ".json"); x = sound(p + ".mp3")
             if [c for c, *_ in n] != [c for c, *_ in o]: print(f, k, "other letters, skipped"); continue
             P = {(a, b): find(o, n, x0, x, a, b) for a, b, _ in PARTS[f]}; r = [(B - A) / (b - a) for (a, b), (A, B) in P.items()]; cost = max(abs(np.log(max(v, .05))) for v in r); miss = 0
-            if asr:                                                          # what does a listener hear in each phrase?
-                for a, b, w in PARTS[f]:
-                    A, B = P[a, b]; y = np.concatenate([np.zeros(SR // 3), x[int(A * SR):int(B * SR)], np.zeros(SR // 2)]).astype(np.float32); h = plain(" ".join(s.text for s in W.transcribe(y, language="en", beam_size=2, condition_on_previous_text=False)[0])); q = plain(w); miss += sum(v not in h for v in q) / max(1, len(q))
+            if asr:                                                          # what does a listener hear? All phrases of the line in one go, with pauses between them
+                y = np.concatenate([np.zeros(SR // 3)] + [z for A, B in P.values() for z in (x[int(A * SR):int(B * SR)], np.zeros(SR // 2))]).astype(np.float32); h = plain(" ".join(t.text for t in W.transcribe(y, language="en", beam_size=1, condition_on_previous_text=False)[0])); q = plain(" ".join(w for _, _, w in PARTS[f])); miss = sum(v not in h for v in q) / max(1, len(q))
             if best is None or cost + miss < best[0]: best = (cost + miss, k, P, r, miss)
         if best is None: bad.append(f + ": no usable take"); continue
         c, k, P, r, miss = best; MAP[f] = P; [subprocess.run(["cp", f"{takes}/{k}/{f}.{e}", f"{out}/pick/"], check=True) for e in ("mp3", "json")]; note = f"{f:11s} take {k}  speed {min(r):.2f} to {max(r):.2f}  words missed {miss:.1f}"
